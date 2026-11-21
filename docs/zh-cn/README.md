@@ -1,88 +1,113 @@
-# Franka FR3 仿真基线
+# Franka FR3 — ROS 2 / Gazebo 运动与力控制
 
-[English](../../README.md)
+[English](../../README.md) | [简体中文](README.md)
 
-2026-11-19（America/Edmonton）已完成阶段 A–D：单台无夹爪 FR3、官方关节阻抗示例、Gazebo/RViz GUI、无头重力保持及模型/状态接口验证。此结论限于仿真基础平台，不代表实机实时性通过。参见[接口说明](INTERFACES.md)、[计划](PLAN.md)和[进度](PROGRESS.md)。
+## 项目概述
 
-## 启动
+本工作空间基于 ROS 2 Jazzy、Gazebo Harmonic 以及官方 Franka FR3 描述和动力学，验证 [TCST26-1104](../../../hmfc/docs/zh-cn/TCST26-1104.md)中的控制器。当前包含原七轴仿真基础平台，以及与 MATLAB FR3 −20°工况匹配的力矩驱动平面 FIC1 实验。
 
-```bash
-cd /home/zichen24/Workspace/fr3_ws
-source scripts/simulation_env.sh
-ros2 launch franka_gazebo_bringup visualize_franka_robot.launch.py
-# 先停止前一个仿真，再运行阻抗示例。
-ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller
-```
+| 仿真 | 机器人与接触 | 用途 |
+| --- | --- | --- |
+| 官方基础平台 | 单台无负载七轴 FR3，无夹爪 | 官方阻抗示例、重力保持、状态/模型及外力接口 |
+| FIC1 FR3 −20° | 关节 2/4 运动、其余五轴理想锁定，单侧柔顺法兰点平面接触 | 独立 Gazebo 物理积分与 MATLAB 刚性 ODE 比较 |
 
-无头运行时，在控制器 launch 后追加 `rviz:=false 'gz_args:=-r -s empty.sdf'`。环境脚本使用 ROS domain 83、localhost 发现、工作区专用 Gazebo 分区及日志目录，只改变当前终端环境。验收启动的仿真已停止。
+FIC1 独立放在 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
 
-## 版本与安装
+## 快速开始
 
-| 组件 | 实际版本 |
-|---|---|
-| Ubuntu / 架构 | 24.04.5 LTS / x86_64 |
-| ROS / Gazebo | Jazzy / Harmonic，gz-sim 8.15.0 |
-| franka_ros2 | 3.6.1，local/fr3-simulation，`9b2f3c767d5efe6aee3f86138f0d08262a9ba994` |
-| franka_description | 2.9.0 |
-| libfranka | 0.20.5 |
-| ros2_control / gz_ros2_control | 4.50.0 / 1.2.20，官方 jazzy 分支 |
-| realtime_tools | 3.10.1，franka_ros2 自带源码 |
-| Pinocchio / ros_gz | 4.1.0 / 1.0.25 |
-| GCC / CMake | 13.3.0 / 3.28.3 |
-
-全部依赖 commit 见 [sources.repos](../../evidence/sources.repos)，二进制包版本见 [key-packages.txt](../../evidence/key-packages.txt)。版本标识和源码 ID 保留完整精度。
-
-复用了已有 ROS/Gazebo 和构建工具。用户执行了审查后的 apt 安装清单；预演为新增 127 包、升级 0、删除 0。按官方清单导入四项必要源码依赖，不导入移动底盘、夹爪和摄像头专用仓库。官方示例库编译要求 MoveIt core/messages，运行不启动规划服务。
-
-```bash
-sudo apt-get install --no-install-recommends $(cat evidence/required-apt-packages.txt)
-./scripts/build.sh
-```
-
-构建选择 19 个必要/辅助包，忽略无关移动底盘、传感器及 Desk 包；限制两个并行工作进程，每个最多两个编译任务。官方 ros2_control 和自带 realtime_tools 覆盖已安装的 ROS 下层包，此确切组合已做运行验证。除下面的展示补丁外，上游源码未改动。工作区根目录已初始化为 Git 仓库；构建产物、临时文件和本地智能体配置由 `.gitignore` 排除。
-
-五个上游仓库作为 Git 子模块，分别位于 `src/franka_ros2`、`src/franka_description`、`src/libfranka`、`src/gz_ros2_control` 和 `src/ros2_control`，提交版本固定为 [sources.repos](../../evidence/sources.repos) 中的记录。`libfranka/common` 是已有的嵌套子模块。首次克隆后，初始化源码：
+在工作空间根目录初始化子模块并构建：
 
 ```bash
 git submodule update --init --recursive
+./scripts/build.sh
+source scripts/simulation_env.sh
+python3 scripts/fic1_run.py --output results/fic1_repeat
+python3 scripts/fic1_compare.py --run results/fic1_repeat
 ```
 
-展示补丁已提交到 `franka_ros2` 的本地分支 `local/fr3-simulation`，其上游基点为 `8c946641bdedaf20c35604d8bc5a809117e4ed6c`。在其他机器检出时，应先将此提交发布到可访问的派生仓库，并更新子模块 URL，再初始化子模块。franka_ros2 从 `src/` 移至 `src/franka_ros2/` 后，已于 2026-11-21 清理旧构建目录并重新编译，19 个选定包全部通过，用时 204 s。新安装包路径、三个共享库加载、七关节力矩命令 URDF、源码路径及两个 launch 参数列表均通过[安装检查](../../evidence/rebuild-validation.txt)。launch 参数输出分别保存在[展示入口记录](../../evidence/rebuild-visualization-launch-args.txt)和[关节阻抗入口记录](../../evidence/rebuild-controller-launch-args.txt)中。下方动态仿真测量结果来自 2026-11-19 基线。
+运行器激活 FIC1、记录完整 36 s 实验并停止子进程。每次选择新输出目录，追加 `--gui` 可打开 Gazebo。运行器为每次实验选择独立 ROS domain 和 Gazebo 分区。[FIC1 文档](fic1-fr3-20deg.md)提供模型假设、参考生成、接口与绘图方法。
 
-## 必要补丁
-
-原始展示 launch 加载纯描述 URDF，模型生成后没有 Gazebo 控制插件，控制器服务一直不可用。[保存的补丁](../../patches/0001-visualization-gazebo-model.patch)改用官方仿真 URDF、将 RViz 固定系设为 `world`，并移除会重复发布仿真关节状态的 joint_state_publisher。已验证语法、生成 URDF 结构及运行时控制器激活。官方阻抗 launch 和控制律源码未修改。
-
-## 实际验证结果
-
-| 检查 | 结果与证据 |
-|---|---|
-| 环境/依赖 | ROS CLI 可用，官方 Noble 软件源存在；选定依赖闭包 `rosdep check` 通过 |
-| 构建 | 2026-11-21 全量重新编译：19 个包全部通过，用时 204 s；[最终日志](../../evidence/build.txt)；两次早期包选择失败保存在 `evidence/build-attempt-*.txt` |
-| 修正后的展示 | 模型生成，关节状态广播器激活；原始和修正日志均保留 |
-| 官方关节阻抗 | 控制器 active，七个 effort 命令已占用；20 s 墙钟 / 17.3 s 仿真；$1.72\times10^4$ 组有限状态；关节 4/5 运动范围 0.811/0.746 rad，最大速度 0.544 rad/s；[断言报告](../../evidence/impedance.json) |
-| GUI 与 TF | Gazebo 可见 FR3；RViz 全局与模型状态 OK；world 到法兰 TF 有效；[Gazebo](../../evidence/impedance-gazebo.png)、[RViz](../../evidence/impedance-rviz.png) |
-| 重力保持 | 官方零命令控制器，世界重力开启；8 s 墙钟 / 5.84 s 仿真，关节漂移可忽略；[报告](../../evidence/gravity-hold.json) |
-| 动力学 | 官方语义模型控制器输出 52 组有限 $M$、$c$、$g$、位姿和 Jacobian；$M$ 对称正定，最小特征值 $1.13\times10^{-4}$；[报告](../../evidence/model-validation.json) |
-| Franka 状态/坐标系 | 官方广播器激活；状态有限、仿真时间推进；静止模型末端位姿与 TF 一致 |
-| 外力估计 | 施加世界系 +Z 30 N，基系 Z 估计中位数 −30.0 N；无负载力模长 0.0615 N；O→K 力/力矩旋转通过，已清除外力；[报告](../../evidence/wrench-validation.json) |
-
-阻抗示例运行时，可在另一个 source 了相同环境的终端执行只读验证：
+原官方示例单独运行：
 
 ```bash
-python3 scripts/verify_joint_states.py --duration 20 --mode impedance --output evidence/impedance.json
+source scripts/simulation_env.sh
+ros2 launch franka_gazebo_bringup visualize_franka_robot.launch.py
+# 停止前一个 launch 后再启动阻抗示例。
+ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller
 ```
 
-`sample_robot_state.py` 需要官方 Franka 状态广播器；`verify_model.py` 检查官方模型控制器日志；`verify_wrench.py` 检查保存的已知外力实验。上述断言已用实际运行/保存证据执行。未运行完整上游单元/回归测试或可选机器人配置。
+阻抗示例追加 `rviz:=false 'gz_args:=-r -s empty.sdf'` 可无界面运行。基础平台环境采用 domain 83、localhost 发现与专用 Gazebo 分区。
 
-## 遗留问题与下一阶段
+## 项目结构
 
-- 物理步长 1 ms，控制器配置为仿真时间 1000 Hz。关节时间戳可重复；阻抗采样的中位间隔 1 ms、最大间隔 19 ms，仿真/墙钟比约 0.842。不据此声称硬实时或持续 1 kHz 话题交付。
-- 后端叠加重力，控制器命令必须排除重力。合成 Franka `tau_J` 是模型 $g+c$，不同于 Gazebo 传递力矩；期望状态及通信/安全标志含仿真默认值。
-- 当前外力估计采用反作用符号，与施加推力相反；六个 TCP 标量接口为仿真新增。不能假设实机符号相同，不能将残差估计等同接触力真值。
-- 非关键启动警告包含 IMU 跳过、弃用 API/插件别名和组件统计不可用；GUI 有 EGL 回退警告。运行阶段没有阻断验收的 ERROR。关闭 Gazebo 时 launch 曾升级为 SIGTERM；相关退出 ERROR 已保留，验收进程已停止。
-- 实机、实时/安全限幅、长时稳定性、非单位工具变换和标定接触模型尚未验证。
+```text
+src/fr3_hmfc/                 FIC1 控制器、物理时间适配、接触系统与 launch
+src/franka_ros2/              固定版本官方 ROS 2 栈及现有展示补丁
+src/franka_description/       官方 FR3 几何与惯量
+src/libfranka/                官方离线模型库
+src/gz_ros2_control/          标准 Gazebo / ros2_control 集成
+src/ros2_control/             固定版本控制框架
+scripts/                     构建、FIC1 参考/运行/对比/绘图/来源工具及基础平台探针
+results/fic1_fr3_20deg/       MATLAB 参考、通过验收的 Gazebo 运行及诊断数据
+docs/                        双语仿真与接口文档、图表和动画
+docs/handoff/                中文任务计划与进度
+evidence/                    原基础平台验证及固定版本记录
+```
 
-部署在此结束，不开发 HMFC。后续单独授权的最小任务应先根据[接口说明](INTERFACES.md)确定 HMFC 坐标系、外力符号和力矩/状态需求，并在接入控制器前验收这些约定。
+## 仿真文档
 
-官方依据：[Franka jazzy 安装](https://github.com/frankarobotics/franka_ros2/tree/jazzy)、[Gazebo/ROS 兼容表](https://gazebosim.org/docs/harmonic/ros_installation/)、[libfranka 力矩命令约定](https://github.com/frankarobotics/libfranka/blob/0.20.5/include/franka/control_types.h)。
+- [FIC1 FR3 −20°：运行、建模、接口和结果](fic1-fr3-20deg.md)
+- [官方基础平台控制与动力学接口](INTERFACES.md)
+- [FIC1 任务进度](../handoff/1121-1-fic1-fr3-gazebo/PROGRESS.md)
+- [原部署计划](PLAN.md)与[进度](PROGRESS.md)
+
+## 仿真结果
+
+### FIC1 FR3 −20°
+
+2026-11-21 独立 MATLAB ODE 与两次完整 Gazebo 实验通过了预设验收。FIC1 使用真实法向，$k_p=25$、$k_v=22$、$k_f=0$，目标反力 10 N，保留原 36 s 五次轨迹。末端从 $[0.450,0,0.200]^T$ m 出发，目标为 $[0.750,0,0.200]^T$ m。−20°标识 MATLAB 对比工况，FIC1 采用已知几何。
+
+| 相对 MATLAB ODE 的指标 | 100 μs 物理步长 | 50 μs 物理步长 |
+| --- | ---: | ---: |
+| 最大笛卡尔位置差（mm） | 0.0574 | 0.0558 |
+| 最大笛卡尔速度差（mm/s） | 0.672 | 0.491 |
+| 50 ms 后最大力差（N） | 0.0593 | 0.0292 |
+
+181 个动力学及控制律核对点的最大绝对差为 $4.62\times10^{-13}$。每次 Gazebo 实验含 36,001 个同步 1 ms 控制器样本。主实验全程正接触，最终切向误差为 0.00446 mm、反力为 10.0 N，活动关节状态和力矩满足限制。两种物理步长间最大位置差为 2.11 μm。精确样本数、软件版本、标识和原始数据保留完整精度。
+
+![FIC1 Gazebo 与 ODE 对比](../figures/fic1_fr3_20deg/fic1_comparison.png)
+
+[测量状态动画](../figures/fic1_fr3_20deg/fic1_motion.gif) · [完整曲线与矢量 PDF](fic1-fr3-20deg.md#仿真结果与预览) · [主实验验收](../../results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [源码与数据清单](../../results/fic1_fr3_20deg/fic1_provenance.json)
+
+柔顺被控对象采用无摩擦点平面弹簧阻尼接触，初始预载为 9.98 N。Gazebo 物理引擎对力矩驱动机器人进行独立积分。接触点采用物理关节状态保留低速精度，控制器使用同步物理时间。[详细文档](fic1-fr3-20deg.md)说明这些实现选择与刚性 ODE 的差异。
+
+### 官方基础平台
+
+2026-11-19 基础平台验证了 Gazebo/RViz 显示、关节阻抗激活、重力保持、模型/状态接口和已知外力实验。2026-11-21 原有 19 个包清理重编译通过，用时 204 s。构建脚本现同时选择 `fr3_hmfc`，本任务已独立编译并运行该包。
+
+| 检查 | 已保存结果 |
+| --- | --- |
+| 官方阻抗 | 仿真 17.3 s，最大关节速度 0.544 rad/s；[报告](../../evidence/impedance.json) |
+| 重力保持 | 官方零指令控制器，仿真 5.84 s，漂移可忽略；[报告](../../evidence/gravity-hold.json) |
+| 动力学 | $M,c,g$、位姿和雅可比有限，$M$ 正定；[报告](../../evidence/model-validation.json) |
+| 外力符号 | 施加世界 +Z 30 N 后，基坐标估计 Z 中位数为 −30.0 N；[报告](../../evidence/wrench-validation.json) |
+| GUI 与 TF | [Gazebo](../../evidence/impedance-gazebo.png)、[RViz](../../evidence/impedance-rviz.png)，已检查世界到法兰 TF |
+| 清理重编译 | 源码路径、模型和动态库检查；[安装记录](../../evidence/rebuild-validation.txt) |
+
+基础平台 Franka 后端添加重力补偿，并提供合成 Franka 状态和残差外力估计。FIC1 的通用两轴后端接收总力矩，接触系统记录实际施加的力。两种约定分别在接口文档中说明。原配置为 1 ms 物理步长、1000 Hz 控制更新；基础平台话题记录包含重复时间戳和最大 19 ms 间隔。硬实时运行、实机、工具/负载标定和七轴接触控制属于后续验证阶段。
+
+[现有展示补丁](../../patches/0001-visualization-gazebo-model.patch)改用官方仿真 URDF、将 RViz 坐标设为 `world` 并移除重复关节状态发布器。补丁已提交在 franka_ros2 子模块的 `local/fr3-simulation` 分支；迁移该固定提交到另一台机器时，需要可访问且包含该提交的仓库。停止时 Gazebo 可能进入 launch 的 SIGTERM 退出阶段；FIC1 运行器还会清理其遗留子进程。
+
+## 版本与安装
+
+| 组件 | 已验证版本 |
+| --- | --- |
+| Ubuntu / 架构 | 24.04.5 LTS / x86_64 |
+| ROS / Gazebo | Jazzy / Harmonic，gz-sim 8.15.0 |
+| franka_ros2 / franka_description | 3.6.1 / 2.9.0 |
+| libfranka | 0.20.5 |
+| ros2_control / gz_ros2_control | 4.50.0 / 1.2.20 |
+| realtime_tools / Pinocchio / ros_gz | 3.10.1 / 4.1.0 / 1.0.25 |
+| GCC / CMake | 13.3.0 / 3.28.3 |
+
+精确提交见 [sources.repos](../../evidence/sources.repos)，二进制版本见 [key-packages.txt](../../evidence/key-packages.txt)，原 apt 清单见 [required-apt-packages.txt](../../evidence/required-apt-packages.txt)。构建限制为两个包工作进程、每个最多两个编译任务。单臂仿真复用官方库，可选移动底盘、相机和夹爪包保留在本次构建选择之外。

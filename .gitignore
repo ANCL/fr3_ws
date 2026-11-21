@@ -3,6 +3,7 @@ build/
 install/
 log/
 /evidence/ros-logs/
+/results/**/ros_logs/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt

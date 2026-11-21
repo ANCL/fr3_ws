@@ -1,0 +1,5 @@
+<library path="fic1_hardware">
+  <class name="fr3_hmfc/Fic1Hardware" type="fr3_hmfc::Fic1Hardware" base_class_type="gz_ros2_control::GazeboSimSystemInterface">
+    <description>Standard Gazebo joint interfaces with synchronous physics time.</description>
+  </class>
+</library>

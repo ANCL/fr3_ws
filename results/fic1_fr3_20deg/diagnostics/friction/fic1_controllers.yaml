@@ -1,0 +1,11 @@
+controller_manager:
+  ros__parameters:
+    fic1_controller:
+      type: fr3_hmfc/Fic1Controller
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    update_rate: 1000
+fic1_controller:
+  ros__parameters:
+    model_urdf: /home/zichen24/Workspace/fr3_ws/results/fic1_fr3_20deg/gazebo_run1/fic1_model.urdf
+    output_dir: /home/zichen24/Workspace/fr3_ws/results/fic1_fr3_20deg/gazebo_run1

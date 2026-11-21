@@ -1,0 +1,29 @@
+{
+  "frames": 361,
+  "size": [
+    520,
+    420
+  ],
+  "frame_duration_ms": 100,
+  "source": "Gazebo q2/q4 and contact force; reconstructed planar geometry",
+  "plots": [
+    "docs/figures/fic1_fr3_20deg/fic1_position.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_position.png",
+    "docs/figures/fic1_fr3_20deg/fic1_velocity.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_velocity.png",
+    "docs/figures/fic1_fr3_20deg/fic1_acceleration_command.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_acceleration_command.png",
+    "docs/figures/fic1_fr3_20deg/fic1_cartesian_force.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_cartesian_force.png",
+    "docs/figures/fic1_fr3_20deg/fic1_joint_position.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_joint_position.png",
+    "docs/figures/fic1_fr3_20deg/fic1_joint_velocity.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_joint_velocity.png",
+    "docs/figures/fic1_fr3_20deg/fic1_joint_torque.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_joint_torque.png",
+    "docs/figures/fic1_fr3_20deg/fic1_contact_force.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_contact_force.png",
+    "docs/figures/fic1_fr3_20deg/fic1_comparison.pdf",
+    "docs/figures/fic1_fr3_20deg/fic1_comparison.png"
+  ]
+}

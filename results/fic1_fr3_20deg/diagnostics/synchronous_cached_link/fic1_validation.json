@@ -1,0 +1,31 @@
+{
+  "samples": 36001,
+  "duration_s": 36.0,
+  "physics_step_s": 0.0001,
+  "controller_period_min_s": 0.0009999999999976694,
+  "controller_period_median_s": 0.0010000000000000009,
+  "controller_period_max_s": 0.0010000000000047748,
+  "position_max_difference_m": 5.7412983558293525e-05,
+  "velocity_max_difference_mps": 0.0022125811925735564,
+  "joint_position_max_difference_rad": 0.00022892923595998883,
+  "joint_velocity_max_difference_radps": 0.004525956899339995,
+  "torque_max_difference_Nm": 0.17339422623681774,
+  "force_max_difference_N": 3.9874499682726015,
+  "force_after_50ms_max_difference_N": 3.9874499682726015,
+  "force_min_N": 6.427442097265863,
+  "force_final_N": 7.500162209650981,
+  "max_penetration_m": 1.3457976256570081e-05,
+  "final_tangential_error_m": 3.5102475771653374e-06,
+  "max_joint_speed_radps": 0.31910582545577065,
+  "max_joint_acceleration_radps2": 7.810193327086528,
+  "max_joint_torque_Nm": 43.20340441134905,
+  "physics_vs_model_position_max_m": 1.0106846130342184e-05,
+  "joint_position_limits_passed": true,
+  "thresholds": {
+    "position_m": 0.001,
+    "velocity_mps": 0.005,
+    "force_after_50ms_N": 0.5
+  },
+  "raw_contact_force_min_N": 6.427442097265863,
+  "passed": false
+}

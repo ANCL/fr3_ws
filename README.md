@@ -1,88 +1,113 @@
-# Franka FR3 simulation baseline
+# Franka FR3 — ROS 2 / Gazebo motion and force control
 
-[中文](docs/zh-cn/README.md)
+[English](README.md) | [简体中文](docs/zh-cn/README.md)
 
-Stages A–D completed on 2026-11-19 (America/Edmonton): one FR3, no gripper, official joint impedance example, Gazebo/RViz GUI, headless gravity hold and model/state interface verification. This is a simulation baseline; real-time hardware behavior is not certified. See [interfaces](docs/INTERFACES.md), [plan](PLAN.md) and [progress](PROGRESS.md).
+## Project overview
 
-## Run
+This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104.md) using ROS 2 Jazzy, Gazebo Harmonic and the official Franka FR3 description and dynamics. It contains the original seven-axis simulation baseline and a torque-driven planar FIC1 experiment matched to the MATLAB FR3 −20° scenario.
+
+| Simulation | Robot / contact | Purpose |
+| --- | --- | --- |
+| Official baseline | Single unloaded seven-axis FR3, no gripper | Official impedance example, gravity hold, state/model and wrench interfaces |
+| FIC1 FR3 −20° | Joints 2/4 active, five ideal locks, unilateral compliant flange–plane contact | Independent Gazebo physics compared with the MATLAB rigid ODE |
+
+The FIC1 package is isolated under `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
+
+## Quick start
+
+From the workspace root, initialize source submodules and build:
 
 ```bash
-cd /home/zichen24/Workspace/fr3_ws
+git submodule update --init --recursive
+./scripts/build.sh
+source scripts/simulation_env.sh
+python3 scripts/fic1_run.py --output results/fic1_repeat
+python3 scripts/fic1_compare.py --run results/fic1_repeat
+```
+
+The runner activates FIC1, records a 36 s experiment and stops its child processes. Select a fresh output directory; `--gui` opens Gazebo. Each run selects an isolated ROS domain and Gazebo partition. See the [FIC1 guide](docs/fic1-fr3-20deg.md) for model assumptions, reference generation, interfaces and plotting.
+
+Run the original official examples separately:
+
+```bash
 source scripts/simulation_env.sh
 ros2 launch franka_gazebo_bringup visualize_franka_robot.launch.py
-# Stop the first launch before running another simulation in this partition.
+# Stop the previous launch before starting this example.
 ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller
 ```
 
-For a headless run, append `rviz:=false 'gz_args:=-r -s empty.sdf'` to the controller launch. The environment script selects ROS domain 83, localhost discovery, a workspace-specific Gazebo partition and local logs. It changes only the terminal environment. Verification launches have been stopped.
+Append `rviz:=false 'gz_args:=-r -s empty.sdf'` for the headless impedance example. The baseline environment uses domain 83, localhost discovery and its dedicated Gazebo partition.
+
+## Project structure
+
+```text
+src/fr3_hmfc/                 FIC1 controller, physical-time adapter, contact system and launch
+src/franka_ros2/              Pinned official ROS 2 stack and existing visualization patch
+src/franka_description/       Official FR3 geometry and inertias
+src/libfranka/                Official offline model library
+src/gz_ros2_control/          Standard Gazebo / ros2_control integration
+src/ros2_control/             Pinned control framework
+scripts/                     Build, FIC1 reference/run/comparison/plot/evidence tools and baseline probes
+results/fic1_fr3_20deg/       MATLAB reference, accepted Gazebo runs and diagnostic data
+docs/                        Bilingual simulation and interface reports, figures and animation
+docs/handoff/                Chinese task plans and progress
+evidence/                    Original platform verification and pinned source records
+```
+
+## Simulation guides
+
+- [FIC1 FR3 −20°: running, modeling, interfaces and results](docs/fic1-fr3-20deg.md)
+- [Official baseline control and dynamics interfaces](docs/INTERFACES.md)
+- [FIC1 task progress](docs/handoff/1121-1-fic1-fr3-gazebo/PROGRESS.md)
+- [Original deployment plan](PLAN.md) and [progress](PROGRESS.md)
+
+## Simulation results
+
+### FIC1 FR3 −20°
+
+On 2026-11-21, the independent MATLAB ODE and both complete Gazebo runs passed the planned comparison checks. FIC1 uses the true normal, $k_p=25$, $k_v=22$, $k_f=0$, a 10 N reaction target and the original 36 s quintic trajectory. Its starting position is $[0.450,0,0.200]^T$ m and final target is $[0.750,0,0.200]^T$ m. The −20° label identifies the MATLAB comparison scenario; FIC1's geometry is known.
+
+| Metric against MATLAB ODE | 100 μs physics | 50 μs physics |
+| --- | ---: | ---: |
+| Maximum Cartesian position difference (mm) | 0.0574 | 0.0558 |
+| Maximum Cartesian velocity difference (mm/s) | 0.672 | 0.491 |
+| Maximum force difference after 50 ms (N) | 0.0593 | 0.0292 |
+
+The 181 dynamics/control checks differed by at most $4.62\times10^{-13}$. Each Gazebo run contains 36,001 synchronous 1 ms controller samples. The main run maintained positive contact, ended with 0.00446 mm tangential error and 10.0 N reaction, and stayed inside the active-joint limits. The two physics steps differed by at most 2.11 μm in position. Exact sample counts, versions, identifiers and raw evidence retain full precision.
+
+![FIC1 Gazebo versus ODE](docs/figures/fic1_fr3_20deg/fic1_comparison.png)
+
+[Measured-state animation](docs/figures/fic1_fr3_20deg/fic1_motion.gif) · [All required curves and vector PDFs](docs/fic1-fr3-20deg.md#results-and-preview) · [Main validation](results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [Source/data manifest](results/fic1_fr3_20deg/fic1_provenance.json)
+
+The compliant plant uses a frictionless point–plane spring and damper, with 9.98 N initial preload. Native Gazebo dynamics integrate the torque-driven robot. The contact point uses physical joint states to retain precision at low speed, and the controller uses a synchronous physical-time state. The [guide](docs/fic1-fr3-20deg.md) explains these implementation choices and the differences from the rigid ODE.
+
+### Official baseline
+
+The 2026-11-19 baseline verified Gazebo/RViz visualization, active joint impedance, gravity hold, model/state interfaces and a known-force wrench experiment. A clean rebuild of the 19 original packages completed on 2026-11-21 in 204 s. The build script now also selects `fr3_hmfc`; the new package was independently compiled and run in this task.
+
+| Check | Saved result |
+| --- | --- |
+| Official impedance | 17.3 s simulated, maximum joint speed 0.544 rad/s; [report](evidence/impedance.json) |
+| Gravity hold | Zero-command official controller, 5.84 s simulated, negligible drift; [report](evidence/gravity-hold.json) |
+| Dynamics | Finite $M,c,g$, pose and Jacobians; positive definite $M$; [report](evidence/model-validation.json) |
+| Wrench convention | Applied world +Z 30 N gave a median base estimate Z = −30.0 N; [report](evidence/wrench-validation.json) |
+| GUI and TF | [Gazebo](evidence/impedance-gazebo.png), [RViz](evidence/impedance-rviz.png); world-to-flange TF checked |
+| Clean rebuild | Source paths, model and library checks; [installation record](evidence/rebuild-validation.txt) |
+
+The baseline Franka backend adds gravity and produces synthetic Franka state fields with a residual-based wrench estimate. FIC1's generic two-axis backend instead receives total torque, and its contact system records the force applied to the physical plant. Both conventions are detailed in their interface reports. The original timing configuration uses 1 ms physics and 1000 Hz control; baseline topic delivery showed repeated stamps and gaps up to 19 ms. Hard-real-time operation, real hardware, calibrated tools/payloads and seven-axis contact-control experiments are future validation stages.
+
+The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) selects the official simulation URDF, uses RViz frame `world` and removes a duplicate joint-state publisher. It is committed in the franka_ros2 submodule on `local/fr3-simulation`; transferring this pinned commit to another machine requires an accessible repository containing that commit. Shutdown may require launch's Gazebo SIGTERM escalation; the FIC1 runner also cleans up its remaining child processes.
 
 ## Versions and installation
 
 | Component | Verified version |
-|---|---|
+| --- | --- |
 | Ubuntu / architecture | 24.04.5 LTS / x86_64 |
 | ROS / Gazebo | Jazzy / Harmonic, gz-sim 8.15.0 |
-| franka_ros2 | 3.6.1, local/fr3-simulation, `9b2f3c767d5efe6aee3f86138f0d08262a9ba994` |
-| franka_description | 2.9.0 |
+| franka_ros2 / franka_description | 3.6.1 / 2.9.0 |
 | libfranka | 0.20.5 |
-| ros2_control / gz_ros2_control | 4.50.0 / 1.2.20, official jazzy branches |
-| realtime_tools | 3.10.1, bundled with franka_ros2 |
-| Pinocchio / ros_gz | 4.1.0 / 1.0.25 |
+| ros2_control / gz_ros2_control | 4.50.0 / 1.2.20 |
+| realtime_tools / Pinocchio / ros_gz | 3.10.1 / 4.1.0 / 1.0.25 |
 | GCC / CMake | 13.3.0 / 3.28.3 |
 
-Exact dependency commits are in [sources.repos](evidence/sources.repos); binary package versions are in [key-packages.txt](evidence/key-packages.txt). Version identifiers and source IDs retain exact precision.
-
-Compatible ROS/Gazebo and build tools were reused. The user installed the reviewed apt list: 127 added packages, zero upgrades/removals in the preflight plan. Four required source dependencies were imported from the official manifest. Optional gripper/camera/mobile dependency repositories were excluded. The official example library requires MoveIt core/messages for compilation; no motion-planning service is launched.
-
-```bash
-sudo apt-get install --no-install-recommends $(cat evidence/required-apt-packages.txt)
-./scripts/build.sh
-```
-
-The build selects 19 required/support packages, ignores unused mobile/sensor/Desk packages, and limits concurrent work to two workers and two compiler jobs per worker. Official ros2_control and bundled realtime_tools overlay installed ROS packages; this exact combination was runtime-tested. All upstream repositories remain unmodified except the visualization patch below. The workspace root is a Git repository; build products, temporary files and local agent configuration are excluded by `.gitignore`.
-
-The five upstream repositories are Git submodules at `src/franka_ros2`, `src/franka_description`, `src/libfranka`, `src/gz_ros2_control` and `src/ros2_control`, pinned to the revisions in [sources.repos](evidence/sources.repos). The `libfranka/common` dependency is an existing nested submodule. After a fresh clone, initialize the sources:
-
-```bash
-git submodule update --init --recursive
-```
-
-The visualization patch is committed on the local `franka_ros2` branch `local/fr3-simulation`, based on upstream commit `8c946641bdedaf20c35604d8bc5a809117e4ed6c`. For checkout on another machine, publish this commit to an accessible fork and update the submodule URL before initialization. After moving franka_ros2 from `src/` to `src/franka_ros2/`, a clean rebuild on 2026-11-21 completed all 19 selected packages in 204 s. The rebuilt package prefixes, three shared libraries, seven-joint effort-command URDF, source paths and both launch argument lists passed the [installation checks](evidence/rebuild-validation.txt). Launch argument outputs are saved for [visualization](evidence/rebuild-visualization-launch-args.txt) and [joint impedance](evidence/rebuild-controller-launch-args.txt). The simulation measurements below come from the 2026-11-19 baseline.
-
-## Necessary patch
-
-The original visualization launch used the pure description URDF, so it spawned a model without a Gazebo control plugin and waited indefinitely for controller-manager services. [Saved patch](patches/0001-visualization-gazebo-model.patch) switches to the official simulation URDF, sets RViz fixed frame to `world`, and removes a redundant joint_state_publisher that would duplicate simulated joint states. Syntax, generated URDF structure and runtime controller activation were checked. The official impedance launch/controller code is unchanged.
-
-## Validation
-
-| Check | Actual result / evidence |
-|---|---|
-| Environment / dependency audit | ROS CLI works; official Noble sources; selected closure `rosdep check` passed |
-| Compilation | Clean rebuild on 2026-11-21: 19 packages passed in 204 s; [build log](evidence/build.txt). Two earlier selection failures retained in `evidence/build-attempt-*.txt` |
-| Corrected visualization | Model spawned, joint_state_broadcaster active; original/fixed logs preserved |
-| Official joint impedance | Active controller and seven claimed effort commands; 20 s wall / 17.3 s simulated; $1.72\times10^4$ finite states; joint 4/5 spans 0.811/0.746 rad; max speed 0.544 rad/s; [assertion report](evidence/impedance.json) |
-| GUI and TF | Gazebo FR3 visible; RViz Global/RobotModel Status OK; world-to-flange TF valid; [Gazebo](evidence/impedance-gazebo.png), [RViz](evidence/impedance-rviz.png) |
-| Gravity hold | Official zero-command controller, gravity enabled; 8 s wall / 5.84 s simulated, negligible drift; [report](evidence/gravity-hold.json) |
-| Dynamics | Official semantic model controller: 52 sets of finite $M$, $c$, $g$, pose and Jacobians; $M$ symmetric positive definite, minimum eigenvalue $1.13\times10^{-4}$; [report](evidence/model-validation.json) |
-| Franka state and frames | Official broadcaster active; finite states, advancing simulation time, unloaded model pose agrees with TF |
-| External wrench | Applied world +Z 30 N; median base estimate Z = −30.0 N; unloaded force norm 0.0615 N; O→K force/moment rotations checked, force cleared; [report](evidence/wrench-validation.json) |
-
-Re-run the read-only probe in a second sourced terminal while the impedance example runs:
-
-```bash
-python3 scripts/verify_joint_states.py --duration 20 --mode impedance --output evidence/impedance.json
-```
-
-`sample_robot_state.py` requires the official state broadcaster. `verify_model.py` checks official model-controller logs; `verify_wrench.py` checks the saved known-force experiment. Assertions were executed against live/saved evidence. Full upstream unit/regression suites and optional robot configurations were not run.
-
-## Limits and next stage
-
-- The physics step is 1 ms and controller configuration is 1000 Hz in simulation time. Joint-state stamps can repeat; the impedance sample's median interval was 1 ms and maximum gap 19 ms, with observed simulation/wall ratio about 0.842. This does not establish hard real-time timing or sustained 1 kHz topic delivery.
-- Backend adds gravity; controller commands must exclude it. Synthetic Franka `tau_J` is model $g+c$, different from Gazebo transmitted effort; desired state fields and communication/safety flags include simulation defaults.
-- This backend reports external force with reaction sign (opposite the applied push). Its TCP scalar interfaces are simulation-specific. Do not assume identical wrench semantics on hardware or equate residual estimates with contact-force truth.
-- Noncritical startup warnings include skipped IMUs, deprecated APIs/plugin alias and unavailable component statistics; GUI also reported EGL fallback warnings. No active-run ERROR blocked acceptance. Shutdown needed launch's SIGTERM escalation for Gazebo; associated exit ERROR entries remain in logs, and the test processes were stopped.
-- Real hardware, safety/real-time limits, long-duration endurance, nonidentity tools and calibrated contact models remain unverified.
-
-Deployment stops here. The next separately authorized task should define HMFC frames, external-force sign and torque/state requirements against [the interface report](docs/INTERFACES.md); acceptance should establish those conventions before a controller is connected.
-
-Official references: [Franka jazzy installation](https://github.com/frankarobotics/franka_ros2/tree/jazzy), [Gazebo/ROS compatibility](https://gazebosim.org/docs/harmonic/ros_installation/), [libfranka torque command contract](https://github.com/frankarobotics/libfranka/blob/0.20.5/include/franka/control_types.h).
+Exact commits are in [sources.repos](evidence/sources.repos), binary versions in [key-packages.txt](evidence/key-packages.txt), and the original apt list in [required-apt-packages.txt](evidence/required-apt-packages.txt). Build parallelism is limited to two package workers and two compiler jobs per worker. Single-arm simulation uses the official libraries while optional mobile, camera and gripper packages remain outside the selected build.

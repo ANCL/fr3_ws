@@ -1,0 +1,2 @@
+FIC 1: all numerical checks passed.
+Exported 18001 ODE samples and 181 independent model checks.
