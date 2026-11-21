@@ -1,0 +1,32 @@
+# Colcon/CMake build products
+build/
+install/
+log/
+/evidence/ros-logs/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Temporary files and editor state
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.cache/
+.vscode/
+.idea/
+.DS_Store
+
+# Local agent configuration
+AGENTS.md
+.agents/
+.codex/
+.aws/

@@ -1,0 +1,28 @@
+{
+  "mass": {
+    "samples": 52,
+    "max_abs": 2.58389,
+    "minimum_eigenvalue": 0.00011298428547116694
+  },
+  "coriolis": {
+    "samples": 52,
+    "max_abs": 0.252229
+  },
+  "gravity": {
+    "samples": 52,
+    "max_abs": 18.9866
+  },
+  "joint_pose": {
+    "samples": 52,
+    "max_abs": 1.0
+  },
+  "joint4_body_jacobian in joint4 frame": {
+    "samples": 52,
+    "max_abs": 1.0
+  },
+  "end_effector_jacobian in base frame": {
+    "samples": 52,
+    "max_abs": 1.0
+  },
+  "passed": true
+}

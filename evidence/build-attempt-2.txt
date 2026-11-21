@@ -1,0 +1,446 @@
+[0.326s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:
+	'controller_interface' is in: /opt/ros/jazzy
+	'hardware_interface' is in: /opt/ros/jazzy
+	'realtime_tools' is in: /opt/ros/jazzy
+If a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.
+If the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.
+
+If you understand the risks and want to override a package anyways, add the following to the command line:
+	--allow-overriding controller_interface hardware_interface realtime_tools
+
+This may be promoted to an error in a future release of colcon-override-check.
+Starting >>> realtime_tools
+Starting >>> ros2_control_test_assets
+Finished <<< realtime_tools [0.16s]
+Starting >>> joint_limits
+Finished <<< joint_limits [0.23s]
+Starting >>> controller_manager_msgs
+--- stderr: ros2_control_test_assets
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+---
+Finished <<< ros2_control_test_assets [1.11s]
+Starting >>> hardware_interface
+Finished <<< controller_manager_msgs [5.99s]
+Starting >>> franka_description
+--- stderr: franka_description
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+---
+Finished <<< franka_description [0.70s]
+Starting >>> franka_msgs
+--- stderr: franka_msgs
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+---
+Finished <<< franka_msgs [3.18s]
+Starting >>> libfranka
+--- stderr: hardware_interface
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/resource_manager.hpp:31,
+                 from /home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/src/resource_manager.cpp:15:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_command_interface.hpp: In constructor ‘hardware_interface::LoanedCommandInterface::LoanedCommandInterface(hardware_interface::CommandInterface::SharedPtr, Deleter&&)’:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_command_interface.hpp:226:15: warning: ‘hardware_interface::LoanedCommandInterface::interface_name_’ will be initialized after [-Wreorder]
+  226 |   std::string interface_name_;
+      |               ^~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_command_interface.hpp:225:11: warning:   ‘hardware_interface::LoanedCommandInterface::Deleter hardware_interface::LoanedCommandInterface::deleter_’ [-Wreorder]
+  225 |   Deleter deleter_;
+      |           ^~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_command_interface.hpp:49:12: warning:   when initialized here [-Wreorder]
+   49 |   explicit LoanedCommandInterface(CommandInterface::SharedPtr command_interface, Deleter && deleter)
+      |            ^~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/resource_manager.hpp:32:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_state_interface.hpp: In constructor ‘hardware_interface::LoanedStateInterface::LoanedStateInterface(hardware_interface::StateInterface::ConstSharedPtr, Deleter&&)’:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_state_interface.hpp:186:15: warning: ‘hardware_interface::LoanedStateInterface::interface_name_’ will be initialized after [-Wreorder]
+  186 |   std::string interface_name_;
+      |               ^~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_state_interface.hpp:185:11: warning:   ‘hardware_interface::LoanedStateInterface::Deleter hardware_interface::LoanedStateInterface::deleter_’ [-Wreorder]
+  185 |   Deleter deleter_;
+      |           ^~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/loaned_state_interface.hpp:53:12: warning:   when initialized here [-Wreorder]
+   53 |   explicit LoanedStateInterface(StateInterface::ConstSharedPtr state_interface, Deleter && deleter)
+      |            ^~~~~~~~~~~~~~~~~~~~
+---
+Finished <<< hardware_interface [31.0s]
+Starting >>> controller_interface
+--- stderr: controller_interface
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+---
+Finished <<< controller_interface [9.69s]
+Starting >>> hardware_interface_testing
+--- stderr: hardware_interface_testing
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface_testing/test/test_components/test_actuator.cpp: In member function ‘virtual hardware_interface::return_type TestActuator::prepare_command_mode_switch(const std::vector<std::__cxx11::basic_string<char> >&, const std::vector<std::__cxx11::basic_string<char> >&)’:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface_testing/test/test_components/test_actuator.cpp:172:38: warning: unused parameter ‘start_interfaces’ [-Wunused-parameter]
+  172 |     const std::vector<std::string> & start_interfaces,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface_testing/test/test_components/test_actuator.cpp:173:38: warning: unused parameter ‘stop_interfaces’ [-Wunused-parameter]
+  173 |     const std::vector<std::string> & stop_interfaces) override
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface_testing/test/test_components/test_actuator.cpp: In member function ‘virtual hardware_interface::return_type TestActuator::perform_command_mode_switch(const std::vector<std::__cxx11::basic_string<char> >&, const std::vector<std::__cxx11::basic_string<char> >&)’:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface_testing/test/test_components/test_actuator.cpp:181:38: warning: unused parameter ‘start_interfaces’ [-Wunused-parameter]
+  181 |     const std::vector<std::string> & start_interfaces,
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface_testing/test/test_components/test_actuator.cpp:182:38: warning: unused parameter ‘stop_interfaces’ [-Wunused-parameter]
+  182 |     const std::vector<std::string> & stop_interfaces) override
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+---
+Finished <<< hardware_interface_testing [9.34s]
+Starting >>> controller_manager
+--- stderr: libfranka
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_TESTING
+
+
+---
+Finished <<< libfranka [1min 1s]
+Starting >>> franka_hardware
+--- stderr: franka_hardware
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:33,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/actions_helper/ptp_motion_handler.hpp:22,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/actions_helper/ptp_motion_handler.cpp:15:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:31:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:33,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp:23:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:31:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:33,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/franka_param_service_server.hpp:21,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/franka_param_service_server.cpp:15:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:31:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp: In member function ‘void franka_hardware::Robot::writeOnceJointVelocities(const std::array<double, 7>&)’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp:185:48: warning: ‘std::array<double, 7> franka::computeUpperLimitsJointVelocity(const std::array<double, 7>&)’ is deprecated: Use Robot::getUpperJointVelocityLimits(const std::array<double, 7UL> &joint_positions) instead with system images >= 5.9.0. [-Wdeprecated-declarations]
+  185 |         franka::computeUpperLimitsJointVelocity(current_state_.q_d),
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp:19:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/rate_limiting.h:134:1: note: declared here
+  134 | computeUpperLimitsJointVelocity(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp:186:48: warning: ‘std::array<double, 7> franka::computeLowerLimitsJointVelocity(const std::array<double, 7>&)’ is deprecated: Use Robot::getlowerJointVelocityLimits(const std::array<double, 7UL> &joint_positions) instead with system images >= 5.9.0. [-Wdeprecated-declarations]
+  186 |         franka::computeLowerLimitsJointVelocity(current_state_.q_d), franka::kMaxJointAcceleration,
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/rate_limiting.h:171:1: note: declared here
+  171 | computeLowerLimitsJointVelocity(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp: In member function ‘void franka_hardware::Robot::writeOnceJointPositions(const std::array<double, 7>&)’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp:209:66: warning: ‘std::array<double, 7> franka::computeUpperLimitsJointVelocity(const std::array<double, 7>&)’ is deprecated: Use Robot::getUpperJointVelocityLimits(const std::array<double, 7UL> &joint_positions) instead with system images >= 5.9.0. [-Wdeprecated-declarations]
+  209 |         franka::limitRate(franka::computeUpperLimitsJointVelocity(current_state_.q_d),
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/rate_limiting.h:134:1: note: declared here
+  134 | computeUpperLimitsJointVelocity(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/robot.cpp:210:66: warning: ‘std::array<double, 7> franka::computeLowerLimitsJointVelocity(const std::array<double, 7>&)’ is deprecated: Use Robot::getlowerJointVelocityLimits(const std::array<double, 7UL> &joint_positions) instead with system images >= 5.9.0. [-Wdeprecated-declarations]
+  210 |                           franka::computeLowerLimitsJointVelocity(current_state_.q_d),
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/rate_limiting.h:171:1: note: declared here
+  171 | computeLowerLimitsJointVelocity(
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:33,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/actions_helper/ptp_motion_handler.hpp:22,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/franka_action_server.hpp:23,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/franka_action_server.cpp:15:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:31:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:33,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/actions_helper/ptp_motion_handler.hpp:22,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/franka_action_server.hpp:23,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/franka_hardware_interface.hpp:37,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/franka_hardware_interface.cpp:32:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/include/franka_hardware/robot.hpp:31:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/franka_hardware_interface.cpp: In member function ‘virtual CallbackReturn franka_hardware::FrankaHardwareInterface::on_init(const hardware_interface::HardwareInfo&)’:
+/home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/franka_hardware_interface.cpp:408:51: warning: ‘virtual rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn hardware_interface::HardwareComponentInterface::on_init(const hardware_interface::HardwareInfo&)’ is deprecated: Use on_init(const HardwareComponentInterfaceParams & params) instead. [-Wdeprecated-declarations]
+  408 |   if (hardware_interface::SystemInterface::on_init(info) != CallbackReturn::SUCCESS) {
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/system_interface.hpp:18,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_hardware/src/franka_hardware_interface.cpp:26:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/hardware_component_interface.hpp:144:26: note: declared here
+  144 |   virtual CallbackReturn on_init(const HardwareInfo & hardware_info);
+      |                          ^~~~~~~
+---
+Finished <<< franka_hardware [11.9s]
+Starting >>> franka_semantic_components
+--- stderr: franka_semantic_components
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_semantic_components/include/franka_semantic_components/franka_robot_model.hpp:24,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_semantic_components/src/franka_robot_model.cpp:15:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:19:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+---
+Finished <<< franka_semantic_components [10.0s]
+--- stderr: controller_manager
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+/usr/lib/python3/dist-packages/setuptools/_distutils/cmd.py:66: SetuptoolsDeprecationWarning: setup.py install is deprecated.
+!!
+
+        ********************************************************************************
+        Please avoid running ``setup.py`` directly.
+        Instead, use pypa/build, pypa/installer or other
+        standards-based tools.
+
+        See https://blog.ganssle.io/articles/2021/10/setup-py-deprecated.html for details.
+        ********************************************************************************
+
+!!
+  self.initialize_options()
+---
+Finished <<< controller_manager [53.7s]
+Starting >>> gz_ros2_control
+Starting >>> franka_example_controllers
+--- stderr: franka_example_controllers
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_semantic_components/include/franka_semantic_components/franka_robot_model.hpp:24,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_example_controllers/include/franka_example_controllers/fr3/model_example_controller.hpp:22,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_example_controllers/src/fr3/model_example_controller.cpp:15:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:19:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_semantic_components/include/franka_semantic_components/franka_robot_model.hpp:24,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_example_controllers/include/franka_example_controllers/fr3/cartesian_impedance_example_controller.hpp:33,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_example_controllers/src/fr3/cartesian_impedance_example_controller.cpp:15:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:19:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_semantic_components/include/franka_semantic_components/franka_robot_model.hpp:24,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_example_controllers/include/franka_example_controllers/fr3/joint_impedance_with_ik_example_controller.hpp:25,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_example_controllers/src/fr3/joint_impedance_with_ik_example_controller.cpp:16:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:19:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+---
+[Processing: franka_example_controllers, gz_ros2_control]
+Finished <<< franka_example_controllers [34.7s]
+Starting >>> ros2controlcli
+--- stderr: gz_ros2_control
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+/home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_ros2_control_plugin.cpp: In member function ‘virtual bool gz_ros2_control::GZResourceManager::load_and_initialize_components(const std::string&, unsigned int)’:
+/home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_ros2_control_plugin.cpp:114:23: warning: ‘void hardware_interface::ResourceManager::import_component(std::unique_ptr<hardware_interface::SystemInterface>, const hardware_interface::HardwareInfo&)’ is deprecated: Use import_component(std::unique_ptr<SystemInterface> system, const HardwareComponentParams & params) instead [-Wdeprecated-declarations]
+  114 |       import_component(std::move(gzSimSystem), individual_hardware_info);
+      |       ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/controller_manager/include/controller_manager/controller_manager.hpp:51,
+                 from /home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_ros2_control_plugin.cpp:33:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/resource_manager.hpp:467:3: note: declared here
+  467 |   import_component(std::unique_ptr<SystemInterface> system, const HardwareInfo & hardware_info);
+      |   ^~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_ros2_control_plugin.cpp: In member function ‘virtual bool gz_ros2_control::GZResourceManager::load_and_initialize_components(const std::string&, unsigned int)’:
+/home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_ros2_control_plugin.cpp:114:23: warning: ‘void hardware_interface::ResourceManager::import_component(std::unique_ptr<hardware_interface::SystemInterface>, const hardware_interface::HardwareInfo&)’ is deprecated: Use import_component(std::unique_ptr<SystemInterface> system, const HardwareComponentParams & params) instead [-Wdeprecated-declarations]
+  114 |       import_component(std::move(gzSimSystem), individual_hardware_info);
+      |       ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/controller_manager/include/controller_manager/controller_manager.hpp:51,
+                 from /home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_ros2_control_plugin.cpp:33:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/resource_manager.hpp:467:3: note: declared here
+  467 |   import_component(std::unique_ptr<SystemInterface> system, const HardwareInfo & hardware_info);
+      |   ^~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_system.cpp: In member function ‘virtual gz_ros2_control::CallbackReturn gz_ros2_control::GazeboSimSystem::on_init(const hardware_interface::HardwareInfo&)’:
+/home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_system.cpp:600:51: warning: ‘virtual rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn hardware_interface::HardwareComponentInterface::on_init(const hardware_interface::HardwareInfo&)’ is deprecated: Use on_init(const HardwareComponentInterfaceParams & params) instead. [-Wdeprecated-declarations]
+  600 |   if (hardware_interface::SystemInterface::on_init(info) != CallbackReturn::SUCCESS) {
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/system_interface.hpp:18,
+                 from /home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/include/gz_ros2_control/gz_system_interface.hpp:27,
+                 from /home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/include/gz_ros2_control/gz_system.hpp:24,
+                 from /home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/src/gz_system.cpp:15:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/hardware_component_interface.hpp:144:26: note: declared here
+  144 |   virtual CallbackReturn on_init(const HardwareInfo & hardware_info);
+      |                          ^~~~~~~
+---
+Finished <<< gz_ros2_control [35.7s]
+Starting >>> franka_gazebo_hardware
+--- stderr: ros2controlcli
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< ros2controlcli [2.08s]
+Starting >>> franka_robot_state_broadcaster
+--- stderr: franka_robot_state_broadcaster
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+---
+Finished <<< franka_robot_state_broadcaster [16.1s]
+--- stderr: franka_gazebo_hardware
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/include/franka_gazebo_hardware/franka_gazebo_hardware_interface.hpp:24,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp:28:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp: In member function ‘std::array<double, 7> franka_hardware::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’:
+/home/zichen24/Workspace/fr3_ws/install/franka_hardware/include/franka_hardware/model.hpp:141:28: warning: ‘std::array<double, 7> franka::Model::coriolis(const std::array<double, 7>&, const std::array<double, 7>&, const std::array<double, 9>&, double, const std::array<double, 3>&) const’ is deprecated: Use coriolis(q, dq, i_total, m_total, f_x_ctotal, g_earth) instead [-Wdeprecated-declarations]
+  141 |     return model_->coriolis(q, dq, I_total, m_total, F_x_Ctotal);
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/include/franka_gazebo_hardware/franka_gazebo_hardware_interface.hpp:17:
+/home/zichen24/Workspace/fr3_ws/install/libfranka/include/franka/model.h:248:3: note: declared here
+  248 |   coriolis(const std::array<double, 7>& q,        // NOLINT(readability-identifier-length)
+      |   ^~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp: In member function ‘virtual rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn franka_gazebo_hardware::FrankaGazeboHardwareInterface::on_init(const hardware_interface::HardwareInfo&)’:
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp:333:51: warning: ‘virtual rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn hardware_interface::HardwareComponentInterface::on_init(const hardware_interface::HardwareInfo&)’ is deprecated: Use on_init(const HardwareComponentInterfaceParams & params) instead. [-Wdeprecated-declarations]
+  333 |   if (hardware_interface::SystemInterface::on_init(system_info) != CallbackReturn::SUCCESS) {
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+In file included from /home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/system_interface.hpp:18,
+                 from /home/zichen24/Workspace/fr3_ws/src/gz_ros2_control/gz_ros2_control/include/gz_ros2_control/gz_system_interface.hpp:27,
+                 from /home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/include/franka_gazebo_hardware/franka_gazebo_hardware_interface.hpp:26:
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/hardware_component_interface.hpp:144:26: note: declared here
+  144 |   virtual CallbackReturn on_init(const HardwareInfo & hardware_info);
+      |                          ^~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp:339:34: warning: ‘virtual rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn hardware_interface::HardwareComponentInterface::on_init(const hardware_interface::HardwareInfo&)’ is deprecated: Use on_init(const HardwareComponentInterfaceParams & params) instead. [-Wdeprecated-declarations]
+  339 |   return wrapped_system_->on_init(system_info);
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/hardware_component_interface.hpp:144:26: note: declared here
+  144 |   virtual CallbackReturn on_init(const HardwareInfo & hardware_info);
+      |                          ^~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp: In member function ‘virtual std::vector<hardware_interface::StateInterface> franka_gazebo_hardware::FrankaGazeboHardwareInterface::export_state_interfaces()’:
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp:359:67: warning: ‘virtual std::vector<hardware_interface::StateInterface> hardware_interface::HardwareComponentInterface::export_state_interfaces()’ is deprecated: Replaced by vector<StateInterface::ConstSharedPtr> on_export_state_interfaces() method. Exporting is handled by the Framework. [-Wdeprecated-declarations]
+  359 |   auto state_interfaces = wrapped_system_->export_state_interfaces();
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/hardware_component_interface.hpp:181:3: note: declared here
+  181 |   export_state_interfaces();
+      |   ^~~~~~~~~~~~~~~~~~~~~~~
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp: In member function ‘virtual std::vector<hardware_interface::CommandInterface> franka_gazebo_hardware::FrankaGazeboHardwareInterface::export_command_interfaces()’:
+/home/zichen24/Workspace/fr3_ws/src/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp:403:52: warning: ‘virtual std::vector<hardware_interface::CommandInterface> hardware_interface::HardwareComponentInterface::export_command_interfaces()’ is deprecated: Replaced by vector<CommandInterface::SharedPtr> on_export_command_interfaces() method. Exporting is handled by the Framework. [-Wdeprecated-declarations]
+  403 |   return wrapped_system_->export_command_interfaces();
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+/home/zichen24/Workspace/fr3_ws/src/ros2_control/hardware_interface/include/hardware_interface/hardware_component_interface.hpp:216:3: note: declared here
+  216 |   export_command_interfaces();
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~
+---
+Finished <<< franka_gazebo_hardware [31.7s]
+Starting >>> franka_gazebo_bringup
+[172.602s] ERROR:colcon.colcon_cmake.task.cmake.build:Failed to find the following files:
+- /home/zichen24/Workspace/fr3_ws/install/franka_desk_api/share/franka_desk_api/package.sh
+- /home/zichen24/Workspace/fr3_ws/install/franka_mobile_sensors/share/franka_mobile_sensors/package.sh
+- /home/zichen24/Workspace/fr3_ws/install/franka_mobile/share/franka_mobile/package.sh
+Check that the following packages have been built:
+- franka_desk_api
+- franka_mobile_sensors
+- franka_mobile
+Failed   <<< franka_gazebo_bringup [0.01s, exited with code 1]
+
+Summary: 18 packages finished [2min 53s]
+  1 package failed: franka_gazebo_bringup
+  15 packages had stderr output: controller_interface controller_manager franka_description franka_example_controllers franka_gazebo_hardware franka_hardware franka_msgs franka_robot_state_broadcaster franka_semantic_components gz_ros2_control hardware_interface hardware_interface_testing libfranka ros2_control_test_assets ros2controlcli

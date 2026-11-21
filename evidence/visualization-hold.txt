@@ -1,0 +1,9 @@
+{
+  "mode": "hold",
+  "wall_seconds": 8.000065203000304,
+  "samples": 6001,
+  "clock_samples": 5060,
+  "errors": [],
+  "passed": false,
+  "failure": "Joint timestamps are not strictly increasing"
+}

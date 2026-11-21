@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "applied_world_force_N": [
+    0,
+    0,
+    30
+  ],
+  "median_estimated_base_force_N": [
+    -0.156754494812954,
+    0.0014618439096940282,
+    -29.963624599126685
+  ],
+  "unloaded_force_norm_N": 0.06149853433882863,
+  "sign": "reaction (opposes applied push)",
+  "frames_and_rotation_verified": true,
+  "unloaded_model_pose_matches_TF": true
+}

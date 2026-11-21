@@ -1,0 +1,80 @@
+[0.329s] WARNING:colcon.colcon_core.package_selection:Some selected packages are already built in one or more underlay workspaces:
+	'controller_interface' is in: /opt/ros/jazzy
+	'hardware_interface' is in: /opt/ros/jazzy
+	'realtime_tools' is in: /opt/ros/jazzy
+If a package in a merged underlay workspace is overridden and it installs headers, then all packages in the overlay must sort their include directories by workspace order. Failure to do so may result in build failures or undefined behavior at run time.
+If the overridden package is used by another package in any underlay, then the overriding package in the overlay must be API and ABI compatible or undefined behavior at run time may occur.
+
+If you understand the risks and want to override a package anyways, add the following to the command line:
+	--allow-overriding controller_interface hardware_interface realtime_tools
+
+This may be promoted to an error in a future release of colcon-override-check.
+Starting >>> realtime_tools
+Starting >>> ros2_control_test_assets
+Finished <<< ros2_control_test_assets [0.14s]
+Starting >>> controller_manager_msgs
+Finished <<< realtime_tools [0.17s]
+Starting >>> joint_limits
+Finished <<< joint_limits [0.23s]
+Starting >>> hardware_interface
+Finished <<< hardware_interface [0.29s]
+Starting >>> controller_interface
+Finished <<< controller_manager_msgs [0.72s]
+Starting >>> hardware_interface_testing
+Finished <<< controller_interface [0.23s]
+Starting >>> franka_description
+Finished <<< franka_description [0.14s]
+Starting >>> franka_msgs
+Finished <<< hardware_interface_testing [0.22s]
+Starting >>> libfranka
+Finished <<< libfranka [0.20s]
+Starting >>> controller_manager
+Finished <<< franka_msgs [0.65s]
+Starting >>> franka_hardware
+Finished <<< franka_hardware [0.24s]
+Starting >>> franka_semantic_components
+--- stderr: controller_manager
+/usr/lib/python3/dist-packages/setuptools/_distutils/cmd.py:66: SetuptoolsDeprecationWarning: setup.py install is deprecated.
+!!
+
+        ********************************************************************************
+        Please avoid running ``setup.py`` directly.
+        Instead, use pypa/build, pypa/installer or other
+        standards-based tools.
+
+        See https://blog.ganssle.io/articles/2021/10/setup-py-deprecated.html for details.
+        ********************************************************************************
+
+!!
+  self.initialize_options()
+---
+Finished <<< controller_manager [0.81s]
+Starting >>> gz_ros2_control
+Finished <<< franka_semantic_components [0.23s]
+Starting >>> franka_example_controllers
+Finished <<< gz_ros2_control [0.22s]
+Starting >>> ros2controlcli
+Finished <<< franka_example_controllers [0.47s]
+Starting >>> franka_gazebo_hardware
+Finished <<< franka_gazebo_hardware [0.31s]
+Starting >>> franka_robot_state_broadcaster
+Finished <<< franka_robot_state_broadcaster [0.25s]
+--- stderr: ros2controlcli
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< ros2controlcli [1.89s]
+Starting >>> franka_gazebo_bringup
+--- stderr: franka_gazebo_bringup
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    BUILD_EXAMPLES
+    BUILD_TESTS
+
+
+---
+Finished <<< franka_gazebo_bringup [1.31s]
+
+Summary: 19 packages finished [5.78s]
+  3 packages had stderr output: controller_manager franka_gazebo_bringup ros2controlcli

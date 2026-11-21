@@ -1,0 +1,196 @@
+[INFO] [launch]: All log files can be found below /home/zichen24/Workspace/fr3_ws/evidence/ros-logs/2026-11-19-19-14-38-627406-R7000P-61818
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [61833]
+[INFO] [robot_state_publisher-2]: process started with pid [61834]
+[INFO] [rviz2-3]: process started with pid [61835]
+[INFO] [create-4]: process started with pid [61836]
+[INFO] [parameter_bridge-5]: process started with pid [61838]
+[robot_state_publisher-2] [INFO] [1795137279.155179398] [robot_state_publisher]: Robot initialized
+[create-4] [INFO] [1795137279.171100943] [ros_gz_sim]: Requesting list of world names.
+[parameter_bridge-5] [INFO] [1795137279.179599557] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[create-4] [INFO] [1795137279.761677614] [ros_gz_sim]: Waiting messages on topic [/robot_description].
+[create-4] [INFO] [1795137279.774364286] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-4]: process has finished cleanly [pid 61836]
+[INFO] [ros2-6]: process started with pid [61906]
+[ros2-6] [INFO] [1795137280.872335813] [_ros2cli_61906]: waiting for service /controller_manager/list_controllers to become available...
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint1"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint2"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint3"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint4"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint5"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint6"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint7"]/physics/ode/provide_feedback:<urdf-string>:L0]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [INFO] [1795137281.460277959] [gz_ros_control]: [gz_ros2_control] Fixed joint ['world_joint'] (Entity='47') is skipped.
+[gazebo-1] [INFO] [1795137281.462812821] [gz_ros_control]: Loading controller_manager
+[gazebo-1] [INFO] [1795137281.474221341] [controller_manager]: Using ROS clock for triggering controller manager cycles.
+[gazebo-1] [WARN] [1795137281.474260312] [controller_manager]: The resource manager is not yet initialized, will wait for the robot description to initialize it..
+[gazebo-1] [INFO] [1795137281.480899771] [controller_manager]: Subscribing to '/robot_description' topic for robot description.
+[gazebo-1] [WARN] [1795137281.480961790] [gz_ros_control]: Waiting RM to load and initialize hardware...
+[gazebo-1] [WARN] [1795137282.481130944] [controller_manager]: Waiting for data on 'robot_description' topic to finish initialization
+[gazebo-1] [INFO] [1795137283.103560062] [controller_manager]: Received robot description from topic.
+[gazebo-1] [INFO] [1795137283.103732638] [controller_manager]: Enforcing command limits is disabled. Command limits from URDF will be ignored.
+[gazebo-1] text not specified in the prefix tag
+[gazebo-1] [INFO] [1795137283.115468710] [gz_ros_control]: The position_proportional_gain has been set to: 0.1
+[gazebo-1] [INFO] [1795137283.115559782] [gz_ros_control]: Loading joint: fr3_joint1
+[gazebo-1] [INFO] [1795137283.115583667] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.115600429] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.115643241] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1795137283.115669571] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.115695831] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.115718110] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.115733964] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.115763297] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.115790745] [gz_ros_control]: Loading joint: fr3_joint2
+[gazebo-1] [INFO] [1795137283.115807436] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.115823639] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.115838446] [gz_ros_control]: 			 found initial value: -0.785398
+[gazebo-1] [INFO] [1795137283.115854649] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.115869944] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.115887125] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.115902769] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.115923861] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.115948095] [gz_ros_control]: Loading joint: fr3_joint3
+[gazebo-1] [INFO] [1795137283.115972889] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.115988254] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116004247] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1795137283.116021847] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116037840] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.116056488] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.116072621] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116094132] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116118017] [gz_ros_control]: Loading joint: fr3_joint4
+[gazebo-1] [INFO] [1795137283.116134639] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.116150423] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116166068] [gz_ros_control]: 			 found initial value: -2.356194
+[gazebo-1] [INFO] [1795137283.116182899] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116198543] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.116214816] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.116230461] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116251483] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116274041] [gz_ros_control]: Loading joint: fr3_joint5
+[gazebo-1] [INFO] [1795137283.116291431] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.116307145] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116322860] [gz_ros_control]: 			 found initial value: 0.000000
+[gazebo-1] [INFO] [1795137283.116344859] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116360504] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.116376357] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.116409252] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116432230] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116455906] [gz_ros_control]: Loading joint: fr3_joint6
+[gazebo-1] [INFO] [1795137283.116472179] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.116487404] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116543625] [gz_ros_control]: 			 found initial value: 1.570796
+[gazebo-1] [INFO] [1795137283.116562622] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116581409] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.116597752] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.116612907] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116633021] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116656907] [gz_ros_control]: Loading joint: fr3_joint7
+[gazebo-1] [INFO] [1795137283.116673459] [gz_ros_control]: 	State:
+[gazebo-1] [INFO] [1795137283.116689313] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116704957] [gz_ros_control]: 			 found initial value: 0.785398
+[gazebo-1] [INFO] [1795137283.116721789] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116737363] [gz_ros_control]: 		 effort
+[gazebo-1] [INFO] [1795137283.116751331] [gz_ros_control]: 	Command:
+[gazebo-1] [INFO] [1795137283.116772214] [gz_ros_control]: 		 position
+[gazebo-1] [INFO] [1795137283.116792747] [gz_ros_control]: 		 velocity
+[gazebo-1] [INFO] [1795137283.116936339] [gz_ros_control]: Loading sensor: fr3_link0_accelerometer_bottom
+[gazebo-1] [INFO] [1795137283.116955405] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.116976497] [gz_ros_control]: IMU sensor 'fr3_link0_accelerometer_bottom' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.116995913] [gz_ros_control]: Loading sensor: fr3_link0_accelerometer_top
+[gazebo-1] [INFO] [1795137283.117012325] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117028389] [gz_ros_control]: IMU sensor 'fr3_link0_accelerometer_top' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117045639] [gz_ros_control]: Loading sensor: fr3_link1_accelerometer_bottom
+[gazebo-1] [INFO] [1795137283.117060725] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117076928] [gz_ros_control]: IMU sensor 'fr3_link1_accelerometer_bottom' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117095226] [gz_ros_control]: Loading sensor: fr3_link1_accelerometer_top
+[gazebo-1] [INFO] [1795137283.117111080] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117125746] [gz_ros_control]: IMU sensor 'fr3_link1_accelerometer_top' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117142578] [gz_ros_control]: Loading sensor: fr3_link2_accelerometer_bottom
+[gazebo-1] [INFO] [1795137283.117159130] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117174006] [gz_ros_control]: IMU sensor 'fr3_link2_accelerometer_bottom' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117191536] [gz_ros_control]: Loading sensor: fr3_link2_accelerometer_top
+[gazebo-1] [INFO] [1795137283.117213536] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117229809] [gz_ros_control]: IMU sensor 'fr3_link2_accelerometer_top' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117245942] [gz_ros_control]: Loading sensor: fr3_link3_accelerometer_bottom
+[gazebo-1] [INFO] [1795137283.117261307] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117276951] [gz_ros_control]: IMU sensor 'fr3_link3_accelerometer_bottom' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117294691] [gz_ros_control]: Loading sensor: fr3_link3_accelerometer_top
+[gazebo-1] [INFO] [1795137283.117310754] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117326677] [gz_ros_control]: IMU sensor 'fr3_link3_accelerometer_top' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117342671] [gz_ros_control]: Loading sensor: fr3_link4_accelerometer_bottom
+[gazebo-1] [INFO] [1795137283.117358874] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117374658] [gz_ros_control]: IMU sensor 'fr3_link4_accelerometer_bottom' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117414118] [gz_ros_control]: Loading sensor: fr3_link4_accelerometer_top
+[gazebo-1] [INFO] [1795137283.117430460] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117447502] [gz_ros_control]: IMU sensor 'fr3_link4_accelerometer_top' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117464263] [gz_ros_control]: Loading sensor: fr3_link5_accelerometer_bottom
+[gazebo-1] [INFO] [1795137283.117480396] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117496180] [gz_ros_control]: IMU sensor 'fr3_link5_accelerometer_bottom' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117514339] [gz_ros_control]: Loading sensor: fr3_link5_accelerometer_top
+[gazebo-1] [INFO] [1795137283.117556383] [gz_ros_control]: 	State:
+[gazebo-1] [WARN] [1795137283.117581176] [gz_ros_control]: IMU sensor 'fr3_link5_accelerometer_top' not found in hardware_info, skipping.
+[gazebo-1] [INFO] [1795137283.117847827] [controller_manager]: Initialize hardware 'FrankaHardwareInterface' 
+[gazebo-1] [WARN] [1795137283.117899300] [controller_manager.hardware_component.system.FrankaHardwareInterface]: Executor is not available during hardware component initialization for 'FrankaHardwareInterface'. Skipping node creation!
+[gazebo-1] [INFO] [1795137283.118086263] [controller_manager]: Successful initialization of hardware 'FrankaHardwareInterface'
+[gazebo-1] [INFO] [1795137283.118535896] [controller_manager]: Activating component 'FrankaHardwareInterface'.
+[gazebo-1] [INFO] [1795137283.118581363] [resource_manager]: 'configure' hardware 'FrankaHardwareInterface' 
+[gazebo-1] [INFO] [1795137283.118594632] [gz_ros_control]: System Successfully configured!
+[gazebo-1] [INFO] [1795137283.118617540] [resource_manager]: Successful 'configure' of hardware 'FrankaHardwareInterface'
+[gazebo-1] [INFO] [1795137283.118649457] [resource_manager]: 'activate' hardware 'FrankaHardwareInterface' 
+[gazebo-1] [INFO] [1795137283.118692898] [resource_manager]: Successful 'activate' of hardware 'FrankaHardwareInterface'
+[gazebo-1] [WARN] [1795137283.118822662] [controller_manager]: Component 'FrankaHardwareInterface' does not have read or write statistics initialized, skipping registration.
+[gazebo-1] [INFO] [1795137283.118855556] [controller_manager]: Resource Manager has been successfully initialized. Starting Controller Manager services...
+[gazebo-1] [INFO] [1795137284.128093152] [controller_manager]: Loading controller : 'joint_state_broadcaster' of type 'joint_state_broadcaster/JointStateBroadcaster'
+[gazebo-1] [INFO] [1795137284.128163412] [controller_manager]: Loading controller 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1795137284.138639211] [controller_manager]: Controller 'joint_state_broadcaster' node arguments: --ros-args --params-file /home/zichen24/Workspace/fr3_ws/install/franka_gazebo_bringup/share/franka_gazebo_bringup/config/franka_gazebo_controllers.yaml -p use_sim_time:=true --param use_sim_time:=true 
+[ros2-6] Successfully loaded controller joint_state_broadcaster
+[gazebo-1] [INFO] [1795137284.165478926] [controller_manager]: Configuring controller: 'joint_state_broadcaster'
+[gazebo-1] [INFO] [1795137284.165941899] [joint_state_broadcaster]: 'joints' or 'interfaces' parameter is empty. All available state interfaces will be published
+[gazebo-1] [INFO] [1795137284.189396723] [controller_manager]: Activating controllers: [ joint_state_broadcaster ]
+[gazebo-1] [INFO] [1795137284.190043236] [controller_manager]: Activated controllers: [ joint_state_broadcaster ]
+[gazebo-1] [INFO] [1795137284.190077109] [controller_manager]: Successfully switched controllers!
+[ros2-6] Successfully loaded controller joint_state_broadcaster into state active
+[INFO] [ros2-6]: process has finished cleanly [pid 61906]
+[rviz2-3] [INFO] [1795137336.942858181] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-3] [INFO] [1795137336.943093473] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-3] [INFO] [1795137337.015408096] [rviz2]: Stereo is NOT SUPPORTED
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint1"]/physics/ode/provide_feedback:<data-string>:L83]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint2"]/physics/ode/provide_feedback:<data-string>:L164]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint3"]/physics/ode/provide_feedback:<data-string>:L245]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint4"]/physics/ode/provide_feedback:<data-string>:L326]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint5"]/physics/ode/provide_feedback:<data-string>:L407]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint6"]/physics/ode/provide_feedback:<data-string>:L488]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="fr3"]/joint[@name="fr3_joint7"]/physics/ode/provide_feedback:<data-string>:L551]: XML Element[provide_feedback], child of element[ode], not defined in SDF. Copying[provide_feedback] as children of [ode].
+[gazebo-1] libEGL warning: pci id for fd 124: 10de:1f15, driver (null)
+[gazebo-1] 
+[gazebo-1] pci id for fd 125: 10de:1f15, driver (null)
+[gazebo-1] pci id for fd 126: 10de:1f15, driver (null)
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: pci id for fd 124: 10de:1f15, driver (null)
+[gazebo-1] 
+[gazebo-1] pci id for fd 125: 10de:1f15, driver (null)
+[gazebo-1] pci id for fd 126: 10de:1f15, driver (null)
+[gazebo-1] libEGL warning: egl: failed to create dri2 screen
+[gazebo-1] libEGL warning: pci id for fd 124: 10de:1f15, driver (null)
+[gazebo-1] 
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[INFO] [parameter_bridge-5]: sending signal 'SIGINT' to process[parameter_bridge-5]
+[INFO] [rviz2-3]: sending signal 'SIGINT' to process[rviz2-3]
+[INFO] [robot_state_publisher-2]: sending signal 'SIGINT' to process[robot_state_publisher-2]
+[INFO] [gazebo-1]: sending signal 'SIGINT' to process[gazebo-1]
+[robot_state_publisher-2] [INFO] [1795137378.322840520] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[rviz2-3] [INFO] [1795137378.322850437] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-5] [INFO] [1795137378.322849040] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-5] [INFO] [1795137378.329117297] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[rviz2-3] [INFO] [1795137378.330948306] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-2] [INFO] [1795137378.332483750] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 61834]
+[INFO] [parameter_bridge-5]: process has finished cleanly [pid 61838]
+[INFO] [rviz2-3]: process has finished cleanly [pid 61835]
+[gazebo-1] [INFO] [1795137378.807474498] [controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1795137378.807531138] [controller_manager.pal_statistics]: publish_async_failures_ 1
+[gazebo-1] [INFO] [1795137378.808816204] [controller_manager.pal_statistics]: Async messages lost 0
+[gazebo-1] [INFO] [1795137378.808870959] [controller_manager.pal_statistics]: publish_async_failures_ 0
+[ERROR] [gazebo-1]: process has died [pid 61833, exit code -2, cmd 'ruby /opt/ros/jazzy/opt/gz_tools_vendor/bin/gz sim empty.sdf -r --force-version 8'].

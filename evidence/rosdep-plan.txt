@@ -1,0 +1,16 @@
+#[apt] Installation commands:
+  sudo -H apt-get install ros-jazzy-ros2-control-cmake
+  sudo -H apt-get install ros-jazzy-gz-sim-vendor
+  sudo -H apt-get install ros-jazzy-gz-plugin-vendor
+  sudo -H apt-get install ros-jazzy-xacro
+  sudo -H apt-get install ros-jazzy-pinocchio
+  sudo -H apt-get install ros-jazzy-backward-ros
+  sudo -H apt-get install ros-jazzy-control-msgs
+  sudo -H apt-get install ros-jazzy-generate-parameter-library
+  sudo -H apt-get install ros-jazzy-joint-state-publisher-gui
+  sudo -H apt-get install python3-filelock
+  sudo -H apt-get install ros-jazzy-diagnostic-updater
+  sudo -H apt-get install ros-jazzy-pal-statistics
+  sudo -H apt-get install ros-jazzy-sdformat-urdf
+  sudo -H apt-get install python3-graphviz
+  sudo -H apt-get install libpoco-dev

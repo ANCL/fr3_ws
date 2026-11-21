@@ -1,0 +1,41 @@
+diff --git a/franka_gazebo/franka_gazebo_bringup/launch/visualize_franka_robot.launch.py b/franka_gazebo/franka_gazebo_bringup/launch/visualize_franka_robot.launch.py
+index 858ebd9..f77a0d9 100644
+--- a/franka_gazebo/franka_gazebo_bringup/launch/visualize_franka_robot.launch.py
++++ b/franka_gazebo/franka_gazebo_bringup/launch/visualize_franka_robot.launch.py
+@@ -37,10 +37,9 @@ def get_robot_description(context: LaunchContext, robot_type, load_gripper, fran
+     franka_hand_str = context.perform_substitution(franka_hand)
+ 
+     franka_xacro_file = os.path.join(
+-        get_package_share_directory('franka_description'),
+-        'robots',
+-        robot_type_str,
+-        f'{robot_type_str}.urdf.xacro'
++        get_package_share_directory('franka_gazebo_bringup'),
++        'urdf',
++        'franka_arm.gazebo.xacro'
+     )
+ 
+     robot_description_config = xacro.process_file(
+@@ -135,7 +134,7 @@ def generate_launch_description():
+         executable='rviz2',
+         name='rviz2',
+         namespace=namespace,
+-        arguments=['--display-config', rviz_file, '-f', 'base_link'],
++        arguments=['--display-config', rviz_file, '-f', 'world'],
+     )
+ 
+     load_joint_state_broadcaster = ExecuteProcess(
+@@ -160,13 +159,4 @@ def generate_launch_description():
+                 on_exit=[load_joint_state_broadcaster],
+             )
+         ),
+-        Node(
+-            package='joint_state_publisher',
+-            executable='joint_state_publisher',
+-            name='joint_state_publisher',
+-            namespace=namespace,
+-            parameters=[
+-                {'source_list': ['joint_states'],
+-                 'rate': 30}],
+-        ),
+     ])

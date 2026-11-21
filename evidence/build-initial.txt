@@ -1,0 +1,6 @@
+Starting >>> franka_description
+Starting >>> franka_msgs
+Finished <<< franka_description [3.47s]
+Finished <<< franka_msgs [28.3s]
+
+Summary: 2 packages finished [28.5s]
