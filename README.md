@@ -22,7 +22,7 @@ For a headless run, append `rviz:=false 'gz_args:=-r -s empty.sdf'` to the contr
 |---|---|
 | Ubuntu / architecture | 24.04.5 LTS / x86_64 |
 | ROS / Gazebo | Jazzy / Harmonic, gz-sim 8.15.0 |
-| franka_ros2 | 3.6.1, jazzy, `8c946641bdedaf20c35604d8bc5a809117e4ed6c` |
+| franka_ros2 | 3.6.1, local/fr3-simulation, `9b2f3c767d5efe6aee3f86138f0d08262a9ba994` |
 | franka_description | 2.9.0 |
 | libfranka | 0.20.5 |
 | ros2_control / gz_ros2_control | 4.50.0 / 1.2.20, official jazzy branches |
@@ -41,14 +41,13 @@ sudo apt-get install --no-install-recommends $(cat evidence/required-apt-package
 
 The build selects 19 required/support packages, ignores unused mobile/sensor/Desk packages, and limits concurrent work to two workers and two compiler jobs per worker. Official ros2_control and bundled realtime_tools overlay installed ROS packages; this exact combination was runtime-tested. All upstream repositories remain unmodified except the visualization patch below. The workspace root is a Git repository; build products, temporary files and local agent configuration are excluded by `.gitignore`.
 
-The five upstream repositories are Git submodules at `src/franka_ros2`, `src/franka_description`, `src/libfranka`, `src/gz_ros2_control` and `src/ros2_control`, pinned to the revisions in [sources.repos](evidence/sources.repos). The `libfranka/common` dependency is an existing nested submodule. After a fresh clone, initialize the sources and apply the visualization patch:
+The five upstream repositories are Git submodules at `src/franka_ros2`, `src/franka_description`, `src/libfranka`, `src/gz_ros2_control` and `src/ros2_control`, pinned to the revisions in [sources.repos](evidence/sources.repos). The `libfranka/common` dependency is an existing nested submodule. After a fresh clone, initialize the sources:
 
 ```bash
 git submodule update --init --recursive
-git -C src/franka_ros2 apply ../../patches/0001-visualization-gazebo-model.patch
 ```
 
-The current checkout already contains this patch. The layout change moved franka_ros2 from `src/` to `src/franka_ros2/`; recreate `build/` and `install/` before the next build because they contain the former source paths.
+The visualization patch is committed on the local `franka_ros2` branch `local/fr3-simulation`, based on upstream commit `8c946641bdedaf20c35604d8bc5a809117e4ed6c`. For checkout on another machine, publish this commit to an accessible fork and update the submodule URL before initialization. After moving franka_ros2 from `src/` to `src/franka_ros2/`, a clean rebuild on 2026-11-21 completed all 19 selected packages in 204 s. The rebuilt package prefixes, three shared libraries, seven-joint effort-command URDF, source paths and both launch argument lists passed the [installation checks](evidence/rebuild-validation.txt). Launch argument outputs are saved for [visualization](evidence/rebuild-visualization-launch-args.txt) and [joint impedance](evidence/rebuild-controller-launch-args.txt). The simulation measurements below come from the 2026-11-19 baseline.
 
 ## Necessary patch
 
@@ -59,7 +58,7 @@ The original visualization launch used the pure description URDF, so it spawned 
 | Check | Actual result / evidence |
 |---|---|
 | Environment / dependency audit | ROS CLI works; official Noble sources; selected closure `rosdep check` passed |
-| Compilation | 19 packages passed; [build log](evidence/build.txt). Two earlier selection failures retained in `evidence/build-attempt-*.txt` |
+| Compilation | Clean rebuild on 2026-11-21: 19 packages passed in 204 s; [build log](evidence/build.txt). Two earlier selection failures retained in `evidence/build-attempt-*.txt` |
 | Corrected visualization | Model spawned, joint_state_broadcaster active; original/fixed logs preserved |
 | Official joint impedance | Active controller and seven claimed effort commands; 20 s wall / 17.3 s simulated; $1.72\times10^4$ finite states; joint 4/5 spans 0.811/0.746 rad; max speed 0.544 rad/s; [assertion report](evidence/impedance.json) |
 | GUI and TF | Gazebo FR3 visible; RViz Global/RobotModel Status OK; world-to-flange TF valid; [Gazebo](evidence/impedance-gazebo.png), [RViz](evidence/impedance-rviz.png) |

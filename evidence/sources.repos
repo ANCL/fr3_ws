@@ -2,7 +2,7 @@ repositories:
   src/franka_ros2:
     type: git
     url: https://github.com/frankarobotics/franka_ros2.git
-    version: 8c946641bdedaf20c35604d8bc5a809117e4ed6c
+    version: 9b2f3c767d5efe6aee3f86138f0d08262a9ba994
   src/franka_description:
     type: git
     url: https://github.com/frankarobotics/franka_description.git

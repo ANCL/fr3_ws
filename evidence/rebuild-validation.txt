@@ -1,0 +1,8 @@
+PASS: all 19 selected packages installed; ROS package prefixes resolve to this workspace
+PASS: dynamically loaded libfranka_hardware.so
+PASS: dynamically loaded libfranka_example_controllers.so
+PASS: dynamically loaded libfranka_gz_hardware_plugins.so
+PASS: installed visualization launch resolves to the new source location
+PASS: FR3 Gazebo URDF generated with 7 effort command joints; hardware plugin franka_gazebo_hardware/FrankaGazeboHardwareInterface
+PASS: rebuilt CMake caches use the new franka_ros2 source location
+PASS: visualization and impedance launch arguments parsed successfully

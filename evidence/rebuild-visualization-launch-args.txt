@@ -1,0 +1,45 @@
+Arguments (pass arguments as '<name>:=<value>'):
+
+    'load_gripper':
+        true/false for activating the gripper
+        (default: 'false')
+
+    'franka_hand':
+        Default value: franka_hand
+        (default: 'franka_hand')
+
+    'robot_type':
+        Available values: fr3, fp3 and fer
+        (default: 'fr3')
+
+    'namespace':
+        Namespace for the robot. If not set, the robot will be launched in the root namespace.
+        (default: '')
+
+    'gz_args':
+        Arguments to be passed to Gazebo Sim
+        (default: '')
+
+    'gz_version':
+        Gazebo Sim's major version
+        (default: '8')
+
+    'ign_args':
+        Deprecated: Arguments to be passed to Gazebo Sim
+        (default: '')
+
+    'ign_version':
+        Deprecated: Gazebo Sim's major version
+        (default: '')
+
+    'debugger':
+        Run in Debugger
+        (default: 'false')
+
+    'debug_env':
+        Debug environment variables
+        (default: 'false')
+
+    'on_exit_shutdown':
+        Shutdown on gz-sim exit
+        (default: 'false')

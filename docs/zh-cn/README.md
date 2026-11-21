@@ -22,7 +22,7 @@ ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py
 |---|---|
 | Ubuntu / 架构 | 24.04.5 LTS / x86_64 |
 | ROS / Gazebo | Jazzy / Harmonic，gz-sim 8.15.0 |
-| franka_ros2 | 3.6.1，jazzy，`8c946641bdedaf20c35604d8bc5a809117e4ed6c` |
+| franka_ros2 | 3.6.1，local/fr3-simulation，`9b2f3c767d5efe6aee3f86138f0d08262a9ba994` |
 | franka_description | 2.9.0 |
 | libfranka | 0.20.5 |
 | ros2_control / gz_ros2_control | 4.50.0 / 1.2.20，官方 jazzy 分支 |
@@ -41,14 +41,13 @@ sudo apt-get install --no-install-recommends $(cat evidence/required-apt-package
 
 构建选择 19 个必要/辅助包，忽略无关移动底盘、传感器及 Desk 包；限制两个并行工作进程，每个最多两个编译任务。官方 ros2_control 和自带 realtime_tools 覆盖已安装的 ROS 下层包，此确切组合已做运行验证。除下面的展示补丁外，上游源码未改动。工作区根目录已初始化为 Git 仓库；构建产物、临时文件和本地智能体配置由 `.gitignore` 排除。
 
-五个上游仓库作为 Git 子模块，分别位于 `src/franka_ros2`、`src/franka_description`、`src/libfranka`、`src/gz_ros2_control` 和 `src/ros2_control`，提交版本固定为 [sources.repos](../../evidence/sources.repos) 中的记录。`libfranka/common` 是已有的嵌套子模块。首次克隆后，初始化源码并应用展示补丁：
+五个上游仓库作为 Git 子模块，分别位于 `src/franka_ros2`、`src/franka_description`、`src/libfranka`、`src/gz_ros2_control` 和 `src/ros2_control`，提交版本固定为 [sources.repos](../../evidence/sources.repos) 中的记录。`libfranka/common` 是已有的嵌套子模块。首次克隆后，初始化源码：
 
 ```bash
 git submodule update --init --recursive
-git -C src/franka_ros2 apply ../../patches/0001-visualization-gazebo-model.patch
 ```
 
-当前工作副本已包含该补丁。此次布局调整将 franka_ros2 从 `src/` 移至 `src/franka_ros2/`；现有 `build/` 和 `install/` 含有旧源码路径，下次编译前需重新创建这两个目录。
+展示补丁已提交到 `franka_ros2` 的本地分支 `local/fr3-simulation`，其上游基点为 `8c946641bdedaf20c35604d8bc5a809117e4ed6c`。在其他机器检出时，应先将此提交发布到可访问的派生仓库，并更新子模块 URL，再初始化子模块。franka_ros2 从 `src/` 移至 `src/franka_ros2/` 后，已于 2026-11-21 清理旧构建目录并重新编译，19 个选定包全部通过，用时 204 s。新安装包路径、三个共享库加载、七关节力矩命令 URDF、源码路径及两个 launch 参数列表均通过[安装检查](../../evidence/rebuild-validation.txt)。launch 参数输出分别保存在[展示入口记录](../../evidence/rebuild-visualization-launch-args.txt)和[关节阻抗入口记录](../../evidence/rebuild-controller-launch-args.txt)中。下方动态仿真测量结果来自 2026-11-19 基线。
 
 ## 必要补丁
 
@@ -59,7 +58,7 @@ git -C src/franka_ros2 apply ../../patches/0001-visualization-gazebo-model.patch
 | 检查 | 结果与证据 |
 |---|---|
 | 环境/依赖 | ROS CLI 可用，官方 Noble 软件源存在；选定依赖闭包 `rosdep check` 通过 |
-| 构建 | 19 个包通过；[最终日志](../../evidence/build.txt)；两次早期包选择失败保存在 `evidence/build-attempt-*.txt` |
+| 构建 | 2026-11-21 全量重新编译：19 个包全部通过，用时 204 s；[最终日志](../../evidence/build.txt)；两次早期包选择失败保存在 `evidence/build-attempt-*.txt` |
 | 修正后的展示 | 模型生成，关节状态广播器激活；原始和修正日志均保留 |
 | 官方关节阻抗 | 控制器 active，七个 effort 命令已占用；20 s 墙钟 / 17.3 s 仿真；$1.72\times10^4$ 组有限状态；关节 4/5 运动范围 0.811/0.746 rad，最大速度 0.544 rad/s；[断言报告](../../evidence/impedance.json) |
 | GUI 与 TF | Gazebo 可见 FR3；RViz 全局与模型状态 OK；world 到法兰 TF 有效；[Gazebo](../../evidence/impedance-gazebo.png)、[RViz](../../evidence/impedance-rviz.png) |
