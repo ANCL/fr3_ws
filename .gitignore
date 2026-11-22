@@ -2,12 +2,15 @@
 build/
 install/
 log/
-/evidence/ros-logs/
-/results/**/ros_logs/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
 compile_commands.json
+
+# Local simulation outputs and evidence (tracked files remain versioned)
+/results/
+/evidence/
+/patches/
 
 # Python caches
 __pycache__/
