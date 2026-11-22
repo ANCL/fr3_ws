@@ -25,7 +25,13 @@ python3 scripts/fic1_run.py --output results/fic1_repeat
 python3 scripts/fic1_compare.py --run results/fic1_repeat
 ```
 
-运行器激活 FIC1、记录完整 36 s 实验并停止子进程。每次选择新输出目录，追加 `--gui` 可打开 Gazebo。运行器为每次实验选择独立 ROS domain 和 Gazebo 分区。[FIC1 文档](fic1-fr3-20deg.md)提供模型假设、参考生成、接口与绘图方法。
+如需 Gazebo 图形界面，改用独立输出目录运行：
+
+```bash
+python3 scripts/fic1_run.py --gui --output results/fic1_gui
+```
+
+运行器激活 FIC1、记录完整 36 s 实验并停止子进程。每次选择新输出目录。运行器为每次实验选择独立 ROS domain 和 Gazebo 分区。[FIC1 文档](fic1-fr3-20deg.md)提供模型假设、参考生成、接口与绘图方法。
 
 原官方示例单独运行：
 
@@ -81,9 +87,30 @@ evidence/                    原基础平台验证及固定版本记录
 
 柔顺被控对象采用无摩擦点平面弹簧阻尼接触，初始预载为 9.98 N。Gazebo 物理引擎对力矩驱动机器人进行独立积分。接触点采用物理关节状态保留低速精度，控制器使用同步物理时间。[详细文档](fic1-fr3-20deg.md)说明这些实现选择与刚性 ODE 的差异。
 
+#### 结果图表与动画
+
+下列图表提供 PNG 预览和用于论文排版的矢量 PDF。FIC1 使用已知法向和固定增益，图表对应关节 2/4 的运动与接触过程。
+
+| 检查量 | 预览 | 矢量图 |
+| --- | --- | --- |
+| 位置跟踪 | [PNG](../figures/fic1_fr3_20deg/fic1_position.png) | [PDF](../figures/fic1_fr3_20deg/fic1_position.pdf) |
+| 速度跟踪 | [PNG](../figures/fic1_fr3_20deg/fic1_velocity.png) | [PDF](../figures/fic1_fr3_20deg/fic1_velocity.pdf) |
+| 接触力跟踪 | [PNG](../figures/fic1_fr3_20deg/fic1_contact_force.png) | [PDF](../figures/fic1_fr3_20deg/fic1_contact_force.pdf) |
+| 加速度控制输入 | [PNG](../figures/fic1_fr3_20deg/fic1_acceleration_command.png) | [PDF](../figures/fic1_fr3_20deg/fic1_acceleration_command.pdf) |
+| 笛卡尔力控制输入 | [PNG](../figures/fic1_fr3_20deg/fic1_cartesian_force.png) | [PDF](../figures/fic1_fr3_20deg/fic1_cartesian_force.pdf) |
+| 关节力矩 | [PNG](../figures/fic1_fr3_20deg/fic1_joint_torque.png) | [PDF](../figures/fic1_fr3_20deg/fic1_joint_torque.pdf) |
+| 关节速度 | [PNG](../figures/fic1_fr3_20deg/fic1_joint_velocity.png) | [PDF](../figures/fic1_fr3_20deg/fic1_joint_velocity.pdf) |
+| 关节位置 | [PNG](../figures/fic1_fr3_20deg/fic1_joint_position.png) | [PDF](../figures/fic1_fr3_20deg/fic1_joint_position.pdf) |
+
+![测量状态重建场景](../figures/fic1_fr3_20deg/fic1_scene.png)
+
+![Gazebo 测量轨迹动画](../figures/fic1_fr3_20deg/fic1_motion.gif)
+
+场景与 GIF 根据 Gazebo 实测关节状态和接触力重建，覆盖完整 36 s 轨迹。原始数据为[控制器 CSV](../../results/fic1_fr3_20deg/gazebo/fic1_controller.csv)和[接触 CSV](../../results/fic1_fr3_20deg/gazebo/fic1_contact.csv)，对比基准为 [MATLAB ODE CSV](../../results/fic1_fr3_20deg/reference/fic1_ode.csv)；[绘图脚本](../../scripts/fic1_plot.py)生成图表与动画，[比较脚本](../../scripts/fic1_compare.py)生成验收报告。
+
 ### 官方基础平台
 
-2026-11-19 基础平台验证了 Gazebo/RViz 显示、关节阻抗激活、重力保持、模型/状态接口和已知外力实验。2026-11-21 原有 19 个包清理重编译通过，用时 204 s。构建脚本现同时选择 `fr3_hmfc`，本任务已独立编译并运行该包。
+2026-11-19 基础平台验证了 Gazebo/RViz 显示、关节阻抗激活、重力保持、模型/状态接口和已知外力实验。2026-11-21 原有 19 个包清理重编译通过，用时 204 s。构建脚本现同时选择 `fr3_hmfc`，该包已完成独立编译和仿真验收。
 
 | 检查 | 已保存结果 |
 | --- | --- |
@@ -98,7 +125,24 @@ evidence/                    原基础平台验证及固定版本记录
 
 [现有展示补丁](../../patches/0001-visualization-gazebo-model.patch)改用官方仿真 URDF、将 RViz 坐标设为 `world` 并移除重复关节状态发布器。补丁已提交在 franka_ros2 子模块的 `local/fr3-simulation` 分支；迁移该固定提交到另一台机器时，需要可访问且包含该提交的仓库。停止时 Gazebo 可能进入 launch 的 SIGTERM 退出阶段；FIC1 运行器还会清理其遗留子进程。
 
-## 版本与安装
+## 仿真目录
+
+| 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
+| --- | --- | --- | --- | --- |
+| FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](../../results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
+| FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](../../results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
+| 官方关节阻抗 | 无夹爪七轴 FR3，自由空间运动 | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [基础平台报告](../../evidence/impedance.json) |
+
+控制器实验数据保存在 `results/<实验名>/`，后处理脚本保存在 `scripts/`，双语报告、图表和动画保存在 `docs/`。`evidence/` 保存基础平台部署记录、依赖版本和接口验收材料；其 ROS 临时日志由 Git 忽略。
+
+## 项目文档
+
+- [控制器设计（TCST26-1104）](../../../hmfc/docs/zh-cn/TCST26-1104.md)
+- [MATLAB 仿真项目](../../../hmfc/docs/zh-cn/README.md)
+- [FIC1 模型、接口、参数与复现](fic1-fr3-20deg.md)
+- [基础平台接口](INTERFACES.md)
+
+### 版本与安装
 
 | 组件 | 已验证版本 |
 | --- | --- |

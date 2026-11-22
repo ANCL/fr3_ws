@@ -25,7 +25,13 @@ python3 scripts/fic1_run.py --output results/fic1_repeat
 python3 scripts/fic1_compare.py --run results/fic1_repeat
 ```
 
-The runner activates FIC1, records a 36 s experiment and stops its child processes. Select a fresh output directory; `--gui` opens Gazebo. Each run selects an isolated ROS domain and Gazebo partition. See the [FIC1 guide](docs/fic1-fr3-20deg.md) for model assumptions, reference generation, interfaces and plotting.
+For the Gazebo GUI, use a separate output directory:
+
+```bash
+python3 scripts/fic1_run.py --gui --output results/fic1_gui
+```
+
+The runner activates FIC1, records a 36 s experiment and stops its child processes. Select a fresh output directory. Each run selects an isolated ROS domain and Gazebo partition. See the [FIC1 guide](docs/fic1-fr3-20deg.md) for model assumptions, reference generation, interfaces and plotting.
 
 Run the original official examples separately:
 
@@ -81,9 +87,30 @@ The 181 dynamics/control checks differed by at most $4.62\times10^{-13}$. Each G
 
 The compliant plant uses a frictionless point–plane spring and damper, with 9.98 N initial preload. Native Gazebo dynamics integrate the torque-driven robot. The contact point uses physical joint states to retain precision at low speed, and the controller uses a synchronous physical-time state. The [guide](docs/fic1-fr3-20deg.md) explains these implementation choices and the differences from the rigid ODE.
 
+#### Result figures and animation
+
+The figures provide PNG previews and vector PDFs for manuscript layout. FIC1 uses a known normal and fixed gains; the curves describe joints 2/4 and the contact process.
+
+| Quantity | Preview | Vector figure |
+| --- | --- | --- |
+| Position tracking | [PNG](docs/figures/fic1_fr3_20deg/fic1_position.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_position.pdf) |
+| Velocity tracking | [PNG](docs/figures/fic1_fr3_20deg/fic1_velocity.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_velocity.pdf) |
+| Contact-force tracking | [PNG](docs/figures/fic1_fr3_20deg/fic1_contact_force.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_contact_force.pdf) |
+| Acceleration command | [PNG](docs/figures/fic1_fr3_20deg/fic1_acceleration_command.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_acceleration_command.pdf) |
+| Cartesian force command | [PNG](docs/figures/fic1_fr3_20deg/fic1_cartesian_force.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_cartesian_force.pdf) |
+| Joint torque | [PNG](docs/figures/fic1_fr3_20deg/fic1_joint_torque.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_joint_torque.pdf) |
+| Joint velocity | [PNG](docs/figures/fic1_fr3_20deg/fic1_joint_velocity.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_joint_velocity.pdf) |
+| Joint position | [PNG](docs/figures/fic1_fr3_20deg/fic1_joint_position.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_joint_position.pdf) |
+
+![Scene reconstructed from measured states](docs/figures/fic1_fr3_20deg/fic1_scene.png)
+
+![Animation of the measured Gazebo trajectory](docs/figures/fic1_fr3_20deg/fic1_motion.gif)
+
+The scene and GIF reconstruct the full 36 s trajectory from measured Gazebo joint states and contact force. Sources are the [controller CSV](results/fic1_fr3_20deg/gazebo/fic1_controller.csv), [contact CSV](results/fic1_fr3_20deg/gazebo/fic1_contact.csv) and [MATLAB ODE CSV](results/fic1_fr3_20deg/reference/fic1_ode.csv). The [plotting script](scripts/fic1_plot.py) generates the figures and animation; the [comparison script](scripts/fic1_compare.py) generates the acceptance reports.
+
 ### Official baseline
 
-The 2026-11-19 baseline verified Gazebo/RViz visualization, active joint impedance, gravity hold, model/state interfaces and a known-force wrench experiment. A clean rebuild of the 19 original packages completed on 2026-11-21 in 204 s. The build script now also selects `fr3_hmfc`; the new package was independently compiled and run in this task.
+The 2026-11-19 baseline verified Gazebo/RViz visualization, active joint impedance, gravity hold, model/state interfaces and a known-force wrench experiment. A clean rebuild of the 19 original packages completed on 2026-11-21 in 204 s. The build script now also selects `fr3_hmfc`; the package has passed its separate build and simulation checks.
 
 | Check | Saved result |
 | --- | --- |
@@ -98,7 +125,24 @@ The baseline Franka backend adds gravity and produces synthetic Franka state fie
 
 The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) selects the official simulation URDF, uses RViz frame `world` and removes a duplicate joint-state publisher. It is committed in the franka_ros2 submodule on `local/fr3-simulation`; transferring this pinned commit to another machine requires an accessible repository containing that commit. Shutdown may require launch's Gazebo SIGTERM escalation; the FIC1 runner also cleans up its remaining child processes.
 
-## Versions and installation
+## Simulation catalog
+
+| Simulation | Case and timing | Run command | Output directory | Results |
+| --- | --- | --- | --- | --- |
+| FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
+| FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
+| Official joint impedance | Seven-axis FR3 without a gripper, free-space motion | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [Baseline report](evidence/impedance.json) |
+
+Controller experiment data belong in `results/<experiment>/`, post-processing scripts in `scripts/`, and bilingual reports, figures and animations in `docs/`. The `evidence/` directory holds baseline deployment records, dependency versions and interface checks; its temporary ROS logs are Git-ignored.
+
+## Documentation
+
+- [Controller design (TCST26-1104)](../hmfc/docs/TCST26-1104.md)
+- [MATLAB simulation project](../hmfc/README.md)
+- [FIC1 model, interfaces, parameters and reproduction](docs/fic1-fr3-20deg.md)
+- [Baseline interfaces](docs/INTERFACES.md)
+
+### Versions and installation
 
 | Component | Verified version |
 | --- | --- |
