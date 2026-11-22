@@ -16,6 +16,28 @@ python3 scripts/fic1_compare.py --run results/fic1_repeat
 
 运行器启动 [fic1.launch.py](../../src/fr3_hmfc/launch/fic1.launch.py)，激活 FIC1 和关节状态广播器，记录 36 s 仿真运动并停止相关进程。末端沿平面移动 300 mm，目标法向反力为 10 N。每次实验选择新的输出目录。本次验收数据保存在 [results/fic1_fr3_20deg/gazebo](../../results/fic1_fr3_20deg/gazebo)。
 
+### 打开 Gazebo 界面
+
+打开 Gazebo 并在完成 36 s 仿真运动后自动退出：
+
+```bash
+cd /home/zichen24/Workspace/fr3_ws
+source scripts/simulation_env.sh
+python3 scripts/fic1_run.py --gui --output results/fic1_gui
+```
+
+实验完成后，运行器自动关闭仿真。提前停止时，在启动终端按 `Ctrl+C`。
+
+若希望 36 s 轨迹结束后继续保留 Gazebo 窗口，可直接启动：
+
+```bash
+cd /home/zichen24/Workspace/fr3_ws
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc fic1.launch.py gui:=true output_dir:="$PWD/results/fic1_gui_manual"
+```
+
+轨迹结束后，控制器保持最终参考点；退出时在启动终端按 `Ctrl+C`。上述输出路径为示例，每次运行请选择新的目录。直接 launch 使用当前终端加载的 ROS domain 和 Gazebo 分区，启动前先停止已有仿真。
+
 ## 运行方式
 
 环境为 Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic 8.15.0、franka_description 2.9.0、libfranka 0.20.5、ros2_control 4.50.0 和 gz_ros2_control 1.2.20。精确依赖版本见 [sources.repos](../../evidence/sources.repos)。本实验添加 C++17 包 `fr3_hmfc`，复用已安装的科学计算 Python、Xacro、YAML 和绘图库。

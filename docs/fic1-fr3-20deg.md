@@ -16,6 +16,28 @@ python3 scripts/fic1_compare.py --run results/fic1_repeat
 
 The runner starts [fic1.launch.py](../src/fr3_hmfc/launch/fic1.launch.py), activates FIC1 and the joint-state broadcaster, records 36 s of simulated motion, and stops its processes. The tool moves 300 mm along the plane while applying a 10 N normal reaction. Select a fresh output directory for each experiment. The accepted run is stored in [results/fic1_fr3_20deg/gazebo](../results/fic1_fr3_20deg/gazebo).
 
+### Open the Gazebo GUI
+
+To open Gazebo and automatically finish after 36 s of simulated motion, run:
+
+```bash
+cd /home/zichen24/Workspace/fr3_ws
+source scripts/simulation_env.sh
+python3 scripts/fic1_run.py --gui --output results/fic1_gui
+```
+
+The runner closes the simulation when the experiment finishes. Press `Ctrl+C` in the launching terminal to stop early.
+
+To keep Gazebo open after the 36 s trajectory, launch it directly:
+
+```bash
+cd /home/zichen24/Workspace/fr3_ws
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc fic1.launch.py gui:=true output_dir:="$PWD/results/fic1_gui_manual"
+```
+
+The controller holds the final reference after the trajectory; press `Ctrl+C` in the launching terminal to exit. The output paths above are examples: choose a new directory for each run. Stop an existing simulation before starting the direct-launch command, which uses the sourced terminal's ROS domain and Gazebo partition.
+
 ## Running the simulation
 
 The installed stack is Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, franka_description 2.9.0, libfranka 0.20.5, ros2_control 4.50.0 and gz_ros2_control 1.2.20. Exact baseline source versions are in [sources.repos](../evidence/sources.repos). The experiment adds the local C++17 `fr3_hmfc` package and uses the installed scientific Python, Xacro, YAML and plotting libraries.
