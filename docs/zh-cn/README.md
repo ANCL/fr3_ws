@@ -44,6 +44,16 @@ python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 
 [七轴说明](fic1-offline-hardware.md)提供离线实机配置、半步长/无接触检查、启动差异和七轴曲线。
 
+在接触实验前预览新增固定球形工具：
+
+```bash
+source scripts/simulation_env.sh
+export ROS_DOMAIN_ID=86 GZ_PARTITION=fr3_sphere_preview
+ros2 launch fr3_hmfc sphere_preview.launch.py gui:=true output_dir:="$PWD/results/sphere_preview_manual"
+```
+
+[工具预览说明](sphere-tool.md)提供半径 20 mm、法兰至球心偏置 80 mm 的球头模型、固定安装及几何检查。当前阶段供用户审核，审核通过后开展独立接触实验。
+
 原官方示例单独运行：
 
 ```bash
@@ -76,6 +86,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ## 仿真文档
 
+- [固定球形工具：模型与 Gazebo 预览](sphere-tool.md)
 - [七轴 FIC1 与 FR3 离线实机适配](fic1-offline-hardware.md)
 
 - [FIC1 FR3 −20°：运行、建模、接口和结果](fic1-fr3-20deg.md)

@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_sphere">
+  <xacro:include filename="$(find franka_description)/robots/fr3/fr3.urdf.xacro"/>
+
+  <!-- Simulation design dimensions; the tool is rigidly attached to the flange. -->
+  <xacro:property name="ball_radius" value="0.02"/>
+  <xacro:property name="ball_mass" value="0.1"/>
+  <xacro:property name="ball_offset" value="0.08"/>
+  <xacro:property name="stem_radius" value="0.008"/>
+  <xacro:property name="stem_length" value="0.07"/>
+  <xacro:property name="stem_mass" value="0.05"/>
+
+  <link name="fr3_tool_stem">
+    <inertial>
+      <origin xyz="0 0 ${stem_length/2}"/>
+      <mass value="${stem_mass}"/>
+      <inertia ixx="${stem_mass*(3*stem_radius**2+stem_length**2)/12}" ixy="0" ixz="0"
+               iyy="${stem_mass*(3*stem_radius**2+stem_length**2)/12}" iyz="0"
+               izz="${stem_mass*stem_radius**2/2}"/>
+    </inertial>
+    <visual name="tool_stem_visual">
+      <origin xyz="0 0 ${stem_length/2}"/>
+      <geometry><cylinder radius="${stem_radius}" length="${stem_length}"/></geometry>
+      <material name="tool_stem_silver"><color rgba="0.55 0.6 0.65 1"/></material>
+    </visual>
+    <collision name="tool_stem_collision">
+      <origin xyz="0 0 ${stem_length/2}"/>
+      <geometry><cylinder radius="${stem_radius}" length="${stem_length}"/></geometry>
+    </collision>
+  </link>
+  <joint name="fr3_tool_mount" type="fixed">
+    <parent link="fr3_link8"/><child link="fr3_tool_stem"/>
+  </joint>
+  <link name="fr3_tool_ball">
+    <inertial>
+      <mass value="${ball_mass}"/>
+      <inertia ixx="${2*ball_mass*ball_radius**2/5}" ixy="0" ixz="0"
+               iyy="${2*ball_mass*ball_radius**2/5}" iyz="0" izz="${2*ball_mass*ball_radius**2/5}"/>
+    </inertial>
+    <visual name="tool_ball_visual">
+      <geometry><sphere radius="${ball_radius}"/></geometry>
+      <material name="tool_ball_copper"><color rgba="0.85 0.35 0.08 1"/></material>
+    </visual>
+    <collision name="tool_ball_collision">
+      <geometry><sphere radius="${ball_radius}"/></geometry>
+    </collision>
+  </link>
+  <joint name="fr3_tool_ball_joint" type="fixed">
+    <origin xyz="0 0 ${ball_offset}"/>
+    <parent link="fr3_tool_stem"/><child link="fr3_tool_ball"/>
+  </joint>
+</robot>

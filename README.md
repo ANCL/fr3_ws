@@ -44,6 +44,16 @@ python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 
 See the [seven-axis guide](docs/fic1-offline-hardware.md) for offline hardware generation, half-step/no-contact checks, startup differences and seven-axis figures.
 
+Preview the new fixed spherical tool before its contact experiment:
+
+```bash
+source scripts/simulation_env.sh
+export ROS_DOMAIN_ID=86 GZ_PARTITION=fr3_sphere_preview
+ros2 launch fr3_hmfc sphere_preview.launch.py gui:=true output_dir:="$PWD/results/sphere_preview_manual"
+```
+
+The [tool preview guide](docs/sphere-tool.md) describes the 20 mm radius sphere, 80 mm flange-to-center offset, rigid mounting and geometry checks. This stage is ready for user review; the separate contact experiment follows approval.
+
 Run the original official examples separately:
 
 ```bash
@@ -76,6 +86,7 @@ evidence/                    Original platform verification and pinned source re
 
 ## Simulation guides
 
+- [Fixed spherical tool: model and Gazebo preview](docs/sphere-tool.md)
 - [Seven-axis FIC1 and offline FR3 hardware adaptation](docs/fic1-offline-hardware.md)
 
 - [FIC1 FR3 −20°: running, modeling, interfaces and results](docs/fic1-fr3-20deg.md)
