@@ -12,6 +12,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
   controller_interface::CallbackReturn on_init() override {
     auto_declare<std::string>("output_dir", "");
     auto_declare<double>("desired_force", 10);
+    auto_declare<double>("initial_normal_force", 0);
     return controller_interface::CallbackReturn::SUCCESS;
   }
   controller_interface::InterfaceConfiguration command_interface_configuration() const override {
@@ -29,6 +30,8 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
   controller_interface::CallbackReturn on_configure(const rclcpp_lifecycle::State&) override {
     output_ = get_node()->get_parameter("output_dir").as_string();
     fd_ = get_node()->get_parameter("desired_force").as_double();
+    initial_force_=get_node()->get_parameter("initial_normal_force").as_double();
+    if (!std::isfinite(initial_force_) || initial_force_<0 || initial_force_>10) return controller_interface::CallbackReturn::ERROR;
     if (!std::isfinite(fd_) || fd_<0 || fd_>10) return controller_interface::CallbackReturn::ERROR;
     // Bounded preallocation; disk I/O is performed by the executor timer only.
     rows_.resize(40010); written_=0; count_.store(0); done_.store(false); marker_=false;
@@ -38,7 +41,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
       log_ << std::setprecision(17) << "sim_time_s,time_s,period_s,px_m,pz_m,vx_mps,vz_mps,pdx_m,pdz_m,vdx_mps,vdz_mps";
       for (const auto& s : {"q", "dq", "tau", "raw", "total", "effort"})
         for(int i=1;i<=7;++i) log_ << ',' << s << i;
-      log_ << ",upx,upz,sigma,model_q_error,model_time_error_s,wrench_x,wrench_y,wrench_z,compute_us,limited\n";
+      log_ << ",upx,upz,sigma,model_q_error,model_time_error_s,wrench_x,wrench_y,wrench_z,compute_us,limited,force_command_N,command_state_error_Nm\n";
       timer_ = get_node()->create_wall_timer(std::chrono::milliseconds(50), [this] { drain(); });
     }
     return controller_interface::CallbackReturn::SUCCESS;
@@ -50,7 +53,8 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
       hold_ = Eigen::Map<const V7>(state.q.data());
       if (Eigen::Map<const V7>(state.dq.data()).cwiseAbs().maxCoeff()>0.05)
         throw std::runtime_error("Activation requires a stationary robot");
-      initial_ = previous_tau_ = Eigen::Map<const V7>(state.tau_J_d.data());
+      previous_tau_ = Eigen::Map<const V7>(state.tau_J_d.data());
+      initial_residual_ = previous_tau_ - seven_control(*snapshot_.model,state,hold_,0,fd_,initial_force_).raw;
       first_cycle_=true;
       start_ = previous_time_ = state_interfaces_[21].get_optional().value();
 
@@ -74,9 +78,10 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
       }
       const double age=now-state.time.toSec();
       if (mismatch>1e-9 || age< -1e-6 || age>0.0011) throw std::runtime_error("Stale Franka model/state snapshot");
-      const auto o=seven_control(*snapshot_.model,state,hold_,t,fd_);
+      const double command_state_error=(Eigen::Map<const V7>(state.tau_J_d.data())-previous_tau_).cwiseAbs().maxCoeff();
+      const auto o=seven_control(*snapshot_.model,state,hold_,t,fd_,initial_force_);
       if (t>1 && o.p.z()>0.202 && fd_>0) throw std::runtime_error("Contact lost");
-      const V7 raw=o.raw+(1-smooth(t))*initial_;
+      const V7 raw=o.raw+(1-smooth(t))*initial_residual_;
       V7 tau=raw; bool limited=false;
       for (int i=0;i<7;++i) {
         tau[i]=std::clamp(raw[i],-effort_[i],effort_[i]);
@@ -95,7 +100,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
           row[k++]=group==0?state.q[i]:group==1?state.dq[i]:group==2?tau[i]:group==3?raw[i]:
                    group==4?tau[i]+o.gravity[i]:state_interfaces_[3*i+2].get_optional().value();
         for(double value : {o.u[0],o.u[1],o.sigma,mismatch,age,state.O_F_ext_hat_K[0],state.O_F_ext_hat_K[1],state.O_F_ext_hat_K[2],
-            std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-wall).count(),double(limited)}) row[k++]=value;
+            std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-wall).count(),double(limited),o.force_command,command_state_error}) row[k++]=value;
         count_.store(index+1,std::memory_order_release);
         if(t>=36) done_.store(true);
       }
@@ -128,12 +133,12 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     if(done_.load(std::memory_order_acquire) && written_==count_.load(std::memory_order_acquire) && !marker_) { std::ofstream(output_+"/fic1_complete.txt") << "36 s completed\n"; marker_=true; }
   }
   FrankaSnapshot snapshot_;
-  V7 hold_,initial_,previous_tau_;
-  std::vector<std::array<double,63>> rows_;
+  V7 hold_,initial_residual_,previous_tau_;
+  std::vector<std::array<double,65>> rows_;
   std::atomic<size_t> count_{0}; std::atomic<bool> done_{false};
   size_t written_=0; bool marker_=false, first_cycle_=true;
   std::ofstream log_; std::string output_; rclcpp::TimerBase::SharedPtr timer_;
-  double start_=0,previous_time_=0,fd_=10;
+  double start_=0,previous_time_=0,fd_=10,initial_force_=0;
   const std::array<double,7> effort_{87,87,87,87,12,12,12}, speed_{2.62,2.62,2.62,2.62,5.26,4.18,5.26};
   const std::array<double,7> lower_{-2.9007,-1.8361,-2.9007,-3.077,-2.8763,0.4398,-3.0508};
   const std::array<double,7> upper_{2.9007,1.8361,2.9007,-0.1169,2.8763,4.6216,3.0508};

@@ -38,7 +38,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--run',type=Path,required=True)
     p.add_argument('--ode',type=Path,default=DEFAULT_ODE)
-    p.add_argument('--figures',type=Path,default=Path('docs/figures/fic1_fr3_offline_hardware'))
+    p.add_argument('--figures',type=Path,default=Path('docs/figures/fic1_fr3_preload_startup'))
     args=p.parse_args(); args.figures.mkdir(parents=True,exist_ok=True)
     g,c,o=load(args.run/'fic1_controller.csv'),load(args.run/'fic1_contact.csv'),load(args.ode)
     t,to=g['time_s'],o['time_s']
@@ -60,16 +60,21 @@ def main():
         ('velocity',['vx_mps','vz_mps'],[vx,np.zeros(to.size)], [r'$\dot p_x\;[\mathrm{m/s}]$',r'$\dot p_z\;[\mathrm{m/s}]$'])]:
         fig,axes=plt.subplots(2,1,figsize=(3.5,2.8))
         for k,(col,ref,label) in enumerate(zip(cols,refs,labels)):
-            axes[k].plot(t,g[col],label=r'$\mathrm{Gazebo}$')
-            axes[k].plot(to[::10],ref[::10],'--',label=r'$\mathrm{hmfc\ ODE}$');axis(axes[k],label)
+            scale,offset=(1e6,0.2) if col=='pz_m' else (1,0)
+            if col=='pz_m':label=r'$(p_z-0.200)\;[\mathrm{\mu m}]$'
+            axes[k].plot(t,(g[col]-offset)*scale,label=r'$\mathrm{Gazebo}$')
+            axes[k].plot(to[::10],(ref[::10]-offset)*scale,'--',label=r'$\mathrm{hmfc\ ODE}$');axis(axes[k],label)
             desired={'px_m':'pdx_m','pz_m':'pdz_m','vx_mps':'vdx_mps','vz_mps':'vdz_mps'}[col]
-            axes[k].plot(t,g[desired],':',label=r'$\mathrm{Reference}$')
+            axes[k].plot(t,(g[desired]-offset)*scale,':',label=r'$\mathrm{Reference}$')
         axes[0].legend(frameon=False,ncol=3);save(fig,name)
     fig,axes=plt.subplots(2,1,figsize=(3.5,2.8))
     for ax in axes:
         ax.plot(t,f,label=r'$f_{\mathrm{truth}}$');ax.plot(t,g['wrench_z'],'--',label=r'$\hat f_O$')
+        ax.plot(t,g['force_command_N'],'-.',label=r'$f_c$')
         ax.axhline(10,color='k',linestyle=':',label=r'$f_{\mathrm{ODE}}=f_d$');axis(ax,r'$f\;[\mathrm{N}]$')
-    axes[1].set(xlim=(0,2));axes[0].legend(frameon=False,ncol=3);save(fig,'contact_force')
+    axes[0].set_title(r'$0\leq t\leq36\,\mathrm{s}$')
+    axes[1].set_title(r'$0\leq t\leq2\,\mathrm{s}$')
+    axes[1].set(xlim=(0,2));axes[0].legend(frameon=False,ncol=2);save(fig,'contact_force')
     fig,axes=plt.subplots(2,1,figsize=(3.5,2.8))
     for ax,col,label in zip(axes,['upx','upz'],[r'$u_x\;[\mathrm{m/s^2}]$',r'$u_z\;[\mathrm{m/s^2}]$']):
         ax.plot(t,g[col]);axis(ax,label)

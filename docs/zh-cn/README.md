@@ -37,8 +37,8 @@ python3 scripts/fic1_run.py --gui --output results/fic1_gui
 运行七轴实机适配实验，并直接比较 hmfc 已有 ODE：
 
 ```bash
-python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat
-python3 scripts/fic1_seven_compare.py --run results/fic1_seven_repeat
+python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat
+python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 ```
 
 [七轴说明](fic1-offline-hardware.md)提供离线实机配置、半步长/无接触检查、启动差异和七轴曲线。
@@ -65,7 +65,8 @@ src/gz_ros2_control/          标准 Gazebo / ros2_control 集成
 src/ros2_control/             固定版本控制框架
 scripts/                     构建、FIC1 参考/运行/对比/绘图/来源工具及基础平台探针
 results/fic1_fr3_20deg/       MATLAB 参考、理想锁轴验收及诊断数据
-results/fic1_fr3_offline_hardware/  七轴运行、硬件配置与接口证据
+results/fic1_fr3_preload_startup/  预载匹配七轴运行、硬件配置与接口证据
+results/fic1_fr3_offline_hardware/  原七轴启动对照归档
 docs/                        双语仿真与接口文档、图表和动画
 docs/handoff/                中文任务计划与进度
 evidence/                    原基础平台验证及固定版本记录
@@ -84,9 +85,9 @@ evidence/                    原基础平台验证及固定版本记录
 
 ### 七轴 FIC1 离线实机适配
 
-同一个 `Fic1SevenController` 共享库通过七轴 Gazebo 接触运行与官方硬件离线接口检查。主实验采用 1 s 平滑启动，与 hmfc 已有 ODE 的全程最大位置差为 28.3 mm；8 s 后最大位置/速度差为 0.0111 mm / 0.00420 mm/s，2 s 后最大力差为 0.00121 N。最大姿态偏差为 0.00349 rad，力矩与变化率限幅次数均为零。
+同一个 `Fic1SevenController` 共享库通过七轴 Gazebo 接触运行与官方硬件离线接口检查。预载匹配支撑使完整 36 s 保持正接触：接触力为 9.58–10.1 N，离面间隙和力矩/变化率限幅次数均为零。上一指令状态与实际发送力矩完全一致，最大姿态偏差为 $6.65\times10^{-5}$ rad。保留原 1 s 运动平滑时，与 hmfc 已有 ODE 的全程最大位置差为 28.3 mm；8 s 后最大位置/速度差为 0.0111 mm / 0.00419 mm/s，2 s 后最大力差为 0.00121 N。
 
-项目后端负责一次重力补偿、同步 `robot_time` 和估计外力符号统一。真实配置组合官方硬件宏，加载完全相同的控制器插件。[完整双语说明与七轴曲线](fic1-offline-hardware.md) · [运动 GIF](../figures/fic1_fr3_offline_hardware/motion.gif) · [主实验验收](../../results/fic1_fr3_offline_hardware/final/fic1_validation.json) · [离线接口](../../results/fic1_fr3_offline_hardware/offline_contract.json)。
+项目后端负责一次重力补偿、同步 `robot_time`、预载支撑接管和 `tau_J_d` 上一实际指令镜像，并统一估计外力符号。真实配置组合官方硬件宏，加载完全相同的控制器插件。[完整双语说明与七轴曲线](fic1-offline-hardware.md) · [运动 GIF](../figures/fic1_fr3_preload_startup/motion.gif) · [主实验验收](../../results/fic1_fr3_preload_startup/final/fic1_validation.json) · [离线接口](../../results/fic1_fr3_preload_startup/offline_contract.json)。
 
 
 ### FIC1 FR3 −20°
@@ -149,7 +150,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 | 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
 | --- | --- | --- | --- | --- |
-| 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat` | `results/fic1_seven_repeat/` | [验收结果](../../results/fic1_fr3_offline_hardware/final/fic1_validation.json) |
+| 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](../../results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](../../results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](../../results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
 | 官方关节阻抗 | 无夹爪七轴 FR3，自由空间运动 | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [基础平台报告](../../evidence/impedance.json) |

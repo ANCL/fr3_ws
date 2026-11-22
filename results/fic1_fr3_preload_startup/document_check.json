@@ -1,0 +1,13 @@
+{
+  "files": [
+    "README.md",
+    "docs/zh-cn/README.md",
+    "docs/fic1-offline-hardware.md",
+    "docs/zh-cn/fic1-offline-hardware.md",
+    "docs/handoff/1121-3-fic1-preload-startup/PLAN.md",
+    "docs/handoff/1121-3-fic1-preload-startup/PROGRESS.md"
+  ],
+  "local_links_checked": 233,
+  "fences_passed": true,
+  "position_preview_before_force_bilingual": true
+}

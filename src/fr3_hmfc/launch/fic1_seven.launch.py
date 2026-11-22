@@ -56,11 +56,14 @@ def setup(context):
     for i in range(1, 8):
         control.find(f"joint[@name='fr3_joint{i}']/state_interface[@name='position']/param").text = str(q0[i-1])
     contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
+    initial_force = float(config['initial_preload']) if contact else 0.0
+    if backend == 'gazebo':
+        ET.SubElement(control.find('hardware'), 'param', name='initial_normal_force').text = str(initial_force)
     params = {
         'controller_manager': {'ros__parameters': {'update_rate': config['control_rate'],
             'fic1_controller': {'type': 'fr3_hmfc/Fic1SevenController'},
             'joint_state_broadcaster': {'type': 'joint_state_broadcaster/JointStateBroadcaster'}}},
-        'fic1_controller': {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0}},
+        'fic1_controller': {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0, 'initial_normal_force': initial_force}},
     }
     (output / 'fic1_controllers.yaml').write_text(yaml.safe_dump(params))
     if backend == 'hardware':
@@ -101,7 +104,7 @@ def setup(context):
           <material><diffuse>0.3 0.5 0.6 1</diffuse></material></visual></link></model>
       </world></sdf>'''
     (output / 'fic1_world.sdf').write_text(world)
-    (output / 'fic1_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact, 'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20}, indent=2))
+    (output / 'fic1_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact, 'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force}, indent=2))
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     gz = ExecuteProcess(cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) +

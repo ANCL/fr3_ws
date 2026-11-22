@@ -56,13 +56,18 @@ def compare(run, ode_path):
         'compute_median_us': float(np.median(g['compute_us'])), 'compute_max_us': float(g['compute_us'].max()),
         'limited_samples': int(g['limited'].sum()), 'contact_model_position_max_m': geom,
         'force_estimate_final_N': float(g['wrench_z'][-1]),
+        'command_state_max_error_Nm':float(g['command_state_error_Nm'].max()),
+        'contact_force_all_min_N':float(c['force_min_N'][(c['sim_time_s']>=stamp[0]) & (c['sim_time_s']<=stamp[-1])].min()),
+        'contact_force_all_max_N':float(c['force_max_N'][(c['sim_time_s']>=stamp[0]) & (c['sim_time_s']<=stamp[-1])].max()),
         'thresholds': {'ode_steady_from_s':8,'position_m':0.001,'velocity_mps':0.005,
                        'force_after_2s_N':0.5,'posture_rad':0.01,'sigma_min':0.02,
-                       'period_max_s':0.0021,'model_state_error':1e-9,'rate_Nmps':1000}}
+                       'period_max_s':0.0021,'model_state_error':1e-9,'rate_Nmps':1000,'contact_min_N':9.5,'contact_max_N':10.5,'gap_max_m':1e-9,'command_state_error_Nm':1e-9}}
     report['passed'] = bool(pos[steady].max()<0.001 and vel[steady].max()<0.005 and
         ferror<0.5 and max(hold.values())<0.01 and g['sigma'].min()>0.02 and
         g['model_q_error'].max()<1e-9 and np.diff(t).max()<=0.0021 and
-        g['limited'].sum()==0 and geom<5e-5 and all(a['passed'] for a in axes.values()))
+        g['limited'].sum()==0 and report['contact_force_all_min_N']>9.5 and
+        report['contact_force_all_max_N']<10.5 and report['normal_gap_all_max_m']<=1e-9 and
+        report['command_state_max_error_Nm']<1e-9 and geom<5e-5 and all(a['passed'] for a in axes.values()))
     return report
 
 

@@ -49,6 +49,13 @@ int main(int argc,char** argv) {
     require(jd_error<1e-8,"Jdot directional check failed");
     // Actual controller lifecycle against the official model/state ABI, no network backend.
     state.q={0,0.37636433053379836,0,-2.1381269133226724,0,M_PI/2,0}; state.dq.fill(0);
+    const auto initial=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),0,10,9.98);
+    const auto jac=model.zeroJacobian(franka::Frame::kEndEffector,state);
+    const auto coriolis=model.coriolis(state);
+    require(std::abs(initial.force_command-9.98)<1e-12,"Initial preload force mismatch");
+    require((initial.raw-Eigen::Map<const fr3_hmfc::V7>(coriolis.data())+
+        Eigen::Map<const fr3_hmfc::J67>(jac.data()).row(2).transpose()*9.98).norm()<1e-9,"Preload support is not balanced");
+    Eigen::Map<fr3_hmfc::V7>(state.tau_J_d.data())=initial.raw;
     realtime_tools::RealtimeThreadSafeBox<franka::RobotState> box(state); auto* boxptr=&box; auto* modelptr=&model;
     double robot_time=0; std::array<double,7> commands{};
     std::vector<hardware_interface::StateInterface> states;
@@ -67,15 +74,21 @@ int main(int argc,char** argv) {
     for(auto& c:command_handles) cmdloans.emplace_back(c);
     pluginlib::ClassLoader<controller_interface::ControllerInterface> loader("controller_interface","controller_interface::ControllerInterface");
     auto controller=loader.createSharedInstance("fr3_hmfc/Fic1SevenController");
-    require(controller->init("fic1_fixture","",1000,"",rclcpp::NodeOptions())==controller_interface::return_type::OK,"Init failed");
+    require(controller->init("fic1_fixture","",1000,"",rclcpp::NodeOptions().parameter_overrides({rclcpp::Parameter("initial_normal_force",9.98)}))==controller_interface::return_type::OK,"Init failed");
     require(controller->command_interface_configuration().names.size()==7,"Command count");
     require(controller->state_interface_configuration().names.size()==24,"State count");
     require(controller->on_configure(rclcpp_lifecycle::State())==controller_interface::CallbackReturn::SUCCESS,"Configure failed");
     controller->assign_interfaces(std::move(cmdloans),std::move(loans));
     require(controller->on_activate(rclcpp_lifecycle::State())==controller_interface::CallbackReturn::SUCCESS,"Activate failed");
+    require((Eigen::Map<const fr3_hmfc::V7>(commands.data())-initial.raw).norm()<1e-12,"First command does not match initial support");
     for(int k=1;k<=1200;++k) {
       robot_time=k*0.001; state.time=franka::Duration(k); box.set(state);
       require(controller->update(rclcpp::Time(0),rclcpp::Duration(0,1000000))==controller_interface::return_type::OK,"Update failed");
+      if(k%100==0) {
+        const auto expected_ramp=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),robot_time,10,9.98);
+        require((Eigen::Map<const fr3_hmfc::V7>(commands.data())-expected_ramp.raw).norm()<1e-9,"Smooth preload transition mismatch");
+      }
+      state.tau_J_d=commands;
     }
     const auto expected=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),robot_time);
     require((Eigen::Map<const fr3_hmfc::V7>(commands.data())-expected.raw).norm()<1e-9,"Plugin command order/output mismatch");
@@ -91,7 +104,7 @@ int main(int argc,char** argv) {
     require(controller->update(rclcpp::Time(0),rclcpp::Duration(0,1000000))==controller_interface::return_type::ERROR,"Wrist limit not rejected");
     controller->on_deactivate(rclcpp_lifecycle::State()); controller->release_interfaces();
     std::cout << "PASS: planar reduction " << worst << ", sigma_min " << sigma << ", Jdot error " << jd_error
-              << "; 7 command / 24 state interfaces; lifecycle, explicit snapshots, order, reactivation, repeated-time/stale-state/wrist-limit faults\n";
+              << "; 7 command / 24 state interfaces; lifecycle, explicit snapshots, order, preload-balanced first command, smooth transition, reactivation, repeated-time/stale-state/wrist-limit faults\n";
   } catch(const std::exception& e) { std::cerr<<e.what()<<'\n';rclcpp::shutdown();return 1; }
   rclcpp::shutdown();return 0;
 }

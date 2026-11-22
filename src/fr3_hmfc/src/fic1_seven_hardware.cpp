@@ -5,9 +5,11 @@
 #include <gz/sim/components/Link.hh>
 #include "fr3_hmfc/fic1_physics_time.hpp"
 #include <franka/robot_state.h>
+#include <franka_hardware/model.hpp>
 #include <realtime_tools/realtime_thread_safe_box.hpp>
 #include <cstring>
 #include <cmath>
+#include <algorithm>
 
 namespace fr3_hmfc {
 // The pinned controller_manager passes asynchronous /clock time into update().
@@ -20,6 +22,8 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     loader_ = std::make_shared<pluginlib::ClassLoader<gz_ros2_control::GazeboSimSystemInterface>>(
         "gz_ros2_control", "gz_ros2_control::GazeboSimSystemInterface");
     wrapped_ = loader_->createSharedInstance("franka_gazebo_hardware/FrankaGazeboHardwareInterface");
+    initial_force_=std::stod(info.hardware_parameters.at("initial_normal_force"));
+    if (!std::isfinite(initial_force_) || initial_force_<0 || initial_force_>10) return false;
     ecm_ = &ecm;
     link_ = ecm.EntityByComponents(gz::sim::components::Name("fr3_link0"), gz::sim::components::Link());
     if (link_ == gz::sim::kNullEntity) return false;
@@ -49,6 +53,10 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
         const double pointer = state.get_optional().value();
         std::memcpy(&wrapped_box_, &pointer, sizeof(wrapped_box_));
         states.emplace_back("fr3", "robot_state", reinterpret_cast<double*>(&box_ptr_));
+      } else if (state.get_name() == "fr3/robot_model") {
+        const double pointer=state.get_optional().value();
+        std::memcpy(&model_, &pointer, sizeof(model_));
+        states.push_back(std::move(state));
       } else if (state.get_prefix_name() == "fr3_tcp") {
         for (size_t i=0;i<names.size();++i)
           if (state.get_interface_name() == names[i]) states.emplace_back("fr3_tcp", names[i], &tcp_[i]);
@@ -58,16 +66,25 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     return states;
   }
   std::vector<hardware_interface::CommandInterface> export_command_interfaces() override {
-    return wrapped_->export_command_interfaces();
+    auto commands=wrapped_->export_command_interfaces();
+    // Legacy handles share the wrapped command storage.
+    for (int i=1;i<=7;++i) for (const auto& command:commands)
+      if (command.get_name()=="fr3_joint"+std::to_string(i)+"/effort") effort_handles_.emplace_back(command);
+    return commands;
   }
   hardware_interface::return_type perform_command_mode_switch(
       const std::vector<std::string>& start, const std::vector<std::string>& stop) override {
-    return wrapped_->perform_command_mode_switch(start, stop);
+    const auto result=wrapped_->perform_command_mode_switch(start, stop);
+    if (result==hardware_interface::return_type::OK) {
+      if (std::find(stop.begin(),stop.end(),"fr3_joint1/effort")!=stop.end()) effort_active_=false;
+      if (std::find(start.begin(),start.end(),"fr3_joint1/effort")!=start.end()) effort_active_=true;
+    }
+    return result;
   }
   hardware_interface::return_type read(const rclcpp::Time&, const rclcpp::Duration& dt) override {
     physics_time_ = ecm_->Component<Fic1PhysicsTime>(link_)->Data();
     const auto result=wrapped_->read(rclcpp::Time(static_cast<int64_t>(std::llround(physics_time_*1e9)), RCL_ROS_TIME), dt);
-    if (result != hardware_interface::return_type::OK || !wrapped_box_) return hardware_interface::return_type::ERROR;
+    if (result != hardware_interface::return_type::OK || (!wrapped_box_ || !model_)) return hardware_interface::return_type::ERROR;
     auto state=wrapped_box_->get();
     // Measured +Z contact yields -Z in this pinned Gazebo estimator (trial_03).
     // Normalize its wrench to libfranka's environment-on-robot convention.
@@ -76,11 +93,22 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
       state.K_F_ext_hat_K[i] *= -1;
       tcp_[i]=state.K_F_ext_hat_K[i];
     }
+    if (!effort_active_) {
+      // Equivalent torque of the pre-contact position hold, excluding backend gravity.
+      const auto c=model_->coriolis(state);
+      const auto j=model_->zeroJacobian(franka::Frame::kEndEffector,state);
+      for (size_t i=0;i<7;++i) last_command_[i]=c[i]-j[2+6*i]*initial_force_;
+    }
+    state.tau_J_d=last_command_;
     state.time=franka::Duration(static_cast<uint64_t>(std::llround(physics_time_*1000)));
     box_.set(state);
     return result;
   }
   hardware_interface::return_type write(const rclcpp::Time& time, const rclcpp::Duration& dt) override {
+    if (effort_active_) {
+      if (effort_handles_.size()!=7) return hardware_interface::return_type::ERROR;
+      for (size_t i=0;i<7;++i) last_command_[i]=effort_handles_[i].get_optional().value();
+    }
     return wrapped_->write(time, dt);
   }
  private:
@@ -90,6 +118,11 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
   realtime_tools::RealtimeThreadSafeBox<franka::RobotState> box_;
   realtime_tools::RealtimeThreadSafeBox<franka::RobotState>* box_ptr_ = &box_;
   std::array<double,6> tcp_{};
+  franka_hardware::Model* model_=nullptr;
+  std::vector<hardware_interface::Handle> effort_handles_;
+  std::array<double,7> last_command_{};
+  double initial_force_=0;
+  bool effort_active_=false;
   double physics_time_ = 0;
   sim::EntityComponentManager* ecm_ = nullptr;
   sim::Entity link_ = gz::sim::kNullEntity;

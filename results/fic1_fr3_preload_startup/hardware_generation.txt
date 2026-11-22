@@ -1,0 +1,2 @@
+[INFO] [launch]: All log files can be found below /tmp/fr3-fic1-preload-startup/evidence/ros-logs/2026-11-21-21-31-26-032237-R7000P-21
+[INFO] [launch]: Default logging verbosity is set to INFO

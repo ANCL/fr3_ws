@@ -1,0 +1,13 @@
+{
+  "samples": 36001,
+  "duration_s": 36.0,
+  "posture_max_error_rad": 7.14491550590779e-07,
+  "normal_after_2s_error_max_m": 1.4344032149837815e-06,
+  "applied_force_max_N": 0.0,
+  "estimated_force_final_N": 1.6001385400264414e-09,
+  "model_state_max_error": 0.0,
+  "command_state_max_error_Nm": 0.0,
+  "limited_samples": 0,
+  "period_max_s": 0.0010000000000047748,
+  "passed": true
+}

@@ -11,7 +11,7 @@ import yaml
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root',type=Path,default=Path('results/fic1_fr3_offline_hardware'))
+    p.add_argument('--root',type=Path,default=Path('results/fic1_fr3_preload_startup'))
     p.add_argument('--run',type=Path,required=True)
     args=p.parse_args(); root=args.root
     real=ET.parse(root/'hardware/fic1_robot.urdf'); sim=ET.parse(args.run/'fic1_robot.urdf')
@@ -30,15 +30,18 @@ def main():
     sensor=real.find("ros2_control/sensor[@name='fr3_tcp']")
     assert {s.get('name') for s in sensor.findall('state_interface')}=={
         'force.x','force.y','force.z','torque.x','torque.y','torque.z'}
-    types=[yaml.safe_load(path.read_text())['controller_manager']['ros__parameters']['fic1_controller']['type']
+    configs=[yaml.safe_load(path.read_text())
            for path in (root/'hardware/fic1_controllers.yaml',args.run/'fic1_controllers.yaml')]
+    types=[config['controller_manager']['ros__parameters']['fic1_controller']['type'] for config in configs]
+    initial_force=[config['fic1_controller']['ros__parameters']['initial_normal_force'] for config in configs]
+    assert initial_force[0]==initial_force[1]==float(sim.find("ros2_control/hardware/param[@name='initial_normal_force']").text)
     assert types==['fr3_hmfc/Fic1SevenController']*2
     library=Path('install/fr3_hmfc/lib/libfic1_seven_controller.so').resolve()
     needed=subprocess.check_output(['readelf','-d',str(library)],text=True)
     direct=[line.strip() for line in needed.splitlines() if '(NEEDED)' in line]
     assert not any('gz-' in line or 'gazebo' in line.lower() for line in direct)
     report={'passed':True,'connected_to_hardware':False,'active_joints':7,'required_state_interfaces':required,
-        'tcp_scalar_interfaces_real_urdf':6,'controller_types':types,'controller_library':str(library),
+        'tcp_scalar_interfaces_real_urdf':6,'initial_normal_force_N':initial_force[0],'controller_types':types,'controller_library':str(library),
         'controller_library_sha256':hashlib.sha256(library.read_bytes()).hexdigest(),'direct_dependencies':direct,
         'source_revisions':subprocess.check_output(['git','submodule','status'],text=True).splitlines(),
         'offline_fixture':'model_contract.txt','tool_and_load_source':'RobotState.F_T_EE, EE_T_K, I_total, m_total, F_x_Ctotal',

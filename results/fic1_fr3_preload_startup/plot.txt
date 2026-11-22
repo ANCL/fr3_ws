@@ -1,0 +1,31 @@
+{
+  "frames": 121,
+  "size": [
+    1920,
+    1440
+  ],
+  "playback_speed": 3,
+  "kinematics_max_error_m": 1.1102230246251565e-16,
+  "source": "results/fic1_fr3_preload_startup/final",
+  "description": "Recorded seven-axis joint trajectory replay; all joints active",
+  "figures": [
+    "docs/figures/fic1_fr3_preload_startup/position.pdf",
+    "docs/figures/fic1_fr3_preload_startup/position.png",
+    "docs/figures/fic1_fr3_preload_startup/velocity.pdf",
+    "docs/figures/fic1_fr3_preload_startup/velocity.png",
+    "docs/figures/fic1_fr3_preload_startup/contact_force.pdf",
+    "docs/figures/fic1_fr3_preload_startup/contact_force.png",
+    "docs/figures/fic1_fr3_preload_startup/control_input.pdf",
+    "docs/figures/fic1_fr3_preload_startup/control_input.png",
+    "docs/figures/fic1_fr3_preload_startup/joint_position.pdf",
+    "docs/figures/fic1_fr3_preload_startup/joint_position.png",
+    "docs/figures/fic1_fr3_preload_startup/joint_velocity.pdf",
+    "docs/figures/fic1_fr3_preload_startup/joint_velocity.png",
+    "docs/figures/fic1_fr3_preload_startup/joint_torque.pdf",
+    "docs/figures/fic1_fr3_preload_startup/joint_torque.png",
+    "docs/figures/fic1_fr3_preload_startup/posture.pdf",
+    "docs/figures/fic1_fr3_preload_startup/posture.png",
+    "docs/figures/fic1_fr3_preload_startup/ode_difference.pdf",
+    "docs/figures/fic1_fr3_preload_startup/ode_difference.png"
+  ]
+}

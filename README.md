@@ -37,8 +37,8 @@ The runner activates FIC1, records a 36 s experiment and stops its child process
 Run the seven-axis hardware-adapted experiment and compare directly with the existing hmfc ODE:
 
 ```bash
-python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat
-python3 scripts/fic1_seven_compare.py --run results/fic1_seven_repeat
+python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat
+python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 ```
 
 See the [seven-axis guide](docs/fic1-offline-hardware.md) for offline hardware generation, half-step/no-contact checks, startup differences and seven-axis figures.
@@ -65,7 +65,8 @@ src/gz_ros2_control/          Standard Gazebo / ros2_control integration
 src/ros2_control/             Pinned control framework
 scripts/                     Build, FIC1 reference/run/comparison/plot/evidence tools and baseline probes
 results/fic1_fr3_20deg/       MATLAB reference, accepted ideal-lock runs and diagnostic data
-results/fic1_fr3_offline_hardware/  Seven-axis runs, hardware configuration and interface evidence
+results/fic1_fr3_preload_startup/  Preload-matched seven-axis runs and hardware/interface evidence
+results/fic1_fr3_offline_hardware/  Original seven-axis startup comparison archive
 docs/                        Bilingual simulation and interface reports, figures and animation
 docs/handoff/                Chinese task plans and progress
 evidence/                    Original platform verification and pinned source records
@@ -84,9 +85,9 @@ evidence/                    Original platform verification and pinned source re
 
 ### Seven-axis FIC1 offline hardware adaptation
 
-The same `Fic1SevenController` shared library passed seven-axis Gazebo contact runs and offline official-hardware interface checks. With a 1 s smooth startup, the main run differs from the saved hmfc ODE by at most 28.3 mm over the full transient; from 8 s onward, maximum position/velocity differences are 0.0111 mm / 0.00420 mm/s. Force differs by at most 0.00121 N after 2 s. The maximum posture deviation is 0.00349 rad, and no effort or slew limiting occurred.
+The same `Fic1SevenController` shared library passed seven-axis Gazebo contact runs and offline official-hardware interface checks. Preload-matched support now keeps the full 36 s run in contact: force ranges from 9.58 to 10.1 N, with zero separation and zero effort/slew limiting. The preceding-command state agrees exactly with the delivered torque. The maximum posture deviation is $6.65\times10^{-5}$ rad. With the original 1 s motion startup, the full-run position difference from the saved hmfc ODE is 28.3 mm; from 8 s onward, maximum position/velocity differences are 0.0111 mm / 0.00419 mm/s. Force differs by at most 0.00121 N after 2 s.
 
-The local backend supplies gravity once, publishes physical `robot_time`, and normalizes the estimated external-wrench sign. The generated real configuration uses the official hardware macros and the identical controller plugin. [Full bilingual report and seven-axis curves](docs/fic1-offline-hardware.md) · [motion GIF](docs/figures/fic1_fr3_offline_hardware/motion.gif) · [main acceptance](results/fic1_fr3_offline_hardware/final/fic1_validation.json) · [offline contract](results/fic1_fr3_offline_hardware/offline_contract.json).
+The local backend supplies gravity once, publishes physical `robot_time`, preserves the preload support through activation and mirrors the preceding effort command in `tau_J_d`. It also normalizes the estimated external-wrench sign. The generated real configuration uses the official hardware macros and the identical controller plugin. [Full bilingual report and seven-axis curves](docs/fic1-offline-hardware.md) · [motion GIF](docs/figures/fic1_fr3_preload_startup/motion.gif) · [main acceptance](results/fic1_fr3_preload_startup/final/fic1_validation.json) · [offline contract](results/fic1_fr3_preload_startup/offline_contract.json).
 
 
 ### FIC1 FR3 −20°
@@ -149,7 +150,7 @@ The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) s
 
 | Simulation | Case and timing | Run command | Output directory | Results |
 | --- | --- | --- | --- | --- |
-| Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat` | `results/fic1_seven_repeat/` | [Accepted run](results/fic1_fr3_offline_hardware/final/fic1_validation.json) |
+| Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
 | Official joint impedance | Seven-axis FR3 without a gripper, free-space motion | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [Baseline report](evidence/impedance.json) |

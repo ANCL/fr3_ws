@@ -11,7 +11,7 @@ from fic1_seven_compare import compare, DEFAULT_ODE
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root',type=Path,default=Path('results/fic1_fr3_offline_hardware'))
+    p.add_argument('--root',type=Path,default=Path('results/fic1_fr3_preload_startup'))
     p.add_argument('--ode',type=Path,default=DEFAULT_ODE)
     args=p.parse_args(); root=args.root
     for name in ('final','half_step_final'):
@@ -30,9 +30,10 @@ def main():
     free={'samples':int(t.size),'duration_s':float(t[-1]),'posture_max_error_rad':posture,
           'normal_after_2s_error_max_m':normal,'applied_force_max_N':float(c['force_max_N'].max()),
           'estimated_force_final_N':float(g['wrench_z'][-1]),'model_state_max_error':float(g['model_q_error'].max()),
+          'command_state_max_error_Nm':float(g['command_state_error_Nm'].max()),
           'limited_samples':int(g['limited'].sum()),'period_max_s':float(np.diff(t).max())}
     free['passed']=bool(posture<0.01 and normal<0.0001 and free['applied_force_max_N']==0 and
-        free['limited_samples']==0 and free['model_state_max_error']<1e-9 and free['period_max_s']<=0.0021)
+        free['limited_samples']==0 and free['model_state_max_error']<1e-9 and free['command_state_max_error_Nm']<1e-9 and free['period_max_s']<=0.0021)
     (root/'no_contact/verification.json').write_text(json.dumps(free,indent=2)+'\n');assert free['passed']
     sources=[args.ode,*Path('src/fr3_hmfc').rglob('*.cpp'),*Path('src/fr3_hmfc').rglob('*.hpp'),
              Path('src/fr3_hmfc/launch/fic1_seven.launch.py'),Path('src/fr3_hmfc/config/fr3_hardware.urdf.xacro'),

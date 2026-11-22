@@ -19,10 +19,10 @@ struct SevenOutput {
   Eigen::Vector3d p, v;
   Eigen::Vector2d pd, vd;
   M7 mass, a;
-  double sigma;
+  double sigma, force_command;
 };
 inline SevenOutput seven_control(const franka_hardware::Model& model,
-    const franka::RobotState& state, const V7& hold, double t, double fd = 10) {
+    const franka::RobotState& state, const V7& hold, double t, double fd = 10, double initial_force = 0) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -62,8 +62,9 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
                                          25*(o.pd-Eigen::Vector2d(o.p.x(),o.p.z())));
   for (int k=0; k<5; ++k) o.u[k+2] = 100*(hold[held[k]]-q[held[k]])-20*dq[held[k]];
   V7 bias = V7::Zero(); bias[0]=jd.x(); bias[1]=jd.z();
+  o.force_command = (1-smooth(t))*initial_force + smooth(t)*fd;
   o.raw = Eigen::Map<const V7>(ca.data()) + o.mass*o.a.partialPivLu().solve(o.u-bias)
-          - j.row(2).transpose()*fd*smooth(t);
+          - j.row(2).transpose()*o.force_command;
   if (!o.raw.allFinite()) throw std::runtime_error("Nonfinite seven-axis command");
   return o;
 }

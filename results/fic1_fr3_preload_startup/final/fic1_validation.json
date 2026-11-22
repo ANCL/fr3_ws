@@ -1,0 +1,118 @@
+{
+  "ode_source": "/home/zichen24/Workspace/hmfc/results/fic1_nac1_iac1_fr3_20deg/fic1/wam_move_kf_0.csv",
+  "ode_sha256": "4f5863870d6dc6d012b76f1dac145a8b22d821796a026cfc39b06e5408b6c1d0",
+  "samples": 36001,
+  "duration_s": 36.0,
+  "startup_s": 1,
+  "ode_steady_from_s": 8,
+  "position_all_max_difference_m": 0.028251388148849817,
+  "velocity_all_max_difference_mps": 0.09909473262615934,
+  "position_steady_max_difference_m": 1.1076925771005612e-05,
+  "velocity_steady_max_difference_mps": 4.192325655621228e-06,
+  "force_after_2s_max_difference_N": 0.0012089533901171734,
+  "force_after_2s_min_N": 9.998791046609883,
+  "force_startup_max_N": 10.149385127082342,
+  "normal_gap_all_max_m": 0.0,
+  "force_startup_min_N": 9.580366487053722,
+  "posture_max_error_rad": {
+    "1": 1.3831747879667866e-07,
+    "3": 4.917746241452629e-07,
+    "5": 3.9219817066320715e-06,
+    "6": 4.164878629331348e-05,
+    "7": 6.645137735558102e-05
+  },
+  "axes": {
+    "1": {
+      "position_min_rad": 7.998567407921861e-09,
+      "position_max_rad": 1.4790427888058864e-07,
+      "speed_max_radps": 5.135331105216166e-06,
+      "command_max_Nm": 0.02456250909763644,
+      "total_max_Nm": 0.024562509097636662,
+      "rate_max_Nmps": 0.3306424505562362,
+      "passed": true
+    },
+    "2": {
+      "position_min_rad": 0.37636428640055947,
+      "position_max_rad": 1.1187448203204413,
+      "speed_max_radps": 0.16391057775841725,
+      "command_max_Nm": 7.4991272164836,
+      "total_max_Nm": 43.057882826084516,
+      "rate_max_Nmps": 12.62585063240973,
+      "passed": true
+    },
+    "3": {
+      "position_min_rad": -5.01270673057573e-07,
+      "position_max_rad": -7.824218576546782e-09,
+      "speed_max_radps": 5.403775817573443e-06,
+      "command_max_Nm": 0.026771368554042076,
+      "total_max_Nm": 0.8172123454713975,
+      "rate_max_Nmps": 0.41654005125420895,
+      "passed": true
+    },
+    "4": {
+      "position_min_rad": -2.1381271213637794,
+      "position_max_rad": -0.8297295336584741,
+      "speed_max_radps": 0.28775515606258195,
+      "command_max_Nm": 4.2965284105125505,
+      "total_max_Nm": 15.006913767556625,
+      "rate_max_Nmps": 2.985669939049804,
+      "passed": true
+    },
+    "5": {
+      "position_min_rad": -2.906455598720304e-07,
+      "position_max_rad": 3.8098662641574606e-06,
+      "speed_max_radps": 8.583547253309424e-05,
+      "command_max_Nm": 0.011673101564753994,
+      "total_max_Nm": 0.7399295565667675,
+      "rate_max_Nmps": 0.07440551311407421,
+      "passed": true
+    },
+    "6": {
+      "position_min_rad": 1.5707923460694564,
+      "position_max_rad": 1.5708382621025,
+      "speed_max_radps": 0.002051629899018411,
+      "command_max_Nm": 0.4233661311178835,
+      "total_max_Nm": 0.8716246529884943,
+      "rate_max_Nmps": 0.5417396695214789,
+      "passed": true
+    },
+    "7": {
+      "position_min_rad": -6.688779728801551e-05,
+      "position_max_rad": 2.3884218644967183e-05,
+      "speed_max_radps": 0.0005716199817946597,
+      "command_max_Nm": 0.0007257870862485514,
+      "total_max_Nm": 0.043002127044811086,
+      "rate_max_Nmps": 0.02904935478370207,
+      "passed": true
+    }
+  },
+  "sigma_min": 0.10087090263162757,
+  "model_state_max_error": 0.0,
+  "model_time_error_max_s": 0.0,
+  "period_min_s": 0.0009999999999976694,
+  "period_max_s": 0.0010000000000083276,
+  "compute_median_us": 230.686,
+  "compute_max_us": 682.002,
+  "limited_samples": 0,
+  "contact_model_position_max_m": 9.016837377362474e-06,
+  "force_estimate_final_N": 9.998885073263345,
+  "command_state_max_error_Nm": 0.0,
+  "contact_force_all_min_N": 9.580366487053722,
+  "contact_force_all_max_N": 10.149385127082342,
+  "thresholds": {
+    "ode_steady_from_s": 8,
+    "position_m": 0.001,
+    "velocity_mps": 0.005,
+    "force_after_2s_N": 0.5,
+    "posture_rad": 0.01,
+    "sigma_min": 0.02,
+    "period_max_s": 0.0021,
+    "model_state_error": 1e-09,
+    "rate_Nmps": 1000,
+    "contact_min_N": 9.5,
+    "contact_max_N": 10.5,
+    "gap_max_m": 1e-09,
+    "command_state_error_Nm": 1e-09
+  },
+  "passed": true
+}
