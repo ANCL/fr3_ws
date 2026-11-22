@@ -4,12 +4,13 @@
 
 ## 项目概述
 
-本工作空间基于 ROS 2 Jazzy、Gazebo Harmonic 以及官方 Franka FR3 描述和动力学，验证 [TCST26-1104](../../../hmfc/docs/zh-cn/TCST26-1104.md)中的控制器。当前包含原七轴仿真基础平台，以及与 MATLAB FR3 −20°工况匹配的力矩驱动平面 FIC1 实验。
+本工作空间基于 ROS 2 Jazzy、Gazebo Harmonic 以及官方 Franka FR3 描述和动力学，验证 [TCST26-1104](../../../hmfc/docs/zh-cn/TCST26-1104.md)中的控制器。当前包含原七轴基础平台、理想锁轴 FIC1 基准，以及具备离线真实 FR3 后端配置的七个活动关节 FIC1 控制器。
 
 | 仿真 | 机器人与接触 | 用途 |
 | --- | --- | --- |
 | 官方基础平台 | 单台无负载七轴 FR3，无夹爪 | 官方阻抗示例、重力保持、状态/模型及外力接口 |
 | FIC1 FR3 −20° | 关节 2/4 运动、其余五轴理想锁定，单侧柔顺法兰点平面接触 | 独立 Gazebo 物理积分与 MATLAB 刚性 ODE 比较 |
+| 七轴 FIC1 | 七轴活动、五个姿态坐标受控保持、柔顺法兰接触 | Gazebo 与真实后端配置采用同一插件和去重力力矩接口 |
 
 FIC1 独立放在 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
 
@@ -33,6 +34,15 @@ python3 scripts/fic1_run.py --gui --output results/fic1_gui
 
 运行器激活 FIC1、记录完整 36 s 实验并停止子进程。每次选择新输出目录。运行器为每次实验选择独立 ROS domain 和 Gazebo 分区。[FIC1 文档](fic1-fr3-20deg.md)提供模型假设、参考生成、接口与绘图方法。
 
+运行七轴实机适配实验，并直接比较 hmfc 已有 ODE：
+
+```bash
+python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat
+python3 scripts/fic1_seven_compare.py --run results/fic1_seven_repeat
+```
+
+[七轴说明](fic1-offline-hardware.md)提供离线实机配置、半步长/无接触检查、启动差异和七轴曲线。
+
 原官方示例单独运行：
 
 ```bash
@@ -54,7 +64,8 @@ src/libfranka/                官方离线模型库
 src/gz_ros2_control/          标准 Gazebo / ros2_control 集成
 src/ros2_control/             固定版本控制框架
 scripts/                     构建、FIC1 参考/运行/对比/绘图/来源工具及基础平台探针
-results/fic1_fr3_20deg/       MATLAB 参考、通过验收的 Gazebo 运行及诊断数据
+results/fic1_fr3_20deg/       MATLAB 参考、理想锁轴验收及诊断数据
+results/fic1_fr3_offline_hardware/  七轴运行、硬件配置与接口证据
 docs/                        双语仿真与接口文档、图表和动画
 docs/handoff/                中文任务计划与进度
 evidence/                    原基础平台验证及固定版本记录
@@ -62,12 +73,21 @@ evidence/                    原基础平台验证及固定版本记录
 
 ## 仿真文档
 
+- [七轴 FIC1 与 FR3 离线实机适配](fic1-offline-hardware.md)
+
 - [FIC1 FR3 −20°：运行、建模、接口和结果](fic1-fr3-20deg.md)
 - [官方基础平台控制与动力学接口](INTERFACES.md)
 - [FIC1 任务进度](../handoff/1121-1-fic1-fr3-gazebo/PROGRESS.md)
 - [原部署计划](PLAN.md)与[进度](PROGRESS.md)
 
 ## 仿真结果
+
+### 七轴 FIC1 离线实机适配
+
+同一个 `Fic1SevenController` 共享库通过七轴 Gazebo 接触运行与官方硬件离线接口检查。主实验采用 1 s 平滑启动，与 hmfc 已有 ODE 的全程最大位置差为 28.3 mm；8 s 后最大位置/速度差为 0.0111 mm / 0.00420 mm/s，2 s 后最大力差为 0.00121 N。最大姿态偏差为 0.00349 rad，力矩与变化率限幅次数均为零。
+
+项目后端负责一次重力补偿、同步 `robot_time` 和估计外力符号统一。真实配置组合官方硬件宏，加载完全相同的控制器插件。[完整双语说明与七轴曲线](fic1-offline-hardware.md) · [运动 GIF](../figures/fic1_fr3_offline_hardware/motion.gif) · [主实验验收](../../results/fic1_fr3_offline_hardware/final/fic1_validation.json) · [离线接口](../../results/fic1_fr3_offline_hardware/offline_contract.json)。
+
 
 ### FIC1 FR3 −20°
 
@@ -121,7 +141,7 @@ evidence/                    原基础平台验证及固定版本记录
 | GUI 与 TF | [Gazebo](../../evidence/impedance-gazebo.png)、[RViz](../../evidence/impedance-rviz.png)，已检查世界到法兰 TF |
 | 清理重编译 | 源码路径、模型和动态库检查；[安装记录](../../evidence/rebuild-validation.txt) |
 
-基础平台 Franka 后端添加重力补偿，并提供合成 Franka 状态和残差外力估计。FIC1 的通用两轴后端接收总力矩，接触系统记录实际施加的力。两种约定分别在接口文档中说明。原配置为 1 ms 物理步长、1000 Hz 控制更新；基础平台话题记录包含重复时间戳和最大 19 ms 间隔。硬实时运行、实机、工具/负载标定和七轴接触控制属于后续验证阶段。
+基础平台 Franka 后端添加重力补偿，并提供合成 Franka 状态和残差外力估计。FIC1 的通用两轴后端接收总力矩，接触系统记录实际施加的力。七轴 FIC1 适配器采用官方重力后端，并将估计外力统一为环境施加于机器人的方向。这些约定详见各自接口文档。原配置为 1 ms 物理步长、1000 Hz 控制更新；基础平台话题记录包含重复时间戳和最大 19 ms 间隔。硬实时运行、实机与工具/负载标定属于后续设备验证阶段。
 
 [现有展示补丁](../../patches/0001-visualization-gazebo-model.patch)改用官方仿真 URDF、将 RViz 坐标设为 `world` 并移除重复关节状态发布器。补丁已提交在 franka_ros2 子模块的 `local/fr3-simulation` 分支；迁移该固定提交到另一台机器时，需要可访问且包含该提交的仓库。停止时 Gazebo 可能进入 launch 的 SIGTERM 退出阶段；FIC1 运行器还会清理其遗留子进程。
 
@@ -129,6 +149,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 | 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
 | --- | --- | --- | --- | --- |
+| 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat` | `results/fic1_seven_repeat/` | [验收结果](../../results/fic1_fr3_offline_hardware/final/fic1_validation.json) |
 | FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](../../results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](../../results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
 | 官方关节阻抗 | 无夹爪七轴 FR3，自由空间运动 | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [基础平台报告](../../evidence/impedance.json) |

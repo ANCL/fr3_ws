@@ -1,0 +1,11 @@
+controller_manager:
+  ros__parameters:
+    fic1_controller:
+      type: fr3_hmfc/Fic1SevenController
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    update_rate: 1000
+fic1_controller:
+  ros__parameters:
+    desired_force: 10.0
+    output_dir: /home/zichen24/Workspace/fr3_ws/results/fic1_fr3_offline_hardware/gazebo

@@ -1,0 +1,19 @@
+{
+  "step_comparison": {
+    "passed": true,
+    "position_all_max_difference_m": 9.221190004468965e-06,
+    "position_after_8s_max_difference_m": 1.3183488390729658e-07
+  },
+  "no_contact": {
+    "samples": 36001,
+    "duration_s": 36.0,
+    "posture_max_error_rad": 7.144912472778486e-07,
+    "normal_after_2s_error_max_m": 1.4344032147894925e-06,
+    "applied_force_max_N": 0.0,
+    "estimated_force_final_N": 1.6001385610140978e-09,
+    "model_state_max_error": 0.0,
+    "limited_samples": 0,
+    "period_max_s": 0.0010000000000047748,
+    "passed": true
+  }
+}

@@ -4,12 +4,13 @@
 
 ## Project overview
 
-This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104.md) using ROS 2 Jazzy, Gazebo Harmonic and the official Franka FR3 description and dynamics. It contains the original seven-axis simulation baseline and a torque-driven planar FIC1 experiment matched to the MATLAB FR3 −20° scenario.
+This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104.md) using ROS 2 Jazzy, Gazebo Harmonic and the official Franka FR3 description and dynamics. It contains the original seven-axis baseline, the ideal-lock FIC1 benchmark and a seven-active-joint FIC1 controller with an offline real-FR3 backend configuration.
 
 | Simulation | Robot / contact | Purpose |
 | --- | --- | --- |
 | Official baseline | Single unloaded seven-axis FR3, no gripper | Official impedance example, gravity hold, state/model and wrench interfaces |
 | FIC1 FR3 −20° | Joints 2/4 active, five ideal locks, unilateral compliant flange–plane contact | Independent Gazebo physics compared with the MATLAB rigid ODE |
+| Seven-axis FIC1 | Seven active joints, five controlled posture coordinates, compliant flange contact | Same controller plugin and gravity-free torque contract for Gazebo and real-backend configuration |
 
 The FIC1 package is isolated under `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
 
@@ -33,6 +34,15 @@ python3 scripts/fic1_run.py --gui --output results/fic1_gui
 
 The runner activates FIC1, records a 36 s experiment and stops its child processes. Select a fresh output directory. Each run selects an isolated ROS domain and Gazebo partition. See the [FIC1 guide](docs/fic1-fr3-20deg.md) for model assumptions, reference generation, interfaces and plotting.
 
+Run the seven-axis hardware-adapted experiment and compare directly with the existing hmfc ODE:
+
+```bash
+python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat
+python3 scripts/fic1_seven_compare.py --run results/fic1_seven_repeat
+```
+
+See the [seven-axis guide](docs/fic1-offline-hardware.md) for offline hardware generation, half-step/no-contact checks, startup differences and seven-axis figures.
+
 Run the original official examples separately:
 
 ```bash
@@ -54,7 +64,8 @@ src/libfranka/                Official offline model library
 src/gz_ros2_control/          Standard Gazebo / ros2_control integration
 src/ros2_control/             Pinned control framework
 scripts/                     Build, FIC1 reference/run/comparison/plot/evidence tools and baseline probes
-results/fic1_fr3_20deg/       MATLAB reference, accepted Gazebo runs and diagnostic data
+results/fic1_fr3_20deg/       MATLAB reference, accepted ideal-lock runs and diagnostic data
+results/fic1_fr3_offline_hardware/  Seven-axis runs, hardware configuration and interface evidence
 docs/                        Bilingual simulation and interface reports, figures and animation
 docs/handoff/                Chinese task plans and progress
 evidence/                    Original platform verification and pinned source records
@@ -62,12 +73,21 @@ evidence/                    Original platform verification and pinned source re
 
 ## Simulation guides
 
+- [Seven-axis FIC1 and offline FR3 hardware adaptation](docs/fic1-offline-hardware.md)
+
 - [FIC1 FR3 −20°: running, modeling, interfaces and results](docs/fic1-fr3-20deg.md)
 - [Official baseline control and dynamics interfaces](docs/INTERFACES.md)
 - [FIC1 task progress](docs/handoff/1121-1-fic1-fr3-gazebo/PROGRESS.md)
-- [Original deployment plan](PLAN.md) and [progress](PROGRESS.md)
+- [Original deployment plan](docs/handoff/1119-1-deployment/PLAN.md) and [progress](docs/handoff/1119-1-deployment/PROGRESS.md)
 
 ## Simulation results
+
+### Seven-axis FIC1 offline hardware adaptation
+
+The same `Fic1SevenController` shared library passed seven-axis Gazebo contact runs and offline official-hardware interface checks. With a 1 s smooth startup, the main run differs from the saved hmfc ODE by at most 28.3 mm over the full transient; from 8 s onward, maximum position/velocity differences are 0.0111 mm / 0.00420 mm/s. Force differs by at most 0.00121 N after 2 s. The maximum posture deviation is 0.00349 rad, and no effort or slew limiting occurred.
+
+The local backend supplies gravity once, publishes physical `robot_time`, and normalizes the estimated external-wrench sign. The generated real configuration uses the official hardware macros and the identical controller plugin. [Full bilingual report and seven-axis curves](docs/fic1-offline-hardware.md) · [motion GIF](docs/figures/fic1_fr3_offline_hardware/motion.gif) · [main acceptance](results/fic1_fr3_offline_hardware/final/fic1_validation.json) · [offline contract](results/fic1_fr3_offline_hardware/offline_contract.json).
+
 
 ### FIC1 FR3 −20°
 
@@ -121,7 +141,7 @@ The 2026-11-19 baseline verified Gazebo/RViz visualization, active joint impedan
 | GUI and TF | [Gazebo](evidence/impedance-gazebo.png), [RViz](evidence/impedance-rviz.png); world-to-flange TF checked |
 | Clean rebuild | Source paths, model and library checks; [installation record](evidence/rebuild-validation.txt) |
 
-The baseline Franka backend adds gravity and produces synthetic Franka state fields with a residual-based wrench estimate. FIC1's generic two-axis backend instead receives total torque, and its contact system records the force applied to the physical plant. Both conventions are detailed in their interface reports. The original timing configuration uses 1 ms physics and 1000 Hz control; baseline topic delivery showed repeated stamps and gaps up to 19 ms. Hard-real-time operation, real hardware, calibrated tools/payloads and seven-axis contact-control experiments are future validation stages.
+The baseline Franka backend adds gravity and produces synthetic Franka state fields with a residual-based wrench estimate. FIC1's generic two-axis backend instead receives total torque, and its contact system records the force applied to the physical plant. The seven-axis FIC1 adapter uses the official gravity backend and a normalized environment-on-robot wrench. These conventions are detailed in their interface reports. The original timing configuration uses 1 ms physics and 1000 Hz control; baseline topic delivery showed repeated stamps and gaps up to 19 ms. Hard-real-time operation, real hardware and calibrated tools/payloads are future device-validation stages.
 
 The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) selects the official simulation URDF, uses RViz frame `world` and removes a duplicate joint-state publisher. It is committed in the franka_ros2 submodule on `local/fr3-simulation`; transferring this pinned commit to another machine requires an accessible repository containing that commit. Shutdown may require launch's Gazebo SIGTERM escalation; the FIC1 runner also cleans up its remaining child processes.
 
@@ -129,6 +149,7 @@ The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) s
 
 | Simulation | Case and timing | Run command | Output directory | Results |
 | --- | --- | --- | --- | --- |
+| Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_seven_repeat` | `results/fic1_seven_repeat/` | [Accepted run](results/fic1_fr3_offline_hardware/final/fic1_validation.json) |
 | FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
 | Official joint impedance | Seven-axis FR3 without a gripper, free-space motion | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [Baseline report](evidence/impedance.json) |
@@ -136,6 +157,8 @@ The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) s
 Controller experiment data belong in `results/<experiment>/`, post-processing scripts in `scripts/`, and bilingual reports, figures and animations in `docs/`. The `evidence/` directory holds baseline deployment records, dependency versions and interface checks; its temporary ROS logs are Git-ignored.
 
 ## Documentation
+
+- [Seven-axis FIC1, offline hardware configuration and validation](docs/fic1-offline-hardware.md)
 
 - [Controller design (TCST26-1104)](../hmfc/docs/TCST26-1104.md)
 - [MATLAB simulation project](../hmfc/README.md)

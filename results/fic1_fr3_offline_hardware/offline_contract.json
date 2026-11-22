@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "connected_to_hardware": false,
+  "active_joints": 7,
+  "required_state_interfaces": [
+    "fr3_joint1/position",
+    "fr3_joint1/velocity",
+    "fr3_joint1/effort",
+    "fr3_joint2/position",
+    "fr3_joint2/velocity",
+    "fr3_joint2/effort",
+    "fr3_joint3/position",
+    "fr3_joint3/velocity",
+    "fr3_joint3/effort",
+    "fr3_joint4/position",
+    "fr3_joint4/velocity",
+    "fr3_joint4/effort",
+    "fr3_joint5/position",
+    "fr3_joint5/velocity",
+    "fr3_joint5/effort",
+    "fr3_joint6/position",
+    "fr3_joint6/velocity",
+    "fr3_joint6/effort",
+    "fr3_joint7/position",
+    "fr3_joint7/velocity",
+    "fr3_joint7/effort",
+    "fr3/robot_time",
+    "fr3/robot_model",
+    "fr3/robot_state"
+  ],
+  "tcp_scalar_interfaces_real_urdf": 6,
+  "controller_types": [
+    "fr3_hmfc/Fic1SevenController",
+    "fr3_hmfc/Fic1SevenController"
+  ],
+  "controller_library": "/home/zichen24/Workspace/fr3_ws/build/fr3_hmfc/libfic1_seven_controller.so",
+  "controller_library_sha256": "ae03a60aaadfe3b93ebf746d3dc7311708c75899ad7da5696d5965d5d1ec1733",
+  "direct_dependencies": [
+    "0x0000000000000001 (NEEDED)             Shared library: [libcontroller_interface.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libthread_priority.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libfranka.so.0.20]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libmock_components.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [librcutils.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [librclcpp_lifecycle.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [librclcpp.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libclass_loader.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libconsole_bridge.so.1.0]",
+    "0x0000000000000001 (NEEDED)             Shared library: [librcl.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libtracetools.so]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]",
+    "0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]"
+  ],
+  "source_revisions": [
+    " 7aeeddc449edf8d62b594f9e36a81da53e7796f9 src/franka_description (2.9.0)",
+    " 9b2f3c767d5efe6aee3f86138f0d08262a9ba994 src/franka_ros2 (v3.6.1-1-g9b2f3c7)",
+    " b49f1ff7de1b1114356241ade5c17aeb1b509761 src/gz_ros2_control (1.2.20-5-gb49f1ff)",
+    " 3cc708cafa1cdba49ceaab536a14216dfb7bf48a src/libfranka (0.20.5)",
+    " 9001905742627a6c179fa51ba235fe7c5f804956 src/ros2_control (4.50.0-10-g90019057)"
+  ],
+  "offline_fixture": "model_contract.txt",
+  "tool_and_load_source": "RobotState.F_T_EE, EE_T_K, I_total, m_total, F_x_Ctotal",
+  "task_calibration": {
+    "frame": "fr3_link0",
+    "normal": [
+      0,
+      0,
+      1
+    ],
+    "plane_z_m": 0.2,
+    "reference_x_m": [
+      0.55,
+      0.75
+    ]
+  },
+  "real_interface_definition": "src/franka_ros2/franka_hardware/src/franka_hardware_interface.cpp"
+}

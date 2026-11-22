@@ -1,0 +1,142 @@
+#include "fr3_hmfc/fic1_seven.hpp"
+#include "fr3_hmfc/franka_snapshot.hpp"
+#include <controller_interface/controller_interface.hpp>
+#include <pluginlib/class_list_macros.hpp>
+#include <fstream>
+#include <iomanip>
+#include <chrono>
+
+namespace fr3_hmfc {
+class Fic1SevenController : public controller_interface::ControllerInterface {
+ public:
+  controller_interface::CallbackReturn on_init() override {
+    auto_declare<std::string>("output_dir", "");
+    auto_declare<double>("desired_force", 10);
+    return controller_interface::CallbackReturn::SUCCESS;
+  }
+  controller_interface::InterfaceConfiguration command_interface_configuration() const override {
+    std::vector<std::string> names;
+    for (int i=1; i<=7; ++i) names.push_back("fr3_joint"+std::to_string(i)+"/effort");
+    return {controller_interface::interface_configuration_type::INDIVIDUAL, names};
+  }
+  controller_interface::InterfaceConfiguration state_interface_configuration() const override {
+    std::vector<std::string> names;
+    for (int i=1; i<=7; ++i) for (const auto& s : {"position", "velocity", "effort"})
+      names.push_back("fr3_joint"+std::to_string(i)+"/"+s);
+    names.insert(names.end(), {"fr3/robot_time", "fr3/robot_model", "fr3/robot_state"});
+    return {controller_interface::interface_configuration_type::INDIVIDUAL, names};
+  }
+  controller_interface::CallbackReturn on_configure(const rclcpp_lifecycle::State&) override {
+    output_ = get_node()->get_parameter("output_dir").as_string();
+    fd_ = get_node()->get_parameter("desired_force").as_double();
+    if (!std::isfinite(fd_) || fd_<0 || fd_>10) return controller_interface::CallbackReturn::ERROR;
+    // Bounded preallocation; disk I/O is performed by the executor timer only.
+    rows_.resize(40010); written_=0; count_.store(0); done_.store(false); marker_=false;
+    if (!output_.empty()) {
+      log_.open(output_+"/fic1_controller.csv");
+      if (!log_) return controller_interface::CallbackReturn::ERROR;
+      log_ << std::setprecision(17) << "sim_time_s,time_s,period_s,px_m,pz_m,vx_mps,vz_mps,pdx_m,pdz_m,vdx_mps,vdz_mps";
+      for (const auto& s : {"q", "dq", "tau", "raw", "total", "effort"})
+        for(int i=1;i<=7;++i) log_ << ',' << s << i;
+      log_ << ",upx,upz,sigma,model_q_error,model_time_error_s,wrench_x,wrench_y,wrench_z,compute_us,limited\n";
+      timer_ = get_node()->create_wall_timer(std::chrono::milliseconds(50), [this] { drain(); });
+    }
+    return controller_interface::CallbackReturn::SUCCESS;
+  }
+  controller_interface::CallbackReturn on_activate(const rclcpp_lifecycle::State&) override {
+    try {
+      snapshot_.bind(state_interfaces_);
+      const auto state = snapshot_.sample();
+      hold_ = Eigen::Map<const V7>(state.q.data());
+      if (Eigen::Map<const V7>(state.dq.data()).cwiseAbs().maxCoeff()>0.05)
+        throw std::runtime_error("Activation requires a stationary robot");
+      initial_ = previous_tau_ = Eigen::Map<const V7>(state.tau_J_d.data());
+      first_cycle_=true;
+      start_ = previous_time_ = state_interfaces_[21].get_optional().value();
+
+      return update(rclcpp::Time(0),rclcpp::Duration(0,0))==controller_interface::return_type::OK ?
+          controller_interface::CallbackReturn::SUCCESS : controller_interface::CallbackReturn::ERROR;
+    } catch (const std::exception& e) { return fail_activate(e.what()); }
+  }
+  controller_interface::return_type update(const rclcpp::Time&, const rclcpp::Duration&) override {
+    try {
+      const auto wall = std::chrono::steady_clock::now();
+      const double now=state_interfaces_[21].get_optional().value(), t=now-start_, dt=now-previous_time_;
+      if (!std::isfinite(now) || dt<0 || dt>0.0021 || (dt==0 && !first_cycle_))
+        throw std::runtime_error("Invalid, repeated or stalled robot time");
+      const auto state=snapshot_.sample();
+      double mismatch=0;
+      for (int i=0;i<7;++i) {
+        mismatch=std::max({mismatch, std::abs(state.q[i]-state_interfaces_[3*i].get_optional().value()),
+            std::abs(state.dq[i]-state_interfaces_[3*i+1].get_optional().value())});
+        if (state.q[i]<=lower_[i] || state.q[i]>=upper_[i] || std::abs(state.dq[i])>speed_[i])
+          throw std::runtime_error("Joint position or speed limit");
+      }
+      const double age=now-state.time.toSec();
+      if (mismatch>1e-9 || age< -1e-6 || age>0.0011) throw std::runtime_error("Stale Franka model/state snapshot");
+      const auto o=seven_control(*snapshot_.model,state,hold_,t,fd_);
+      if (t>1 && o.p.z()>0.202 && fd_>0) throw std::runtime_error("Contact lost");
+      const V7 raw=o.raw+(1-smooth(t))*initial_;
+      V7 tau=raw; bool limited=false;
+      for (int i=0;i<7;++i) {
+        tau[i]=std::clamp(raw[i],-effort_[i],effort_[i]);
+        const double change=1000*dt;
+        tau[i]=std::clamp(tau[i],previous_tau_[i]-change,previous_tau_[i]+change);
+        limited |= std::abs(tau[i]-raw[i])>1e-10;
+      }
+      for (int i=0;i<7;++i) if (!command_interfaces_[i].set_value(tau[i]))
+        throw std::runtime_error("Effort write failed");
+      previous_time_=now; previous_tau_=tau; first_cycle_=false;
+      const auto index=count_.load(std::memory_order_relaxed);
+      if (!done_.load() && index<rows_.size()) {
+        auto& row=rows_[index]; size_t k=0;
+        for (double value : {now,t,dt,o.p.x(),o.p.z(),o.v.x(),o.v.z(),o.pd.x(),o.pd.y(),o.vd.x(),o.vd.y()}) row[k++]=value;
+        for (int group=0;group<6;++group) for(int i=0;i<7;++i)
+          row[k++]=group==0?state.q[i]:group==1?state.dq[i]:group==2?tau[i]:group==3?raw[i]:
+                   group==4?tau[i]+o.gravity[i]:state_interfaces_[3*i+2].get_optional().value();
+        for(double value : {o.u[0],o.u[1],o.sigma,mismatch,age,state.O_F_ext_hat_K[0],state.O_F_ext_hat_K[1],state.O_F_ext_hat_K[2],
+            std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-wall).count(),double(limited)}) row[k++]=value;
+        count_.store(index+1,std::memory_order_release);
+        if(t>=36) done_.store(true);
+      }
+      return controller_interface::return_type::OK;
+    } catch (const std::exception& e) {
+      // Controller manager deactivates an ERROR controller; backend supplies gravity during release.
+      for(auto& command:command_interfaces_) (void)command.set_value(0.0);
+      RCLCPP_ERROR(get_node()->get_logger(),"FIC1: %s",e.what());
+      return controller_interface::return_type::ERROR;
+    }
+  }
+  controller_interface::CallbackReturn on_deactivate(const rclcpp_lifecycle::State&) override {
+    snapshot_.release_interfaces();
+    for(auto& command:command_interfaces_) (void)command.set_value(0.0);
+    return controller_interface::CallbackReturn::SUCCESS;
+  }
+ private:
+  controller_interface::CallbackReturn fail_activate(const char* message) {
+    RCLCPP_ERROR(get_node()->get_logger(),"%s",message);
+    return controller_interface::CallbackReturn::ERROR;
+  }
+  void drain() {
+    const auto count=count_.load(std::memory_order_acquire);
+    while(written_<count) {
+      const auto& row=rows_[written_++];
+      for(size_t i=0;i<row.size();++i) log_ << (i?",":"") << row[i];
+      log_ << '\n';
+    }
+    log_.flush();
+    if(done_.load(std::memory_order_acquire) && written_==count_.load(std::memory_order_acquire) && !marker_) { std::ofstream(output_+"/fic1_complete.txt") << "36 s completed\n"; marker_=true; }
+  }
+  FrankaSnapshot snapshot_;
+  V7 hold_,initial_,previous_tau_;
+  std::vector<std::array<double,63>> rows_;
+  std::atomic<size_t> count_{0}; std::atomic<bool> done_{false};
+  size_t written_=0; bool marker_=false, first_cycle_=true;
+  std::ofstream log_; std::string output_; rclcpp::TimerBase::SharedPtr timer_;
+  double start_=0,previous_time_=0,fd_=10;
+  const std::array<double,7> effort_{87,87,87,87,12,12,12}, speed_{2.62,2.62,2.62,2.62,5.26,4.18,5.26};
+  const std::array<double,7> lower_{-2.9007,-1.8361,-2.9007,-3.077,-2.8763,0.4398,-3.0508};
+  const std::array<double,7> upper_{2.9007,1.8361,2.9007,-0.1169,2.8763,4.6216,3.0508};
+};
+}  // namespace fr3_hmfc
+PLUGINLIB_EXPORT_CLASS(fr3_hmfc::Fic1SevenController, controller_interface::ControllerInterface)

@@ -1,0 +1,12 @@
+{
+  "remaining": [],
+  "cleaned_pids": [
+    40344,
+    40357,
+    40358,
+    40359
+  ],
+  "no_contact_data_complete": true,
+  "runner_session_exit_code": 143,
+  "note": "Session ended after complete 36 s no-contact data; scoped cleanup completed separately."
+}

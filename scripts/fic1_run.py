@@ -16,6 +16,8 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('results/fic1_fr3_20deg/gazebo'))
     parser.add_argument('--physics-step', type=float, default=0.0001)
     parser.add_argument('--gui', action='store_true')
+    parser.add_argument('--seven-axis', action='store_true')
+    parser.add_argument('--no-contact', action='store_true')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -27,12 +29,14 @@ def main():
         ('ROS_DOMAIN_ID', 'ROS_AUTOMATIC_DISCOVERY_RANGE', 'GZ_PARTITION')}, indent=2) + '\n')
     children = []
     with (output / 'fic1_launch.log').open('w') as log:
-        process = subprocess.Popen(['ros2', 'launch', 'fr3_hmfc', 'fic1.launch.py',
+        launch = 'fic1_seven.launch.py' if args.seven_axis else 'fic1.launch.py'
+        extra = [f'contact:={str(not args.no_contact).lower()}'] if args.seven_axis else []
+        process = subprocess.Popen(['ros2', 'launch', 'fr3_hmfc', launch,
             f'output_dir:={output}', f'physics_step:={args.physics_step}',
-            f'gui:={str(args.gui).lower()}'], env=env, stdout=log, stderr=subprocess.STDOUT,
+            f'gui:={str(args.gui).lower()}', *extra], env=env, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
         try:
-            deadline = time.monotonic() + 240
+            deadline = time.monotonic() + (600 if args.seven_axis else 240)
             while not (output / 'fic1_complete.txt').exists():
                 if process.poll() is not None:
                     raise RuntimeError(f'Launch exited: inspect {output / "fic1_launch.log"}')

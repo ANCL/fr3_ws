@@ -1,0 +1,20 @@
+{
+  "scenario": "fr3_20deg",
+  "duration": 36,
+  "kp": 25,
+  "kv": 22,
+  "fd": 10,
+  "kf": 0,
+  "q2_initial": 0.37636433053379836,
+  "q4_initial": -2.1381269133226724,
+  "physics_step": 0.0001,
+  "control_rate": 1000,
+  "stiffness": 1000000.0,
+  "damping": 1000,
+  "plane_z": 0.2,
+  "initial_preload": 9.98,
+  "contact": false,
+  "startup_s": 1,
+  "posture_kp": 100,
+  "posture_kv": 20
+}

@@ -1,0 +1,5 @@
+<library path="fic1_seven_controller">
+  <class name="fr3_hmfc/Fic1SevenController" type="fr3_hmfc::Fic1SevenController" base_class_type="controller_interface::ControllerInterface">
+    <description>Seven-axis FIC1 with official Franka model/state and gravity-free commands.</description>
+  </class>
+</library>

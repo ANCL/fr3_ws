@@ -2,7 +2,7 @@
 <package format="3">
   <name>fr3_hmfc</name>
   <version>0.1.0</version>
-  <description>FIC1 planar FR3 torque control and Gazebo point contact.</description>
+  <description>FIC1 planar and seven-axis FR3 control with offline hardware contracts and Gazebo contact.</description>
   <maintainer email="zichen24@ualberta.ca">Zichen</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -15,6 +15,10 @@
   <depend>gz_sim_vendor</depend>
   <depend>gz_ros2_control</depend>
   <depend>hardware_interface</depend>
+  <depend>franka_semantic_components</depend>
+  <depend>franka_hardware</depend>
+  <depend>realtime_tools</depend>
+  <exec_depend>franka_gazebo_hardware</exec_depend>
   <exec_depend>franka_description</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
