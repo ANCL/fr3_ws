@@ -1,4 +1,0 @@
-[ERROR] [1795318284.767629474] [fic1_fixture]: FIC1: Invalid, repeated or stalled robot time
-[ERROR] [1795318284.768019887] [fic1_fixture]: FIC1: Stale Franka model/state snapshot
-[ERROR] [1795318284.768250434] [fic1_fixture]: FIC1: Joint position or speed limit
-PASS: planar reduction 2.13163e-14, sigma_min 0.100868, Jdot error 5.03471e-13; 7 command / 24 state interfaces; lifecycle, explicit snapshots, order, preload-balanced first command, smooth transition, reactivation, repeated-time/stale-state/wrist-limit faults

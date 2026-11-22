@@ -7,7 +7,7 @@ CMakeFiles/
 CMakeCache.txt
 compile_commands.json
 
-# Local simulation outputs and evidence (tracked files remain versioned)
+# Local simulation outputs, evidence and saved patches
 /results/
 /evidence/
 /patches/

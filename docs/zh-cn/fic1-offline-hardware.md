@@ -26,7 +26,7 @@ python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 
 ## 运行方式与离线实机配置
 
-验证环境为 ROS 2 Jazzy、Gazebo Harmonic、franka_ros2 3.6.1、franka_description 2.9.0、libfranka 0.20.5 和 ros2_control 4.50.0。精确版本保存在 [offline_contract.json](../../results/fic1_fr3_preload_startup/offline_contract.json)。
+验证环境为 ROS 2 Jazzy、Gazebo Harmonic、franka_ros2 3.6.1、franka_description 2.9.0、libfranka 0.20.5 和 ros2_control 4.50.0。精确版本保存在 [offline_contract.json](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/offline_contract.json)。
 
 ```bash
 # 相同控制器和参考的半步长复测。
@@ -143,15 +143,15 @@ python3 scripts/fic1_seven_plot.py --run results/fic1_fr3_preload_startup/final
 | 最大计算耗时（μs） | 682 | 602 |
 | 最大姿态偏差（rad） | 6.65e-05 | 7.05e-05 |
 
-数学夹具通过 181 个平面退化状态核对，最大力矩差为 $2.13\times10^{-14}$；50 个完整七轴扰动状态的方向差分核对最大差为 $5.03\times10^{-13}$。实际控制器实例通过七个命令/24 个状态接口、生命周期与再激活、显式快照、指令顺序及输出一致性、重复时间、陈旧状态与腕部越限故障检查。见 [model_contract.txt](../../results/fic1_fr3_preload_startup/model_contract.txt)。
+数学夹具通过 181 个平面退化状态核对，最大力矩差为 $2.13\times10^{-14}$；50 个完整七轴扰动状态的方向差分核对最大差为 $5.03\times10^{-13}$。实际控制器实例通过七个命令/24 个状态接口、生命周期与再激活、显式快照、指令顺序及输出一致性、重复时间、陈旧状态与腕部越限故障检查。见 [model_contract.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/model_contract.txt)。
 
-[离线接口报告](../../results/fic1_fr3_preload_startup/offline_contract.json)记录两套后端相同的控制器类型和库文件、七个物理转动关节、七轴 effort 指令及真实 URDF 的六个 TCP 标量接口。控制器库的直接依赖独立于 Gazebo。真实 FCI 通信、标定后的传感与工具负载、物理控制时序属于下一阶段设备验证。
+[离线接口报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/offline_contract.json)记录两套后端相同的控制器类型和库文件、七个物理转动关节、七轴 effort 指令及真实 URDF 的六个 TCP 标量接口。控制器库的直接依赖独立于 Gazebo。真实 FCI 通信、标定后的传感与工具负载、物理控制时序属于下一阶段设备验证。
 
-源数据与验收报告：[主实验](../../results/fic1_fr3_preload_startup/final/fic1_validation.json)、[半步长](../../results/fic1_fr3_preload_startup/half_step_final/fic1_validation.json)、[无接触检查](../../results/fic1_fr3_preload_startup/no_contact/verification.json)、[步长对比](../../results/fic1_fr3_preload_startup/step_comparison.json)。各目录保存 `fic1_controller.csv`、`fic1_contact.csv`、生成的 URDF/世界/YAML 及实际运行配置。原离线适配结果保留在 `results/fic1_fr3_offline_hardware/`，其中启动峰值 21.0 N、最大离面间隙 0.459 mm 用作改进前对照；新结果目录独立保存本次输入与证据。
+源数据与验收报告：[主实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json)、[半步长](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/half_step_final/fic1_validation.json)、[无接触检查](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/no_contact/verification.json)、[步长对比](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/step_comparison.json)。各目录保存 `fic1_controller.csv`、`fic1_contact.csv`、生成的 URDF/世界/YAML 及实际运行配置。原离线适配结果保留在 `results/fic1_fr3_offline_hardware/`，其中启动峰值 21.0 N、最大离面间隙 0.459 mm 用作改进前对照；新结果目录独立保存本次输入与证据。
 
-[复现检查脚本](../../scripts/fic1_seven_verify.py)同时验证两种物理步长与无接触运行；[provenance.json](../../results/fic1_fr3_preload_startup/provenance.json)保存既有 ODE、源码和运行输入的哈希。
+[复现检查脚本](../../scripts/fic1_seven_verify.py)同时验证两种物理步长与无接触运行；[provenance.json](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/provenance.json)保存既有 ODE、源码和运行输入的哈希。
 
-[启动改进前后对照](../../results/fic1_fr3_preload_startup/startup_comparison.json)记录两种物理步长下的力峰降低与全程连续接触。
+[启动改进前后对照](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/startup_comparison.json)记录两种物理步长下的力峰降低与全程连续接触。
 
 ## 模型与结果预览
 

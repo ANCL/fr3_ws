@@ -10,11 +10,12 @@ Build the existing workspace dependencies with [the build script](../scripts/bui
 
 ```bash
 source scripts/simulation_env.sh
+git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results/fic1_fr3_20deg/reference
 python3 scripts/fic1_run.py --output results/fic1_repeat
 python3 scripts/fic1_compare.py --run results/fic1_repeat
 ```
 
-The runner starts [fic1.launch.py](../src/fr3_hmfc/launch/fic1.launch.py), activates FIC1 and the joint-state broadcaster, records 36 s of simulated motion, and stops its processes. The tool moves 300 mm along the plane while applying a 10 N normal reaction. Select a fresh output directory for each experiment. The accepted run is stored in [results/fic1_fr3_20deg/gazebo](../results/fic1_fr3_20deg/gazebo).
+The runner starts [fic1.launch.py](../src/fr3_hmfc/launch/fic1.launch.py), activates FIC1 and the joint-state broadcaster, records 36 s of simulated motion, and stops its processes. The tool moves 300 mm along the plane while applying a 10 N normal reaction. Select a fresh output directory for each experiment. The accepted run is stored in [results/fic1_fr3_20deg/gazebo](https://github.com/ANCL/fr3_ws/tree/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo).
 
 ### Open the Gazebo GUI
 
@@ -40,7 +41,7 @@ The controller holds the final reference after the trajectory; press `Ctrl+C` in
 
 ## Running the simulation
 
-The installed stack is Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, franka_description 2.9.0, libfranka 0.20.5, ros2_control 4.50.0 and gz_ros2_control 1.2.20. Exact baseline source versions are in [sources.repos](../evidence/sources.repos). The experiment adds the local C++17 `fr3_hmfc` package and uses the installed scientific Python, Xacro, YAML and plotting libraries.
+The installed stack is Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, franka_description 2.9.0, libfranka 0.20.5, ros2_control 4.50.0 and gz_ros2_control 1.2.20. Exact baseline source versions are in [sources.repos](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos). The experiment adds the local C++17 `fr3_hmfc` package and uses the installed scientific Python, Xacro, YAML and plotting libraries.
 
 - `--gui` opens Gazebo while the same experiment runs; the default is headless.
 - `--physics-step 0.00005` selects the half-step verification. The default is 0.0001 s.
@@ -145,7 +146,7 @@ The exported seven-axis model URDF is also saved by each launch. MATLAB R2026b U
 
 The acceptance conditions were fixed before the experiments: maximum Cartesian position difference below 1 mm, maximum velocity difference below 5 mm/s and force difference below 0.5 N after 50 ms. Positive contact, joint position/velocity/effort limits and agreement between physical point kinematics and model kinematics are checked as well. Reference interpolation uses elapsed physical time, starting at controller activation.
 
-The 181 independent MATLAB state checks passed for $J,M,g,c,\dot J\dot q$ and torque, with maximum absolute difference $4.62\times10^{-13}$. The full Gazebo run contains 36,001 controller samples over 36 s. Both the main run and half-step verification passed; complete-precision results are in [main validation](../results/fic1_fr3_20deg/gazebo/fic1_validation.json) and [half-step validation](../results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json).
+The 181 independent MATLAB state checks passed for $J,M,g,c,\dot J\dot q$ and torque, with maximum absolute difference $4.62\times10^{-13}$. The full Gazebo run contains 36,001 controller samples over 36 s. Both the main run and half-step verification passed; complete-precision results are in [main validation](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) and [half-step validation](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json).
 
 | Metric | 100 μs physics | 50 μs physics |
 | --- | ---: | ---: |
@@ -154,7 +155,7 @@ The 181 independent MATLAB state checks passed for $J,M,g,c,\dot J\dot q$ and to
 | Force difference after 50 ms (N) | 0.0593 | 0.0292 |
 | Maximum torque-vector difference (N·m) | 0.0578 | 0.0299 |
 
-The two Gazebo step sizes differ by at most 2.11 μm in position and 0.349 mm/s in velocity. Across all physics steps, the main run’s startup force peaks at 11.7 N and remains above 9.13 N; the half-step run peaks at 10.8 N and remains above 9.57 N. Both recorded zero lost-effort steps during active control. See [step comparison](../results/fic1_fr3_20deg/fic1_step_comparison.json).
+The two Gazebo step sizes differ by at most 2.11 μm in position and 0.349 mm/s in velocity. Across all physics steps, the main run’s startup force peaks at 11.7 N and remains above 9.13 N; the half-step run peaks at 10.8 N and remains above 9.57 N. Both recorded zero lost-effort steps during active control. See [step comparison](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_step_comparison.json).
 
 The observed maximum active-axis speed, acceleration and torque were 0.319 rad/s, 7.82 rad/s² and 43.1 N·m. The largest penetration was 11.6 μm. Final tangential tracking error was 0.00446 mm and final reaction was 10.0 N. The numerical difference combines compliant compression and sampled torque actuation. These results cover the unloaded locked-joint FR3 experiment; seven independently moving axes, payloads and hardware calibration are subsequent validation stages.
 
@@ -179,6 +180,6 @@ All curves use LaTeX text, 8 pt main fonts, 3.5 in single-column width and vecto
 | Joint velocity | [PNG](figures/fic1_fr3_20deg/fic1_joint_velocity.png) | [PDF](figures/fic1_fr3_20deg/fic1_joint_velocity.pdf) |
 | Joint position | [PNG](figures/fic1_fr3_20deg/fic1_joint_position.png) | [PDF](figures/fic1_fr3_20deg/fic1_joint_position.pdf) |
 
-The [provenance manifest](../results/fic1_fr3_20deg/fic1_provenance.json) identifies the MATLAB source revision, official dependencies and data hashes. Diagnostic runs, including friction and cached-link variants, are preserved under `results/fic1_fr3_20deg/diagnostics/` with compressed raw CSV data. The [Chinese handoff](handoff/1121-1-fic1-fr3-gazebo/PROGRESS.md) records implementation decisions and failed experiments.
+The [provenance manifest](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json) identifies the MATLAB source revision, official dependencies and data hashes. Diagnostic runs, including friction and cached-link variants, are preserved under `results/fic1_fr3_20deg/diagnostics/` with compressed raw CSV data. The [Chinese handoff](handoff/1121-1-fic1-fr3-gazebo/PROGRESS.md) records implementation decisions and failed experiments.
 
 Official interface references: [Jazzy gz_ros2_control](https://control.ros.org/jazzy/doc/gz_ros2_control/doc/index.html), [Gazebo 8 Link API](https://gazebosim.org/api/sim/8/classgz_1_1sim_1_1Link.html), [pinned libfranka model API](../src/libfranka/include/franka/model.h).

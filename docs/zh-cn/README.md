@@ -22,6 +22,7 @@ FIC1 独立放在 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础
 git submodule update --init --recursive
 ./scripts/build.sh
 source scripts/simulation_env.sh
+git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results/fic1_fr3_20deg/reference
 python3 scripts/fic1_run.py --output results/fic1_repeat
 python3 scripts/fic1_compare.py --run results/fic1_repeat
 ```
@@ -64,6 +65,7 @@ src/libfranka/                官方离线模型库
 src/gz_ros2_control/          标准 Gazebo / ros2_control 集成
 src/ros2_control/             固定版本控制框架
 scripts/                     构建、FIC1 参考/运行/对比/绘图/来源工具及基础平台探针
+config/                      受版本控制的构建包清单
 results/fic1_fr3_20deg/       MATLAB 参考、理想锁轴验收及诊断数据
 results/fic1_fr3_preload_startup/  预载匹配七轴运行、硬件配置与接口证据
 results/fic1_fr3_offline_hardware/  原七轴启动对照归档
@@ -87,7 +89,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 同一个 `Fic1SevenController` 共享库通过七轴 Gazebo 接触运行与官方硬件离线接口检查。预载匹配支撑使完整 36 s 保持正接触：接触力为 9.58–10.1 N，离面间隙和力矩/变化率限幅次数均为零。上一指令状态与实际发送力矩完全一致，最大姿态偏差为 $6.65\times10^{-5}$ rad。保留原 1 s 运动平滑时，与 hmfc 已有 ODE 的全程最大位置差为 28.3 mm；8 s 后最大位置/速度差为 0.0111 mm / 0.00419 mm/s，2 s 后最大力差为 0.00121 N。
 
-项目后端负责一次重力补偿、同步 `robot_time`、预载支撑接管和 `tau_J_d` 上一实际指令镜像，并统一估计外力符号。真实配置组合官方硬件宏，加载完全相同的控制器插件。[完整双语说明与七轴曲线](fic1-offline-hardware.md) · [运动 GIF](../figures/fic1_fr3_preload_startup/motion.gif) · [主实验验收](../../results/fic1_fr3_preload_startup/final/fic1_validation.json) · [离线接口](../../results/fic1_fr3_preload_startup/offline_contract.json)。
+项目后端负责一次重力补偿、同步 `robot_time`、预载支撑接管和 `tau_J_d` 上一实际指令镜像，并统一估计外力符号。真实配置组合官方硬件宏，加载完全相同的控制器插件。[完整双语说明与七轴曲线](fic1-offline-hardware.md) · [运动 GIF](../figures/fic1_fr3_preload_startup/motion.gif) · [主实验验收](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) · [离线接口](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/offline_contract.json)。
 
 
 ### FIC1 FR3 −20°
@@ -104,7 +106,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ![FIC1 Gazebo 与 ODE 对比](../figures/fic1_fr3_20deg/fic1_comparison.png)
 
-[测量状态动画](../figures/fic1_fr3_20deg/fic1_motion.gif) · [完整曲线与矢量 PDF](fic1-fr3-20deg.md#仿真结果与预览) · [主实验验收](../../results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [源码与数据清单](../../results/fic1_fr3_20deg/fic1_provenance.json)
+[测量状态动画](../figures/fic1_fr3_20deg/fic1_motion.gif) · [完整曲线与矢量 PDF](fic1-fr3-20deg.md#仿真结果与预览) · [主实验验收](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [源码与数据清单](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json)
 
 柔顺被控对象采用无摩擦点平面弹簧阻尼接触，初始预载为 9.98 N。Gazebo 物理引擎对力矩驱动机器人进行独立积分。接触点采用物理关节状态保留低速精度，控制器使用同步物理时间。[详细文档](fic1-fr3-20deg.md)说明这些实现选择与刚性 ODE 的差异。
 
@@ -127,7 +129,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ![Gazebo 测量轨迹动画](../figures/fic1_fr3_20deg/fic1_motion.gif)
 
-场景与 GIF 根据 Gazebo 实测关节状态和接触力重建，覆盖完整 36 s 轨迹。原始数据为[控制器 CSV](../../results/fic1_fr3_20deg/gazebo/fic1_controller.csv)和[接触 CSV](../../results/fic1_fr3_20deg/gazebo/fic1_contact.csv)，对比基准为 [MATLAB ODE CSV](../../results/fic1_fr3_20deg/reference/fic1_ode.csv)；[绘图脚本](../../scripts/fic1_plot.py)生成图表与动画，[比较脚本](../../scripts/fic1_compare.py)生成验收报告。
+场景与 GIF 根据 Gazebo 实测关节状态和接触力重建，覆盖完整 36 s 轨迹。原始数据为[控制器 CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_controller.csv)和[接触 CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_contact.csv)，对比基准为 [MATLAB ODE CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/reference/fic1_ode.csv)；[绘图脚本](../../scripts/fic1_plot.py)生成图表与动画，[比较脚本](../../scripts/fic1_compare.py)生成验收报告。
 
 ### 官方基础平台
 
@@ -135,27 +137,31 @@ evidence/                    原基础平台验证及固定版本记录
 
 | 检查 | 已保存结果 |
 | --- | --- |
-| 官方阻抗 | 仿真 17.3 s，最大关节速度 0.544 rad/s；[报告](../../evidence/impedance.json) |
-| 重力保持 | 官方零指令控制器，仿真 5.84 s，漂移可忽略；[报告](../../evidence/gravity-hold.json) |
-| 动力学 | $M,c,g$、位姿和雅可比有限，$M$ 正定；[报告](../../evidence/model-validation.json) |
-| 外力符号 | 施加世界 +Z 30 N 后，基坐标估计 Z 中位数为 −30.0 N；[报告](../../evidence/wrench-validation.json) |
-| GUI 与 TF | [Gazebo](../../evidence/impedance-gazebo.png)、[RViz](../../evidence/impedance-rviz.png)，已检查世界到法兰 TF |
-| 清理重编译 | 源码路径、模型和动态库检查；[安装记录](../../evidence/rebuild-validation.txt) |
+| 官方阻抗 | 仿真 17.3 s，最大关节速度 0.544 rad/s；[报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance.json) |
+| 重力保持 | 官方零指令控制器，仿真 5.84 s，漂移可忽略；[报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/gravity-hold.json) |
+| 动力学 | $M,c,g$、位姿和雅可比有限，$M$ 正定；[报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/model-validation.json) |
+| 外力符号 | 施加世界 +Z 30 N 后，基坐标估计 Z 中位数为 −30.0 N；[报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/wrench-validation.json) |
+| GUI 与 TF | [Gazebo](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance-gazebo.png)、[RViz](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance-rviz.png)，已检查世界到法兰 TF |
+| 清理重编译 | 源码路径、模型和动态库检查；[安装记录](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/rebuild-validation.txt) |
 
 基础平台 Franka 后端添加重力补偿，并提供合成 Franka 状态和残差外力估计。FIC1 的通用两轴后端接收总力矩，接触系统记录实际施加的力。七轴 FIC1 适配器采用官方重力后端，并将估计外力统一为环境施加于机器人的方向。这些约定详见各自接口文档。原配置为 1 ms 物理步长、1000 Hz 控制更新；基础平台话题记录包含重复时间戳和最大 19 ms 间隔。硬实时运行、实机与工具/负载标定属于后续设备验证阶段。
 
-[现有展示补丁](../../patches/0001-visualization-gazebo-model.patch)改用官方仿真 URDF、将 RViz 坐标设为 `world` 并移除重复关节状态发布器。补丁已提交在 franka_ros2 子模块的 `local/fr3-simulation` 分支；迁移该固定提交到另一台机器时，需要可访问且包含该提交的仓库。停止时 Gazebo 可能进入 launch 的 SIGTERM 退出阶段；FIC1 运行器还会清理其遗留子进程。
+[现有展示补丁](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/patches/0001-visualization-gazebo-model.patch)改用官方仿真 URDF、将 RViz 坐标设为 `world` 并移除重复关节状态发布器。补丁已提交在 franka_ros2 子模块的 `local/fr3-simulation` 分支；迁移该固定提交到另一台机器时，需要可访问且包含该提交的仓库。停止时 Gazebo 可能进入 launch 的 SIGTERM 退出阶段；FIC1 运行器还会清理其遗留子进程。
 
 ## 仿真目录
 
 | 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
 | --- | --- | --- | --- | --- |
-| 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](../../results/fic1_fr3_preload_startup/final/fic1_validation.json) |
-| FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](../../results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
-| FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](../../results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
-| 官方关节阻抗 | 无夹爪七轴 FR3，自由空间运动 | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [基础平台报告](../../evidence/impedance.json) |
+| 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
+| FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
+| FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
+| 官方关节阻抗 | 无夹爪七轴 FR3，自由空间运动 | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [基础平台报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance.json) |
 
-控制器实验数据保存在 `results/<实验名>/`，后处理脚本保存在 `scripts/`，双语报告、图表和动画保存在 `docs/`。`evidence/` 保存基础平台部署记录、依赖版本和接口验收材料；其 ROS 临时日志由 Git 忽略。
+控制器实验数据保存在 `results/<实验名>/`，后处理脚本保存在 `scripts/`，双语报告、图表和动画保存在 `docs/`。`results/`、`evidence/` 和 `patches/` 是由 Git 忽略的本地目录。数据链接固定指向历史提交，图表和动画保留在当前文档中。构建读取 [config/build-packages.txt](../../config/build-packages.txt)，并自动创建 `evidence/` 保存日志。快速开始中的恢复命令取回已有的对比参考数据。如需在首次检出后取回全部历史数据和补丁，执行：
+
+```bash
+git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results evidence patches
+```
 
 ## 项目文档
 
@@ -176,4 +182,4 @@ evidence/                    原基础平台验证及固定版本记录
 | realtime_tools / Pinocchio / ros_gz | 3.10.1 / 4.1.0 / 1.0.25 |
 | GCC / CMake | 13.3.0 / 3.28.3 |
 
-精确提交见 [sources.repos](../../evidence/sources.repos)，二进制版本见 [key-packages.txt](../../evidence/key-packages.txt)，原 apt 清单见 [required-apt-packages.txt](../../evidence/required-apt-packages.txt)。构建限制为两个包工作进程、每个最多两个编译任务。单臂仿真复用官方库，可选移动底盘、相机和夹爪包保留在本次构建选择之外。
+精确提交见 [sources.repos](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos)，二进制版本见 [key-packages.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/key-packages.txt)，原 apt 清单见 [required-apt-packages.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/required-apt-packages.txt)。构建限制为两个包工作进程、每个最多两个编译任务。单臂仿真复用官方库，可选移动底盘、相机和夹爪包保留在本次构建选择之外。

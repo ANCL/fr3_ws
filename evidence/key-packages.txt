@@ -1,7 +1,0 @@
-libpoco-dev 1.11.0-4.1build2
-ros-jazzy-controller-interface 4.50.0-1noble.20261105.135745
-ros-jazzy-gz-sim-vendor 0.0.13-1noble.20261031.125555
-ros-jazzy-hardware-interface 4.50.0-1noble.20261105.130006
-ros-jazzy-pinocchio 4.1.0-1noble.20260826.071113
-ros-jazzy-realtime-tools 3.14.1-1noble.20261105.103417
-ros-jazzy-ros-gz 1.0.25-1noble.20261105.155008

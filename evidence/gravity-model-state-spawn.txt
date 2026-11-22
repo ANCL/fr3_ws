@@ -1,5 +1,0 @@
-[INFO] [1795137873.010029142] [spawner_franka_robot_state_broadcaster]: waiting for service /controller_manager/list_controllers to become available...
-[INFO] [1795137875.785250171] [spawner_franka_robot_state_broadcaster]: Loaded franka_robot_state_broadcaster
-[INFO] [1795137875.806133011] [spawner_franka_robot_state_broadcaster]: Configured and activated franka_robot_state_broadcaster
-[INFO] [1795137875.829545276] [spawner_franka_robot_state_broadcaster]: Loaded model_example_controller
-[INFO] [1795137875.836572503] [spawner_franka_robot_state_broadcaster]: Configured and activated model_example_controller

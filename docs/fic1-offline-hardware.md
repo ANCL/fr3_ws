@@ -26,7 +26,7 @@ Add `--gui` for Gazebo's graphical interface. The runner activates all seven eff
 
 ## Running and offline hardware configuration
 
-The verified stack is ROS 2 Jazzy, Gazebo Harmonic, franka_ros2 3.6.1, franka_description 2.9.0, libfranka 0.20.5 and ros2_control 4.50.0. Exact revisions are recorded in [offline_contract.json](../results/fic1_fr3_preload_startup/offline_contract.json).
+The verified stack is ROS 2 Jazzy, Gazebo Harmonic, franka_ros2 3.6.1, franka_description 2.9.0, libfranka 0.20.5 and ros2_control 4.50.0. Exact revisions are recorded in [offline_contract.json](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/offline_contract.json).
 
 ```bash
 # Half-step verification, with the same controller and reference.
@@ -143,15 +143,15 @@ The comparison reads the existing [hmfc FR3 −20° FIC1 ODE CSV](../../hmfc/res
 | Maximum computation time (μs) | 682 | 602 |
 | Maximum posture deviation (rad) | 6.65e-05 | 7.05e-05 |
 
-The mathematical fixture passed 181 planar reduction states (maximum torque difference $2.13\times10^{-14}$) and 50 perturbed full-seven-axis directional derivative checks (maximum difference $5.03\times10^{-13}$). The actual controller fixture passed seven command / 24 state interfaces, lifecycle/reactivation, explicit snapshots, output order/equality, repeated-time, stale-state and wrist-limit faults. See [model_contract.txt](../results/fic1_fr3_preload_startup/model_contract.txt).
+The mathematical fixture passed 181 planar reduction states (maximum torque difference $2.13\times10^{-14}$) and 50 perturbed full-seven-axis directional derivative checks (maximum difference $5.03\times10^{-13}$). The actual controller fixture passed seven command / 24 state interfaces, lifecycle/reactivation, explicit snapshots, output order/equality, repeated-time, stale-state and wrist-limit faults. See [model_contract.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/model_contract.txt).
 
-The [offline contract report](../results/fic1_fr3_preload_startup/offline_contract.json) records the same controller type and library for both backends, seven revolute physical joints, seven effort commands and six real-URDF TCP scalars. The controller library's direct dependencies are independent of Gazebo. Real FCI communication, calibrated sensing, loaded tools and physical control timing are the next device-validation stage.
+The [offline contract report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/offline_contract.json) records the same controller type and library for both backends, seven revolute physical joints, seven effort commands and six real-URDF TCP scalars. The controller library's direct dependencies are independent of Gazebo. Real FCI communication, calibrated sensing, loaded tools and physical control timing are the next device-validation stage.
 
-Data and acceptance reports: [main run](../results/fic1_fr3_preload_startup/final/fic1_validation.json), [half-step](../results/fic1_fr3_preload_startup/half_step_final/fic1_validation.json), [no-contact check](../results/fic1_fr3_preload_startup/no_contact/verification.json), [step comparison](../results/fic1_fr3_preload_startup/step_comparison.json). Each run directory contains `fic1_controller.csv`, `fic1_contact.csv`, generated URDF/world/YAML and its exact configuration. The previous offline-adaptation runs remain under `results/fic1_fr3_offline_hardware/`. They provide the before-change startup comparison (21.0 N peak and 0.459 mm separation); the new result directory preserves its own inputs and evidence.
+Data and acceptance reports: [main run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json), [half-step](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/half_step_final/fic1_validation.json), [no-contact check](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/no_contact/verification.json), [step comparison](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/step_comparison.json). Each run directory contains `fic1_controller.csv`, `fic1_contact.csv`, generated URDF/world/YAML and its exact configuration. The previous offline-adaptation runs remain under `results/fic1_fr3_offline_hardware/`. They provide the before-change startup comparison (21.0 N peak and 0.459 mm separation); the new result directory preserves its own inputs and evidence.
 
-[Reproduction checks](../scripts/fic1_seven_verify.py) also verify the two physical steps and no-contact run; [provenance.json](../results/fic1_fr3_preload_startup/provenance.json) hashes the saved ODE, sources and run inputs.
+[Reproduction checks](../scripts/fic1_seven_verify.py) also verify the two physical steps and no-contact run; [provenance.json](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/provenance.json) hashes the saved ODE, sources and run inputs.
 
-[Startup before/after comparison](../results/fic1_fr3_preload_startup/startup_comparison.json) records the reduced force peak and continuous contact in both physical-step runs.
+[Startup before/after comparison](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/startup_comparison.json) records the reduced force peak and continuous contact in both physical-step runs.
 
 ## Result previews
 

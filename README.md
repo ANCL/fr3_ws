@@ -22,6 +22,7 @@ From the workspace root, initialize source submodules and build:
 git submodule update --init --recursive
 ./scripts/build.sh
 source scripts/simulation_env.sh
+git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results/fic1_fr3_20deg/reference
 python3 scripts/fic1_run.py --output results/fic1_repeat
 python3 scripts/fic1_compare.py --run results/fic1_repeat
 ```
@@ -64,6 +65,7 @@ src/libfranka/                Official offline model library
 src/gz_ros2_control/          Standard Gazebo / ros2_control integration
 src/ros2_control/             Pinned control framework
 scripts/                     Build, FIC1 reference/run/comparison/plot/evidence tools and baseline probes
+config/                      Versioned build package selection
 results/fic1_fr3_20deg/       MATLAB reference, accepted ideal-lock runs and diagnostic data
 results/fic1_fr3_preload_startup/  Preload-matched seven-axis runs and hardware/interface evidence
 results/fic1_fr3_offline_hardware/  Original seven-axis startup comparison archive
@@ -87,7 +89,7 @@ evidence/                    Original platform verification and pinned source re
 
 The same `Fic1SevenController` shared library passed seven-axis Gazebo contact runs and offline official-hardware interface checks. Preload-matched support now keeps the full 36 s run in contact: force ranges from 9.58 to 10.1 N, with zero separation and zero effort/slew limiting. The preceding-command state agrees exactly with the delivered torque. The maximum posture deviation is $6.65\times10^{-5}$ rad. With the original 1 s motion startup, the full-run position difference from the saved hmfc ODE is 28.3 mm; from 8 s onward, maximum position/velocity differences are 0.0111 mm / 0.00419 mm/s. Force differs by at most 0.00121 N after 2 s.
 
-The local backend supplies gravity once, publishes physical `robot_time`, preserves the preload support through activation and mirrors the preceding effort command in `tau_J_d`. It also normalizes the estimated external-wrench sign. The generated real configuration uses the official hardware macros and the identical controller plugin. [Full bilingual report and seven-axis curves](docs/fic1-offline-hardware.md) · [motion GIF](docs/figures/fic1_fr3_preload_startup/motion.gif) · [main acceptance](results/fic1_fr3_preload_startup/final/fic1_validation.json) · [offline contract](results/fic1_fr3_preload_startup/offline_contract.json).
+The local backend supplies gravity once, publishes physical `robot_time`, preserves the preload support through activation and mirrors the preceding effort command in `tau_J_d`. It also normalizes the estimated external-wrench sign. The generated real configuration uses the official hardware macros and the identical controller plugin. [Full bilingual report and seven-axis curves](docs/fic1-offline-hardware.md) · [motion GIF](docs/figures/fic1_fr3_preload_startup/motion.gif) · [main acceptance](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) · [offline contract](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/offline_contract.json).
 
 
 ### FIC1 FR3 −20°
@@ -104,7 +106,7 @@ The 181 dynamics/control checks differed by at most $4.62\times10^{-13}$. Each G
 
 ![FIC1 Gazebo versus ODE](docs/figures/fic1_fr3_20deg/fic1_comparison.png)
 
-[Measured-state animation](docs/figures/fic1_fr3_20deg/fic1_motion.gif) · [All required curves and vector PDFs](docs/fic1-fr3-20deg.md#results-and-preview) · [Main validation](results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [Source/data manifest](results/fic1_fr3_20deg/fic1_provenance.json)
+[Measured-state animation](docs/figures/fic1_fr3_20deg/fic1_motion.gif) · [All required curves and vector PDFs](docs/fic1-fr3-20deg.md#results-and-preview) · [Main validation](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [Source/data manifest](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json)
 
 The compliant plant uses a frictionless point–plane spring and damper, with 9.98 N initial preload. Native Gazebo dynamics integrate the torque-driven robot. The contact point uses physical joint states to retain precision at low speed, and the controller uses a synchronous physical-time state. The [guide](docs/fic1-fr3-20deg.md) explains these implementation choices and the differences from the rigid ODE.
 
@@ -127,7 +129,7 @@ The figures provide PNG previews and vector PDFs for manuscript layout. FIC1 use
 
 ![Animation of the measured Gazebo trajectory](docs/figures/fic1_fr3_20deg/fic1_motion.gif)
 
-The scene and GIF reconstruct the full 36 s trajectory from measured Gazebo joint states and contact force. Sources are the [controller CSV](results/fic1_fr3_20deg/gazebo/fic1_controller.csv), [contact CSV](results/fic1_fr3_20deg/gazebo/fic1_contact.csv) and [MATLAB ODE CSV](results/fic1_fr3_20deg/reference/fic1_ode.csv). The [plotting script](scripts/fic1_plot.py) generates the figures and animation; the [comparison script](scripts/fic1_compare.py) generates the acceptance reports.
+The scene and GIF reconstruct the full 36 s trajectory from measured Gazebo joint states and contact force. Sources are the [controller CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_controller.csv), [contact CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_contact.csv) and [MATLAB ODE CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/reference/fic1_ode.csv). The [plotting script](scripts/fic1_plot.py) generates the figures and animation; the [comparison script](scripts/fic1_compare.py) generates the acceptance reports.
 
 ### Official baseline
 
@@ -135,27 +137,31 @@ The 2026-11-19 baseline verified Gazebo/RViz visualization, active joint impedan
 
 | Check | Saved result |
 | --- | --- |
-| Official impedance | 17.3 s simulated, maximum joint speed 0.544 rad/s; [report](evidence/impedance.json) |
-| Gravity hold | Zero-command official controller, 5.84 s simulated, negligible drift; [report](evidence/gravity-hold.json) |
-| Dynamics | Finite $M,c,g$, pose and Jacobians; positive definite $M$; [report](evidence/model-validation.json) |
-| Wrench convention | Applied world +Z 30 N gave a median base estimate Z = −30.0 N; [report](evidence/wrench-validation.json) |
-| GUI and TF | [Gazebo](evidence/impedance-gazebo.png), [RViz](evidence/impedance-rviz.png); world-to-flange TF checked |
-| Clean rebuild | Source paths, model and library checks; [installation record](evidence/rebuild-validation.txt) |
+| Official impedance | 17.3 s simulated, maximum joint speed 0.544 rad/s; [report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance.json) |
+| Gravity hold | Zero-command official controller, 5.84 s simulated, negligible drift; [report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/gravity-hold.json) |
+| Dynamics | Finite $M,c,g$, pose and Jacobians; positive definite $M$; [report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/model-validation.json) |
+| Wrench convention | Applied world +Z 30 N gave a median base estimate Z = −30.0 N; [report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/wrench-validation.json) |
+| GUI and TF | [Gazebo](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance-gazebo.png), [RViz](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance-rviz.png); world-to-flange TF checked |
+| Clean rebuild | Source paths, model and library checks; [installation record](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/rebuild-validation.txt) |
 
 The baseline Franka backend adds gravity and produces synthetic Franka state fields with a residual-based wrench estimate. FIC1's generic two-axis backend instead receives total torque, and its contact system records the force applied to the physical plant. The seven-axis FIC1 adapter uses the official gravity backend and a normalized environment-on-robot wrench. These conventions are detailed in their interface reports. The original timing configuration uses 1 ms physics and 1000 Hz control; baseline topic delivery showed repeated stamps and gaps up to 19 ms. Hard-real-time operation, real hardware and calibrated tools/payloads are future device-validation stages.
 
-The [saved visualization patch](patches/0001-visualization-gazebo-model.patch) selects the official simulation URDF, uses RViz frame `world` and removes a duplicate joint-state publisher. It is committed in the franka_ros2 submodule on `local/fr3-simulation`; transferring this pinned commit to another machine requires an accessible repository containing that commit. Shutdown may require launch's Gazebo SIGTERM escalation; the FIC1 runner also cleans up its remaining child processes.
+The [saved visualization patch](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/patches/0001-visualization-gazebo-model.patch) selects the official simulation URDF, uses RViz frame `world` and removes a duplicate joint-state publisher. It is committed in the franka_ros2 submodule on `local/fr3-simulation`; transferring this pinned commit to another machine requires an accessible repository containing that commit. Shutdown may require launch's Gazebo SIGTERM escalation; the FIC1 runner also cleans up its remaining child processes.
 
 ## Simulation catalog
 
 | Simulation | Case and timing | Run command | Output directory | Results |
 | --- | --- | --- | --- | --- |
-| Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](results/fic1_fr3_preload_startup/final/fic1_validation.json) |
-| FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
-| FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
-| Official joint impedance | Seven-axis FR3 without a gripper, free-space motion | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [Baseline report](evidence/impedance.json) |
+| Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
+| FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
+| FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
+| Official joint impedance | Seven-axis FR3 without a gripper, free-space motion | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [Baseline report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance.json) |
 
-Controller experiment data belong in `results/<experiment>/`, post-processing scripts in `scripts/`, and bilingual reports, figures and animations in `docs/`. The `evidence/` directory holds baseline deployment records, dependency versions and interface checks; its temporary ROS logs are Git-ignored.
+Controller experiment data belong in `results/<experiment>/`, post-processing scripts in `scripts/`, and bilingual reports, figures and animations in `docs/`. `results/`, `evidence/` and `patches/` are local, Git-ignored directories. Data links point to the fixed historical commit, while figures and animations remain in the current documentation. The build reads [config/build-packages.txt](config/build-packages.txt) and creates `evidence/` for its log. The quick-start restore command retrieves the archived comparison reference. To retrieve all archived data and patches into a fresh checkout, run:
+
+```bash
+git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results evidence patches
+```
 
 ## Documentation
 
@@ -178,4 +184,4 @@ Controller experiment data belong in `results/<experiment>/`, post-processing sc
 | realtime_tools / Pinocchio / ros_gz | 3.10.1 / 4.1.0 / 1.0.25 |
 | GCC / CMake | 13.3.0 / 3.28.3 |
 
-Exact commits are in [sources.repos](evidence/sources.repos), binary versions in [key-packages.txt](evidence/key-packages.txt), and the original apt list in [required-apt-packages.txt](evidence/required-apt-packages.txt). Build parallelism is limited to two package workers and two compiler jobs per worker. Single-arm simulation uses the official libraries while optional mobile, camera and gripper packages remain outside the selected build.
+Exact commits are in [sources.repos](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos), binary versions in [key-packages.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/key-packages.txt), and the original apt list in [required-apt-packages.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/required-apt-packages.txt). Build parallelism is limited to two package workers and two compiler jobs per worker. Single-arm simulation uses the official libraries while optional mobile, camera and gripper packages remain outside the selected build.

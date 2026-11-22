@@ -1,4 +1,0 @@
-Starting >>> fr3_hmfc
-Finished <<< fr3_hmfc [5.05s]
-
-Summary: 1 package finished [5.34s]

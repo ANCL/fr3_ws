@@ -1,2 +1,0 @@
-[INFO] [launch]: All log files can be found below /home/zichen24/Workspace/fr3_ws/evidence/ros-logs/2026-11-21-20-41-47-860332-R7000P-12
-[INFO] [launch]: Default logging verbosity is set to INFO
