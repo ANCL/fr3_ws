@@ -50,7 +50,7 @@ target_include_directories(fic1_seven_hardware SYSTEM PRIVATE ${gz_ros2_control_
   $<TARGET_PROPERTY:gz_ros2_control::gz_ros2_control-system,INTERFACE_INCLUDE_DIRECTORIES>)
 target_link_libraries(fic1_seven_hardware gz-sim::gz-sim)
 ament_target_dependencies(fic1_seven_hardware hardware_interface pluginlib rclcpp rclcpp_lifecycle realtime_tools)
-target_link_libraries(fic1_seven_hardware Franka::Franka)
+target_link_libraries(fic1_seven_hardware Franka::Franka Eigen3::Eigen)
 ament_target_dependencies(fic1_seven_hardware franka_hardware)
 add_library(fic1_seven_contact SHARED src/fic1_seven_contact.cpp)
 target_include_directories(fic1_seven_contact PRIVATE include)

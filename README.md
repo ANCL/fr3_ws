@@ -11,6 +11,7 @@ This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104
 | Official baseline | Single unloaded seven-axis FR3, no gripper | Official impedance example, gravity hold, state/model and wrench interfaces |
 | FIC1 FR3 −20° | Joints 2/4 active, five ideal locks, unilateral compliant flange–plane contact | Independent Gazebo physics compared with the MATLAB rigid ODE |
 | Seven-axis FIC1 | Seven active joints, five controlled posture coordinates, compliant flange contact | Same controller plugin and gravity-free torque contract for Gazebo and real-backend configuration |
+| FIC1 spherical tool | Seven active joints, rigid ball and stem, compliant sphere–plane contact | Loaded TCP control, physical contact and tool/wrist clearance |
 
 The FIC1 package is isolated under `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
 
@@ -44,15 +45,14 @@ python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 
 See the [seven-axis guide](docs/fic1-offline-hardware.md) for offline hardware generation, half-step/no-contact checks, startup differences and seven-axis figures.
 
-Preview the new fixed spherical tool before its contact experiment:
+Run the new rigid spherical tool contact experiment:
 
 ```bash
 source scripts/simulation_env.sh
-export ROS_DOMAIN_ID=86 GZ_PARTITION=fr3_sphere_preview
-ros2 launch fr3_hmfc sphere_preview.launch.py gui:=true output_dir:="$PWD/results/sphere_preview_manual"
+ros2 launch fr3_hmfc fic1_sphere.launch.py gui:=true output_dir:="$PWD/results/fic1_sphere_gui_manual"
 ```
 
-The [tool preview guide](docs/sphere-tool.md) describes the 20 mm radius sphere, 80 mm flange-to-center offset, rigid mounting and geometry checks. This stage is ready for user review; the separate contact experiment follows approval.
+The window stays open after the trajectory. The [spherical-tool guide](docs/sphere-tool.md) provides the reviewed geometry, loaded model, reproduction commands, contact/clearance validation and all required curves. For a headless run, use `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat`.
 
 Run the original official examples separately:
 
@@ -86,7 +86,7 @@ evidence/                    Original platform verification and pinned source re
 
 ## Simulation guides
 
-- [Fixed spherical tool: model and Gazebo preview](docs/sphere-tool.md)
+- [FIC1 rigid spherical tool: contact, validation and preview](docs/sphere-tool.md)
 - [Seven-axis FIC1 and offline FR3 hardware adaptation](docs/fic1-offline-hardware.md)
 
 - [FIC1 FR3 −20°: running, modeling, interfaces and results](docs/fic1-fr3-20deg.md)
@@ -95,6 +95,10 @@ evidence/                    Original platform verification and pinned source re
 - [Original deployment plan](docs/handoff/1119-1-deployment/PLAN.md) and [progress](docs/handoff/1119-1-deployment/PROGRESS.md)
 
 ## Simulation results
+
+### FIC1 rigid spherical tool
+
+The approved 20 mm radius ball is fixed 80 mm from the flange, with its mass and TCP included in the seven-axis model. Both 36 s runs passed at 50/25 μs physics: main-run force is 9.73–10.1 N, final tangential error is 3.10 μm, and the paired trajectories differ by at most 0.874 μm. Minimum flange/stem clearances are 79.6/22.1 mm; a bound covering motion between mesh samples gives at least 36.4 mm distal clearance. All seven axes passed their limits with zero limiting and separation. [Bilingual report and curves](docs/sphere-tool.md) · [actual Gazebo contact](docs/figures/fic1_spherical_tool/gazebo_contact_closeup.png) · [main validation](results/fic1_spherical_tool/final/fic1_validation.json).
 
 ### Seven-axis FIC1 offline hardware adaptation
 
@@ -163,6 +167,7 @@ The [saved visualization patch](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee
 
 | Simulation | Case and timing | Run command | Output directory | Results |
 | --- | --- | --- | --- | --- |
+| FIC1 spherical tool | Seven active joints; 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [Accepted run](results/fic1_spherical_tool/final/fic1_validation.json) |
 | Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |

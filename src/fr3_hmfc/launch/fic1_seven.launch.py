@@ -4,7 +4,9 @@ import math
 import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import copy
 
+import numpy as np
 import xacro
 import yaml
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
@@ -13,6 +15,55 @@ from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+
+def sphere_parameters(robot):
+    radius = float(robot.find("link[@name='fr3_tool_ball']/collision/geometry/sphere").get('radius'))
+    offset = float(robot.find("joint[@name='fr3_tool_ball_joint']/origin").get('xyz').split()[2])
+    parts = []
+    for name, shift in [('fr3_tool_stem', 0), ('fr3_tool_ball', offset)]:
+        inertial = robot.find(f"link[@name='{name}']/inertial")
+        origin = inertial.find('origin')
+        z = shift + (float(origin.get('xyz').split()[2]) if origin is not None else 0)
+        inertia = inertial.find('inertia')
+        parts.append((float(inertial.find('mass').get('value')), z,
+                      float(inertia.get('ixx')), float(inertia.get('izz'))))
+    mass = sum(p[0] for p in parts)
+    com = sum(p[0]*p[1] for p in parts)/mass
+    return {'tcp_z': offset, 'radius': radius, 'mass': mass, 'com_z': com,
+            'ixx': sum(p[2]+p[0]*(p[1]-com)**2 for p in parts),
+            'izz': sum(p[3] for p in parts)}
+
+
+def sphere_initial_pose(robot, q0, tool, config, initial_force):
+    def position(q):
+        h = np.eye(4)
+        for i in range(1, 9):
+            origin = robot.find(f"joint[@name='fr3_joint{i}']/origin")
+            r, p, y = map(float, origin.get('rpy', '0 0 0').split())
+            cr, cp, cy = np.cos([r, p, y]); sr, sp, sy = np.sin([r, p, y])
+            a = np.eye(4)
+            a[:3, :3] = [[cy*cp, cy*sp*sr-sy*cr, cy*sp*cr+sy*sr],
+                         [sy*cp, sy*sp*sr+cy*cr, sy*sp*cr-cy*sr], [-sp, cp*sr, cp*cr]]
+            a[:3, 3] = list(map(float, origin.get('xyz', '0 0 0').split()))
+            h = h @ a
+            if i <= 7:
+                c, s = np.cos(q[i-1]), np.sin(q[i-1])
+                rotation = np.eye(4); rotation[:2, :2] = [[c, -s], [s, c]]
+                h = h @ rotation
+        return (h @ np.array([0, 0, tool['tcp_z'], 1]))[[0, 2]]
+    target = np.array([0.45, config['plane_z']+tool['radius']-initial_force/config['stiffness']])
+    q = np.array(q0, dtype=float)
+    for _ in range(20):
+        error = target-position(q)
+        if np.linalg.norm(error) < 1e-13:
+            return q.tolist()
+        jac = np.empty((2, 2))
+        for col, index in enumerate((1, 3)):
+            delta = np.zeros(7); delta[index] = 1e-6
+            jac[:, col] = (position(q+delta)-position(q-delta))/2e-6
+        q[[1, 3]] += np.linalg.solve(jac, error)
+    raise ValueError('Spherical tool initial inverse kinematics did not converge')
 
 
 def setup(context):
@@ -27,7 +78,17 @@ def setup(context):
     mappings = {'hand': 'false', 'connected_to': '', 'include_self_collision_geometry': 'false'}
     bare = xacro.process_file(description, mappings={**mappings, 'no_prefix': 'true'}).toxml()
     (output / 'fic1_model.urdf').write_text(bare)
-    robot = ET.fromstring(xacro.process_file(description, mappings=mappings).toxml())
+    sphere = LaunchConfiguration('spherical_tool').perform(context).lower() == 'true'
+    robot_description = str(package / 'config/fr3_sphere.urdf.xacro') if sphere else description
+    robot = ET.fromstring(xacro.process_file(robot_description, mappings=mappings).toxml())
+    tool = sphere_parameters(robot) if sphere else {}
+    if sphere:
+        loaded = copy.deepcopy(robot)
+        for element in loaded.iter():
+            for key in ('name', 'link'):
+                if element.get(key, '').startswith('fr3_'):
+                    element.set(key, element.get(key)[4:])
+        (output / 'fic1_loaded_model.urdf').write_text(ET.tostring(loaded, encoding='unicode'))
     for link in robot.findall('link'):
         for collision in link.findall('collision'):
             link.remove(collision)
@@ -42,6 +103,8 @@ def setup(context):
     backend = LaunchConfiguration('backend').perform(context)
     if backend not in ('gazebo', 'hardware'):
         raise ValueError('backend must be gazebo or hardware')
+    if sphere and backend != 'gazebo':
+        raise ValueError('The spherical tool case uses the Gazebo backend')
     official = package / 'config/fr3_hardware.urdf.xacro'
     real = ET.fromstring(xacro.process_file(str(official), mappings={**mappings,
         'robot_type': 'fr3', 'robot_ip': LaunchConfiguration('robot_ip').perform(context),
@@ -53,17 +116,22 @@ def setup(context):
         robot.append(control)
         control.find('hardware/plugin').text = 'fr3_hmfc/Fic1SevenHardware'
     q0 = [0, config['q2_initial'], 0, config['q4_initial'], 0, math.pi/2, 0]
-    for i in range(1, 8):
-        control.find(f"joint[@name='fr3_joint{i}']/state_interface[@name='position']/param").text = str(q0[i-1])
     contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
     initial_force = float(config['initial_preload']) if contact else 0.0
+    if sphere:
+        q0 = sphere_initial_pose(robot, q0, tool, config, initial_force)
+        for key in ('tcp_z', 'mass', 'com_z', 'ixx', 'izz'):
+            ET.SubElement(control.find('hardware'), 'param', name=f'tool_{key}').text = str(tool[key])
+    for i in range(1, 8):
+        control.find(f"joint[@name='fr3_joint{i}']/state_interface[@name='position']/param").text = str(q0[i-1])
     if backend == 'gazebo':
         ET.SubElement(control.find('hardware'), 'param', name='initial_normal_force').text = str(initial_force)
     params = {
         'controller_manager': {'ros__parameters': {'update_rate': config['control_rate'],
             'fic1_controller': {'type': 'fr3_hmfc/Fic1SevenController'},
             'joint_state_broadcaster': {'type': 'joint_state_broadcaster/JointStateBroadcaster'}}},
-        'fic1_controller': {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0, 'initial_normal_force': initial_force}},
+        'fic1_controller': {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0,
+            'initial_normal_force': initial_force, 'normal_position': config['plane_z']+tool.get('radius', 0)}},
     }
     (output / 'fic1_controllers.yaml').write_text(yaml.safe_dump(params))
     if backend == 'hardware':
@@ -88,6 +156,8 @@ def setup(context):
         name='fr3_hmfc::Fic1SevenContact')
     ET.SubElement(plugin, 'model_urdf').text = str(output / 'fic1_model.urdf')
     ET.SubElement(plugin, 'contact_enabled').text = str(contact).lower()
+    ET.SubElement(plugin, 'tool_tcp_z').text = str(tool.get('tcp_z', 0))
+    ET.SubElement(plugin, 'sphere_radius').text = str(tool.get('radius', 0))
     ET.SubElement(plugin, 'output_file').text = str(output / 'fic1_contact.csv')
     urdf = ET.tostring(robot, encoding='unicode')
     (output / 'fic1_robot.urdf').write_text(urdf)
@@ -104,7 +174,9 @@ def setup(context):
           <material><diffuse>0.3 0.5 0.6 1</diffuse></material></visual></link></model>
       </world></sdf>'''
     (output / 'fic1_world.sdf').write_text(world)
-    (output / 'fic1_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact, 'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force}, indent=2))
+    (output / 'fic1_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact,
+        'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force,
+        'spherical_tool': sphere, 'tool': tool, 'q_initial': q0}, indent=2))
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     gz = ExecuteProcess(cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) +
@@ -126,6 +198,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('output_dir', default_value=str(Path.cwd() / 'results/fic1_fr3_offline_hardware/gazebo')),
         DeclareLaunchArgument('backend', default_value='gazebo'),
+        DeclareLaunchArgument('spherical_tool', default_value='false'),
         DeclareLaunchArgument('contact', default_value='true'),
         DeclareLaunchArgument('robot_ip', default_value=''),
         DeclareLaunchArgument('connect', default_value='false'),

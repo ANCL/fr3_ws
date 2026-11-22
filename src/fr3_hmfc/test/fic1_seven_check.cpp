@@ -3,6 +3,7 @@
 #include <pluginlib/class_loader.hpp>
 #include <realtime_tools/realtime_thread_safe_box.hpp>
 #include "fr3_hmfc/fic1_model.hpp"
+#include "fr3_hmfc/sphere_tool.hpp"
 #include <iostream>
 #include <random>
 
@@ -10,7 +11,7 @@ void require(bool ok,const char* msg) { if(!ok) throw std::runtime_error(msg); }
 int main(int argc,char** argv) {
   rclcpp::init(argc,argv);
   try {
-    require(argc==3,"Usage: fic1_seven_check model.urdf matlab_checks.csv");
+    require(argc==3 || argc==4,"Usage: fic1_seven_check model.urdf matlab_checks.csv [loaded_model.urdf]");
     franka::Model lib(fr3_hmfc::read_file(argv[1])); franka_hardware::Model model(&lib);
     fr3_hmfc::Fic1Model planar(argv[1]);
     franka::RobotState state{};
@@ -47,9 +48,42 @@ int main(int argc,char** argv) {
       jd_error=std::max(jd_error,(Eigen::Vector2d(numeric.x(),numeric.z())-recovered.head<2>()).norm());
     }
     require(jd_error<1e-8,"Jdot directional check failed");
+    const bool sphere=argc==4;
+    const double normal_position=sphere?0.22:0.2;
+    const fr3_hmfc::SphereTool tool{0.08,0.15,0.065,0.00010471666666666667,0.0000176};
+    double load_error=0,sphere_jd_error=0;
+    if(sphere) {
+      franka::Model loaded(fr3_hmfc::read_file(argv[3]));
+      for(int trial=0;trial<50;++trial) {
+        state.q={0,0.2860752627411722,0,-2.015620647290006,0,M_PI/2,0};
+        for(int i=0;i<7;++i) {state.q[i]+=d(gen);state.dq[i]=d(gen);}
+        tool.apply(state);
+        auto embedded=state;embedded.m_total=0;embedded.I_total.fill(0);embedded.F_x_Ctotal.fill(0);
+        const auto ma=model.mass(state), mb=loaded.mass(embedded);
+        const auto ca=model.coriolis(state),cb=loaded.coriolis(embedded);
+        const auto ga=model.gravity(state),gb=loaded.gravity(embedded);
+        for(int i=0;i<49;++i) load_error=std::max(load_error,std::abs(ma[i]-mb[i]));
+        for(int i=0;i<7;++i) load_error=std::max({load_error,std::abs(ca[i]-cb[i]),std::abs(ga[i]-gb[i])});
+        const auto out=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),2,10,9.98,normal_position);
+        auto plus=state,minus=state;const double h=1e-5;
+        for(int i=0;i<7;++i) {plus.q[i]+=h*state.dq[i];minus.q[i]-=h*state.dq[i];}
+        const auto jp=model.zeroJacobian(franka::Frame::kEndEffector,plus),jm=model.zeroJacobian(franka::Frame::kEndEffector,minus);
+        const auto j=model.zeroJacobian(franka::Frame::kEndEffector,state);
+        const Eigen::Vector3d numeric=((Eigen::Map<const fr3_hmfc::J67>(jp.data())-Eigen::Map<const fr3_hmfc::J67>(jm.data()))/(2*h)).topRows<3>()*Eigen::Map<const fr3_hmfc::V7>(state.dq.data());
+        const fr3_hmfc::V7 acc=out.mass.ldlt().solve(out.raw-Eigen::Map<const fr3_hmfc::V7>(ca.data())+Eigen::Map<const fr3_hmfc::J67>(j.data()).row(2).transpose()*10);
+        const fr3_hmfc::V7 recovered=out.u-out.a*acc;
+        sphere_jd_error=std::max(sphere_jd_error,(Eigen::Vector2d(numeric.x(),numeric.z())-recovered.head<2>()).norm());
+        require(std::abs(out.pd.y()-0.22)<1e-14,"Sphere normal reference mismatch");
+      }
+      require(load_error<1e-10,"URDF tool and RobotState payload differ");
+      require(sphere_jd_error<1e-8,"Sphere Jdot directional check failed");
+    }
     // Actual controller lifecycle against the official model/state ABI, no network backend.
     state.q={0,0.37636433053379836,0,-2.1381269133226724,0,M_PI/2,0}; state.dq.fill(0);
-    const auto initial=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),0,10,9.98);
+    if(sphere) {
+      state.q={0,0.2860752627411722,0,-2.015620647290006,0,M_PI/2,0};tool.apply(state);
+    }
+    const auto initial=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),0,10,9.98,normal_position);
     const auto jac=model.zeroJacobian(franka::Frame::kEndEffector,state);
     const auto coriolis=model.coriolis(state);
     require(std::abs(initial.force_command-9.98)<1e-12,"Initial preload force mismatch");
@@ -74,7 +108,7 @@ int main(int argc,char** argv) {
     for(auto& c:command_handles) cmdloans.emplace_back(c);
     pluginlib::ClassLoader<controller_interface::ControllerInterface> loader("controller_interface","controller_interface::ControllerInterface");
     auto controller=loader.createSharedInstance("fr3_hmfc/Fic1SevenController");
-    require(controller->init("fic1_fixture","",1000,"",rclcpp::NodeOptions().parameter_overrides({rclcpp::Parameter("initial_normal_force",9.98)}))==controller_interface::return_type::OK,"Init failed");
+    require(controller->init("fic1_fixture","",1000,"",rclcpp::NodeOptions().parameter_overrides({rclcpp::Parameter("initial_normal_force",9.98),rclcpp::Parameter("normal_position",normal_position)}))==controller_interface::return_type::OK,"Init failed");
     require(controller->command_interface_configuration().names.size()==7,"Command count");
     require(controller->state_interface_configuration().names.size()==24,"State count");
     require(controller->on_configure(rclcpp_lifecycle::State())==controller_interface::CallbackReturn::SUCCESS,"Configure failed");
@@ -85,12 +119,12 @@ int main(int argc,char** argv) {
       robot_time=k*0.001; state.time=franka::Duration(k); box.set(state);
       require(controller->update(rclcpp::Time(0),rclcpp::Duration(0,1000000))==controller_interface::return_type::OK,"Update failed");
       if(k%100==0) {
-        const auto expected_ramp=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),robot_time,10,9.98);
+        const auto expected_ramp=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),robot_time,10,9.98,normal_position);
         require((Eigen::Map<const fr3_hmfc::V7>(commands.data())-expected_ramp.raw).norm()<1e-9,"Smooth preload transition mismatch");
       }
       state.tau_J_d=commands;
     }
-    const auto expected=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),robot_time);
+    const auto expected=fr3_hmfc::seven_control(model,state,Eigen::Map<const fr3_hmfc::V7>(state.q.data()),robot_time,10,0,normal_position);
     require((Eigen::Map<const fr3_hmfc::V7>(commands.data())-expected.raw).norm()<1e-9,"Plugin command order/output mismatch");
     require(controller->update(rclcpp::Time(0),rclcpp::Duration(0,1000000))==controller_interface::return_type::ERROR,"Repeated time not rejected");
     for(double c:commands) require(c==0,"Fault command release failed");
@@ -104,6 +138,7 @@ int main(int argc,char** argv) {
     require(controller->update(rclcpp::Time(0),rclcpp::Duration(0,1000000))==controller_interface::return_type::ERROR,"Wrist limit not rejected");
     controller->on_deactivate(rclcpp_lifecycle::State()); controller->release_interfaces();
     std::cout << "PASS: planar reduction " << worst << ", sigma_min " << sigma << ", Jdot error " << jd_error
+              << "; loaded URDF/payload error " << load_error << ", sphere Jdot error " << sphere_jd_error
               << "; 7 command / 24 state interfaces; lifecycle, explicit snapshots, order, preload-balanced first command, smooth transition, reactivation, repeated-time/stale-state/wrist-limit faults\n";
   } catch(const std::exception& e) { std::cerr<<e.what()<<'\n';rclcpp::shutdown();return 1; }
   rclcpp::shutdown();return 0;

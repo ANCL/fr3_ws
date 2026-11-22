@@ -1,0 +1,30 @@
+{
+  "frames": 121,
+  "size": [
+    1920,
+    1440
+  ],
+  "playback_speed": 3,
+  "kinematics_max_error_m": 1.6653345369377348e-16,
+  "source": "results/fic1_spherical_tool/final",
+  "figures": [
+    "docs/figures/fic1_spherical_tool/position.png",
+    "docs/figures/fic1_spherical_tool/position.pdf",
+    "docs/figures/fic1_spherical_tool/velocity.png",
+    "docs/figures/fic1_spherical_tool/velocity.pdf",
+    "docs/figures/fic1_spherical_tool/contact_force.png",
+    "docs/figures/fic1_spherical_tool/contact_force.pdf",
+    "docs/figures/fic1_spherical_tool/control_input.png",
+    "docs/figures/fic1_spherical_tool/control_input.pdf",
+    "docs/figures/fic1_spherical_tool/joint_position.png",
+    "docs/figures/fic1_spherical_tool/joint_position.pdf",
+    "docs/figures/fic1_spherical_tool/joint_velocity.png",
+    "docs/figures/fic1_spherical_tool/joint_velocity.pdf",
+    "docs/figures/fic1_spherical_tool/joint_torque.png",
+    "docs/figures/fic1_spherical_tool/joint_torque.pdf",
+    "docs/figures/fic1_spherical_tool/posture.png",
+    "docs/figures/fic1_spherical_tool/posture.pdf",
+    "docs/figures/fic1_spherical_tool/clearance.png",
+    "docs/figures/fic1_spherical_tool/clearance.pdf"
+  ]
+}

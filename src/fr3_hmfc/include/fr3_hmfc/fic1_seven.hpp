@@ -22,7 +22,8 @@ struct SevenOutput {
   double sigma, force_command;
 };
 inline SevenOutput seven_control(const franka_hardware::Model& model,
-    const franka::RobotState& state, const V7& hold, double t, double fd = 10, double initial_force = 0) {
+    const franka::RobotState& state, const V7& hold, double t, double fd = 10,
+    double initial_force = 0, double normal_position = 0.2) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -55,7 +56,7 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
     omega += axis*dq[i];
   }
   const double s = std::clamp(t/36.0, 0.0, 1.0);
-  o.pd = {0.55+0.20*s*s*s*(10+s*(-15+6*s)), 0.2};
+  o.pd = {0.55+0.20*s*s*s*(10+s*(-15+6*s)), normal_position};
   o.vd = {30*0.20/36*s*s*(1-s)*(1-s), 0};
   const Eigen::Vector2d ad(60*0.20/(36*36)*s*(1-s)*(1-2*s), 0);
   o.u.head<2>() = smooth(t)*(ad+22*(o.vd-Eigen::Vector2d(o.v.x(),o.v.z()))+

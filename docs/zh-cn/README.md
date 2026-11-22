@@ -11,6 +11,7 @@
 | 官方基础平台 | 单台无负载七轴 FR3，无夹爪 | 官方阻抗示例、重力保持、状态/模型及外力接口 |
 | FIC1 FR3 −20° | 关节 2/4 运动、其余五轴理想锁定，单侧柔顺法兰点平面接触 | 独立 Gazebo 物理积分与 MATLAB 刚性 ODE 比较 |
 | 七轴 FIC1 | 七轴活动、五个姿态坐标受控保持、柔顺法兰接触 | Gazebo 与真实后端配置采用同一插件和去重力力矩接口 |
+| FIC1 球形工具 | 七轴活动、刚性球头与连接杆、柔顺球面平面接触 | 带载 TCP 控制、物理接触及工具/腕部间隙 |
 
 FIC1 独立放在 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
 
@@ -44,15 +45,14 @@ python3 scripts/fic1_seven_compare.py --run results/fic1_preload_repeat
 
 [七轴说明](fic1-offline-hardware.md)提供离线实机配置、半步长/无接触检查、启动差异和七轴曲线。
 
-在接触实验前预览新增固定球形工具：
+运行新增刚性球形工具接触实验：
 
 ```bash
 source scripts/simulation_env.sh
-export ROS_DOMAIN_ID=86 GZ_PARTITION=fr3_sphere_preview
-ros2 launch fr3_hmfc sphere_preview.launch.py gui:=true output_dir:="$PWD/results/sphere_preview_manual"
+ros2 launch fr3_hmfc fic1_sphere.launch.py gui:=true output_dir:="$PWD/results/fic1_sphere_gui_manual"
 ```
 
-[工具预览说明](sphere-tool.md)提供半径 20 mm、法兰至球心偏置 80 mm 的球头模型、固定安装及几何检查。当前阶段供用户审核，审核通过后开展独立接触实验。
+轨迹结束后窗口保持打开。[球形工具说明](sphere-tool.md)提供已审核几何、带载模型、复现命令、接触/间隙验证与全部必要曲线。无界面运行使用 `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat`。
 
 原官方示例单独运行：
 
@@ -86,7 +86,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ## 仿真文档
 
-- [固定球形工具：模型与 Gazebo 预览](sphere-tool.md)
+- [FIC1 刚性球形工具：接触、验证与预览](sphere-tool.md)
 - [七轴 FIC1 与 FR3 离线实机适配](fic1-offline-hardware.md)
 
 - [FIC1 FR3 −20°：运行、建模、接口和结果](fic1-fr3-20deg.md)
@@ -95,6 +95,10 @@ evidence/                    原基础平台验证及固定版本记录
 - [原部署计划](PLAN.md)与[进度](PROGRESS.md)
 
 ## 仿真结果
+
+### FIC1 刚性球形工具
+
+已审核的半径20 mm球头固定在距法兰80 mm处，七轴模型包含工具质量和球心 TCP。50/25 μs物理步长的两次36 s运行均通过验收：主实验接触力9.73–10.1 N，最终切向误差3.10 μm，两步长轨迹最大差0.874 μm。最小法兰/杆间隙为79.6/22.1 mm，覆盖网格采样间运动的末端间隙下界为36.4 mm。七轴限值检查均通过，限幅与离面均为零。[双语报告与曲线](sphere-tool.md) · [实际 Gazebo 接触场景](../figures/fic1_spherical_tool/gazebo_contact_closeup.png) · [主实验验收](../../results/fic1_spherical_tool/final/fic1_validation.json)。
 
 ### 七轴 FIC1 离线实机适配
 
@@ -163,6 +167,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 | 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
 | --- | --- | --- | --- | --- |
+| FIC1 球形工具 | 七轴活动；50 μs物理步长、1 ms控制、36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [验收结果](../../results/fic1_spherical_tool/final/fic1_validation.json) |
 | 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |

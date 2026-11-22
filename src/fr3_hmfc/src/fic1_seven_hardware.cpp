@@ -4,6 +4,8 @@
 #include <gz/sim/components/Name.hh>
 #include <gz/sim/components/Link.hh>
 #include "fr3_hmfc/fic1_physics_time.hpp"
+#include "fr3_hmfc/fic1_seven.hpp"
+#include "fr3_hmfc/sphere_tool.hpp"
 #include <franka/robot_state.h>
 #include <franka_hardware/model.hpp>
 #include <realtime_tools/realtime_thread_safe_box.hpp>
@@ -24,6 +26,11 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     wrapped_ = loader_->createSharedInstance("franka_gazebo_hardware/FrankaGazeboHardwareInterface");
     initial_force_=std::stod(info.hardware_parameters.at("initial_normal_force"));
     if (!std::isfinite(initial_force_) || initial_force_<0 || initial_force_>10) return false;
+    if (info.hardware_parameters.count("tool_tcp_z")) {
+      const auto& p=info.hardware_parameters;
+      tool_={std::stod(p.at("tool_tcp_z")),std::stod(p.at("tool_mass")),
+             std::stod(p.at("tool_com_z")),std::stod(p.at("tool_ixx")),std::stod(p.at("tool_izz"))};
+    }
     ecm_ = &ecm;
     link_ = ecm.EntityByComponents(gz::sim::components::Name("fr3_link0"), gz::sim::components::Link());
     if (link_ == gz::sim::kNullEntity) return false;
@@ -60,7 +67,11 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
       } else if (state.get_prefix_name() == "fr3_tcp") {
         for (size_t i=0;i<names.size();++i)
           if (state.get_interface_name() == names[i]) states.emplace_back("fr3_tcp", names[i], &tcp_[i]);
-      } else states.push_back(std::move(state));
+      } else {
+        for (int i=1;i<=7;++i)
+          if (state.get_name()=="fr3_joint"+std::to_string(i)+"/effort") measured_effort_.emplace_back(state);
+        states.push_back(std::move(state));
+      }
     }
     states.emplace_back("fr3", "robot_time", &physics_time_);
     return states;
@@ -86,11 +97,14 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     const auto result=wrapped_->read(rclcpp::Time(static_cast<int64_t>(std::llround(physics_time_*1e9)), RCL_ROS_TIME), dt);
     if (result != hardware_interface::return_type::OK || (!wrapped_box_ || !model_)) return hardware_interface::return_type::ERROR;
     auto state=wrapped_box_->get();
+    if (tool_.mass>0) update_tool_state(state);
     // Measured +Z contact yields -Z in this pinned Gazebo estimator (trial_03).
     // Normalize its wrench to libfranka's environment-on-robot convention.
     for (size_t i=0;i<6;++i) {
-      state.O_F_ext_hat_K[i] *= -1;
-      state.K_F_ext_hat_K[i] *= -1;
+      if (tool_.mass==0) {
+        state.O_F_ext_hat_K[i] *= -1;
+        state.K_F_ext_hat_K[i] *= -1;
+      }
       tcp_[i]=state.K_F_ext_hat_K[i];
     }
     if (!effort_active_) {
@@ -112,6 +126,37 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     return wrapped_->write(time, dt);
   }
  private:
+  void update_tool_state(franka::RobotState& state) {
+    tool_.apply(state);
+    if (measured_effort_.size()!=7) throw std::runtime_error("Missing loaded-tool effort states");
+    const auto ma=model_->mass(state);
+    const auto ca=model_->coriolis(state), ga=model_->gravity(state);
+    const auto ja=model_->zeroJacobian(franka::Frame::kEndEffector,state);
+    const V7 dq=Eigen::Map<const V7>(state.dq.data());
+    const double dt=physics_time_-last_read_time_;
+    V7 ddq=V7::Zero();
+    if (have_velocity_ && dt>0) ddq=(dq-previous_dq_)/dt;
+    previous_dq_=dq; last_read_time_=physics_time_; have_velocity_=true;
+    V7 measured;
+    for (int i=0;i<7;++i) measured[i]=measured_effort_[i].get_optional().value();
+    const V7 residual=Eigen::Map<const M7>(ma.data())*ddq+
+        Eigen::Map<const V7>(ca.data())+Eigen::Map<const V7>(ga.data())-measured;
+    // Same 5 Hz torque filter as the pinned official backend, using the loaded model.
+    const double alpha=dt>0?dt/(dt+1/(2*M_PI*5)):0;
+    filtered_external_+=alpha*(residual-filtered_external_);
+    const J67 j=Eigen::Map<const J67>(ja.data());
+    const Eigen::Matrix<double,6,1> wrench=j.transpose().completeOrthogonalDecomposition().solve(filtered_external_);
+    state.O_T_EE=model_->pose(franka::Frame::kEndEffector,state);
+    state.O_T_EE_d=state.O_T_EE_c=state.O_T_EE;
+    const Eigen::Matrix3d rotation=Eigen::Map<const Eigen::Matrix4d>(state.O_T_EE.data()).topLeftCorner<3,3>();
+    Eigen::Map<Eigen::Matrix<double,6,1>>(state.O_F_ext_hat_K.data())=wrench;
+    Eigen::Map<Eigen::Vector3d>(state.K_F_ext_hat_K.data())=rotation.transpose()*wrench.head<3>();
+    Eigen::Map<Eigen::Vector3d>(state.K_F_ext_hat_K.data()+3)=rotation.transpose()*wrench.tail<3>();
+    Eigen::Map<V7>(state.tau_ext_hat_filtered.data())=filtered_external_;
+    Eigen::Map<V7>(state.tau_J.data())=measured;
+    Eigen::Map<Eigen::Matrix<double,6,1>>(state.O_dP_EE_d.data())=j*dq;
+    state.O_dP_EE_c=state.O_dP_EE_d;
+  }
   std::shared_ptr<pluginlib::ClassLoader<gz_ros2_control::GazeboSimSystemInterface>> loader_;
   std::shared_ptr<gz_ros2_control::GazeboSimSystemInterface> wrapped_;
   realtime_tools::RealtimeThreadSafeBox<franka::RobotState>* wrapped_box_ = nullptr;
@@ -120,6 +165,11 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
   std::array<double,6> tcp_{};
   franka_hardware::Model* model_=nullptr;
   std::vector<hardware_interface::Handle> effort_handles_;
+  std::vector<hardware_interface::Handle> measured_effort_;
+  SphereTool tool_;
+  V7 previous_dq_=V7::Zero(),filtered_external_=V7::Zero();
+  double last_read_time_=0;
+  bool have_velocity_=false;
   std::array<double,7> last_command_{};
   double initial_force_=0;
   bool effort_active_=false;
