@@ -96,6 +96,7 @@ evidence/                    Original platform verification and pinned source re
 
 ## Simulation guides
 
+- [FIC2A3 spherical tool with intrinsic position and pitch references](docs/fic2a3-fr3-20deg.md)
 - [IAC1 spherical tool −20°: contact, estimation and MATLAB comparison](docs/iac1-fr3-20deg.md)
 - [FIC1 rigid spherical tool: contact, validation and preview](docs/sphere-tool.md)
 - [Seven-axis FIC1 and offline FR3 hardware adaptation](docs/fic1-offline-hardware.md)
@@ -109,7 +110,7 @@ evidence/                    Original platform verification and pinned source re
 
 ### FR3 spherical-tool contact
 
-Both controllers maintained contact throughout the 36 s trajectory. In the 50 μs runs, FIC1 produced a 9.73–10.1 N reaction range and a 3.10 μm final tangential error. IAC1 produced a 9.18–10.1 N reaction range and a 3.12 μm final tangential error. Its effective normal error started at −20° and stayed within ±1° from 1.58 s, compared with 1.43 s in the MATLAB ODE.
+FIC1 and IAC1 maintained contact throughout the 36 s trajectory. In the 50 μs runs, FIC1 produced a 9.73–10.1 N reaction range and a 3.10 μm final tangential error. IAC1 produced a 9.18–10.1 N reaction range and a 3.12 μm final tangential error. Its effective normal error started at −20° and stayed within ±1° from 1.58 s, compared with 1.43 s in the MATLAB ODE.
 
 [FIC1 report](docs/sphere-tool.md) · [IAC1 report](docs/iac1-fr3-20deg.md)
 
@@ -143,6 +144,12 @@ Both controllers maintained contact throughout the 36 s trajectory. In the 50 μ
 | Adaptive parameters | — | [PNG](docs/figures/iac1_fr3_20deg/iac1_adaptation.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_adaptation.pdf) |
 | Gazebo contact scene | [PNG](docs/figures/fic1_spherical_tool/gazebo_contact_closeup.png) | [PNG](docs/figures/iac1_fr3_20deg/iac1_gazebo_contact.png) |
 | Measured-state replay | [GIF](docs/figures/fic1_spherical_tool/motion.gif) | [GIF](docs/figures/iac1_fr3_20deg/iac1_motion.gif) |
+
+#### FIC2A3 spherical tool
+
+FIC2A3 adds tool-pitch tracking to the same preloaded sphere–plane case. The 50 μs run maintained contact at 9.73–10.1 N and reached a final tangential error of 11.6 μm and a final pitch error of $5.88\times10^{-5}$ rad. [Full curves and validation](docs/fic2a3-fr3-20deg.md) · [Measured-state replay](docs/figures/fic2a3_fr3_20deg/fic2a3_motion.gif)
+
+![FIC2A3 tool pitch and pitch rate](docs/figures/fic2a3_fr3_20deg/fic2a3_pitch.png)
 
 ### Seven-axis FIC1 offline hardware adaptation
 
@@ -178,6 +185,7 @@ The [saved visualization patch](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee
 
 | Simulation | Case and timing | Run command | Output directory | Results |
 | --- | --- | --- | --- | --- |
+| FIC2A3 spherical tool | Intrinsic position and pitch, 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --fic2a3 --output results/fic2a3_repeat` | `results/fic2a3_repeat/` | [Validation](docs/fic2a3-fr3-20deg.md#validation-and-results) |
 | IAC1 spherical tool | −20° initial error, 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --iac1 --output results/iac1_repeat` | `results/iac1_repeat/` | [ODE comparison](docs/iac1-fr3-20deg.md#validation-and-results) |
 | FIC1 spherical tool | Seven active joints; 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [Accepted run](results/fic1_spherical_tool/final/fic1_validation.json) |
 | Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |

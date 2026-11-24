@@ -1,0 +1,32 @@
+{
+  "frames": 121,
+  "size": [
+    1920,
+    1440
+  ],
+  "playback_speed": 3,
+  "kinematics_max_error_m": 2.220446049250313e-16,
+  "source": "results/fic2a3_fr3_20deg/final",
+  "figures": [
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_position.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_position.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_velocity.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_velocity.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_pitch.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_pitch.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_contact_force.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_contact_force.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_control_input.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_control_input.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_joint_position.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_joint_position.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_joint_velocity.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_joint_velocity.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_joint_torque.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_joint_torque.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_posture.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_posture.pdf",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_clearance.png",
+    "docs/figures/fic2a3_fr3_20deg/fic2a3_clearance.pdf"
+  ]
+}

@@ -1,4 +1,4 @@
-"""Seven-axis FIC1; hardware mode generates official configuration offline by default."""
+"""Shared seven-axis experiments; hardware mode generates official configuration offline by default."""
 import json
 import math
 import os
@@ -69,12 +69,15 @@ def sphere_initial_pose(robot, q0, tool, config, initial_force):
 def setup(context):
     output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
     iac1 = LaunchConfiguration('iac1').perform(context).lower() == 'true'
+    fic2a3 = LaunchConfiguration('fic2a3').perform(context).lower() == 'true'
     sphere = LaunchConfiguration('spherical_tool').perform(context).lower() == 'true'
     contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
     backend = LaunchConfiguration('backend').perform(context)
-    if iac1 and not (sphere and contact and backend == 'gazebo'):
-        raise ValueError('IAC1 requires spherical-tool contact in Gazebo')
-    prefix = 'iac1' if iac1 else 'fic1'
+    prefix = 'fic2a3' if fic2a3 else 'iac1' if iac1 else 'fic1'
+    if iac1 and fic2a3:
+        raise ValueError('Select one controller mode')
+    if (iac1 or fic2a3) and not (sphere and contact and backend == 'gazebo'):
+        raise ValueError(f'{prefix.upper()} requires spherical-tool contact in Gazebo')
     controller = f'{prefix}_controller'
     output.mkdir(parents=True, exist_ok=True)
     step = float(LaunchConfiguration('physics_step').perform(context))
@@ -138,6 +141,8 @@ def setup(context):
         controller: {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0,
             'iac1': iac1, 'initial_normal_force': initial_force, 'normal_position': config['plane_z']+tool.get('radius', 0)}},
     }
+    if fic2a3:
+        params[controller]['ros__parameters']['fic2a3'] = True
     (output / f'{prefix}_controllers.yaml').write_text(yaml.safe_dump(params))
     if backend == 'hardware':
         urdf = ET.tostring(robot, encoding='unicode')
@@ -182,7 +187,7 @@ def setup(context):
     (output / f'{prefix}_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact,
         'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force,
         'spherical_tool': sphere, 'tool': tool, 'q_initial': q0,
-        **({'controller': 'iac1'} if iac1 else {})}, indent=2))
+        **({'controller': prefix} if iac1 or fic2a3 else {})}, indent=2))
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     gz = ExecuteProcess(cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) +
@@ -206,6 +211,7 @@ def generate_launch_description():
         DeclareLaunchArgument('backend', default_value='gazebo'),
         DeclareLaunchArgument('spherical_tool', default_value='false'),
         DeclareLaunchArgument('iac1', default_value='false'),
+        DeclareLaunchArgument('fic2a3', default_value='false'),
         DeclareLaunchArgument('contact', default_value='true'),
         DeclareLaunchArgument('robot_ip', default_value=''),
         DeclareLaunchArgument('connect', default_value='false'),

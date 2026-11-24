@@ -18,11 +18,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, required=True)
     parser.add_argument('--figures', type=Path)
-    parser.add_argument('--ode', type=Path, help='Plot the IAC1 run and this MATLAB reference')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--ode', type=Path, help='Plot the IAC1 run and this MATLAB reference')
+    mode.add_argument('--fic2a3', action='store_true', help='Plot FIC2A3 with tool pitch tracking')
     args = parser.parse_args()
     ode = load(args.ode) if args.ode else None
-    prefix = 'iac1' if args.ode else 'fic1'
-    case = 'iac1_fr3_20deg' if args.ode else 'fic1_spherical_tool'
+    prefix = 'fic2a3' if args.fic2a3 else 'iac1' if args.ode else 'fic1'
+    case = f'{prefix}_fr3_20deg' if prefix != 'fic1' else 'fic1_spherical_tool'
     args.figures = args.figures or Path('docs/figures') / case
     args.figures.mkdir(parents=True, exist_ok=True)
     g, c = load(args.run/f'{prefix}_controller.csv'), load(args.run/f'{prefix}_contact.csv')
@@ -34,7 +36,7 @@ def main():
         'axes.linewidth': 0.6, 'savefig.dpi': 300, 'pdf.fonttype': 42})
     files = []
     def output(name):
-        return args.figures / (f'iac1_{name}' if args.ode else name)
+        return args.figures / (f'{prefix}_{name}' if prefix != 'fic1' else name)
 
     def save(fig, name):
         fig.tight_layout(pad=0.6)
@@ -60,6 +62,15 @@ def main():
                         label=r'$\mathrm{MATLAB}$', zorder=4)
             axis(ax, label)
         axes[0].legend(frameon=False, ncol=3 if args.ode else 2); save(fig, name)
+    if args.fic2a3:
+        fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
+        for ax, actual, reference, label in [
+                (axes[0], 'psi_rad', 'psi_d_rad', r'$\psi\;[{}^\circ]$'),
+                (axes[1], 'dpsi_radps', 'dpsi_d_radps', r'$\dot\psi\;[{}^\circ/\mathrm{s}]$')]:
+            ax.plot(t, np.rad2deg(g[actual]), label=r'$\mathrm{Gazebo}$')
+            ax.plot(t, np.rad2deg(g[reference]), '--', label=r'$\mathrm{Reference}$')
+            axis(ax, label)
+        axes[0].legend(frameon=False, ncol=2); save(fig, 'pitch')
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.4))
     for ax in axes:
         ax.fill_between(c['sim_time_s']-g['sim_time_s'][0], c['force_min_N'], c['force_max_N'],
@@ -74,13 +85,18 @@ def main():
         ax.axhline(10, color='k', linestyle=':', label=r'$f_d$')
         axis(ax, r'$f\;[\mathrm{N}]$')
     axes[0].set(title=r'$0\leq t\leq36\,\mathrm{s}$')
-    if ode is None:
+    if args.fic2a3:
+        axes[0].set_ylim(min(9.5, float(c['force_min_N'].min())-0.05),
+                        max(10.5, float(c['force_max_N'].max())+0.05))
+    elif ode is None:
         axes[0].set_ylim(9.5, 10.5)
     else:
         axes[0].set_ylim(min(9.5, float(force.min())-0.05), max(10.5, float(ode['force_N'].max())+0.05))
     axes[0].legend(frameon=False, ncol=3, fontsize=6 if args.ode else None)
     axes[1].set(xlim=(0, 2), title=r'$0\leq t\leq2\,\mathrm{s}$'); save(fig, 'contact_force')
     channels = [('upx', r'$u_x\;[\mathrm{m/s^2}]$'), ('upz', r'$u_z\;[\mathrm{m/s^2}]$')]
+    if args.fic2a3:
+        channels += [('upsi_radps2', r'$u_\psi\;[\mathrm{rad/s^2}]$')]
     if ode is not None:
         channels += [('force_x_command_N', r'$F_{c,x}\;[\mathrm{N}]$'),
                      ('force_z_command_N', r'$F_{c,z}\;[\mathrm{N}]$')]
@@ -112,7 +128,7 @@ def main():
             axis(ax, rf'${symbol}_{i}\;[{unit}]$')
         axes.flat[7].set_visible(False); save(fig, name)
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
-    for i in (1, 3, 5, 6, 7):
+    for i in ((1, 3, 5, 7) if args.fic2a3 else (1, 3, 5, 6, 7)):
         axes[0].plot(t, 1e3*(g[f'q{i}']-g[f'q{i}'][0]), label=rf'$e_{{q,{i}}}$')
     axis(axes[0], r'$e_q\;[\mathrm{mrad}]$')
     axes[0].legend(frameon=False, ncol=3 if args.ode else 5)

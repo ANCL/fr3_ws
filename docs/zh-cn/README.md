@@ -96,6 +96,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ## 仿真文档
 
+- [FIC2A3 球头内禀位置与俯仰跟踪](fic2a3-fr3-20deg.md)
 - [IAC1 球形工具 −20°：接触、估计和 MATLAB 对照](iac1-fr3-20deg.md)
 - [FIC1 刚性球形工具：接触、验证与预览](sphere-tool.md)
 - [七轴 FIC1 与 FR3 离线实机适配](fic1-offline-hardware.md)
@@ -109,7 +110,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ### FR3 球头接触
 
-两种控制器均完成 36 s 轨迹并持续保持接触。50 μs 主运行中，FIC1 的反力范围为 9.73–10.1 N，最终切向误差为 3.10 μm。IAC1 的反力范围为 9.18–10.1 N，最终切向误差为 3.12 μm。初始 −20° 的有效法向误差在 1.58 s 后保持在 ±1° 内，MATLAB ODE 为 1.43 s。
+FIC1 和 IAC1 均完成 36 s 轨迹并持续保持接触。50 μs 主运行中，FIC1 的反力范围为 9.73–10.1 N，最终切向误差为 3.10 μm。IAC1 的反力范围为 9.18–10.1 N，最终切向误差为 3.12 μm。初始 −20° 的有效法向误差在 1.58 s 后保持在 ±1° 内，MATLAB ODE 为 1.43 s。
 
 [FIC1 完整报告](sphere-tool.md) · [IAC1 完整报告](iac1-fr3-20deg.md)
 
@@ -143,6 +144,12 @@ evidence/                    原基础平台验证及固定版本记录
 | 自适应参数 | — | [PNG](../figures/iac1_fr3_20deg/iac1_adaptation.png) · [PDF](../figures/iac1_fr3_20deg/iac1_adaptation.pdf) |
 | Gazebo 接触场景 | [PNG](../figures/fic1_spherical_tool/gazebo_contact_closeup.png) | [PNG](../figures/iac1_fr3_20deg/iac1_gazebo_contact.png) |
 | 关节状态回放 | [GIF](../figures/fic1_spherical_tool/motion.gif) | [GIF](../figures/iac1_fr3_20deg/iac1_motion.gif) |
+
+#### FIC2A3 球头
+
+FIC2A3 在同一预载球头工况下加入工具俯仰跟踪。50 μs 主运行持续保持接触，反力为 9.73–10.1 N，最终切向误差为 11.6 μm，最终俯仰误差为 $5.88\times10^{-5}$ rad。 [完整曲线与验收](fic2a3-fr3-20deg.md) · [实测状态回放](../figures/fic2a3_fr3_20deg/fic2a3_motion.gif)
+
+![FIC2A3 工具俯仰和角速度](../figures/fic2a3_fr3_20deg/fic2a3_pitch.png)
 
 ### 七轴 FIC1 离线实机适配
 
@@ -178,6 +185,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 | 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
 | --- | --- | --- | --- | --- |
+| FIC2A3 球头 | 内禀位置与俯仰，物理步长 50 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --fic2a3 --output results/fic2a3_repeat` | `results/fic2a3_repeat/` | [验收](fic2a3-fr3-20deg.md#验证与结果) |
 | IAC1 球形工具 | 初始误差 −20°，物理步长 50 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --iac1 --output results/iac1_repeat` | `results/iac1_repeat/` | [ODE 对照](iac1-fr3-20deg.md#验证与结果) |
 | FIC1 球形工具 | 七轴活动；50 μs物理步长、1 ms控制、36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [验收结果](../../results/fic1_spherical_tool/final/fic1_validation.json) |
 | 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |

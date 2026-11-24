@@ -51,7 +51,7 @@ int main(int argc,char** argv) {
     const bool sphere=argc==4;
     const double normal_position=sphere?0.22:0.2;
     const fr3_hmfc::SphereTool tool{0.08,0.15,0.065,0.00010471666666666667,0.0000176};
-    double load_error=0,sphere_jd_error=0;
+    double load_error=0,sphere_jd_error=0,pitch_rate_error=0,pitch_bias_error=0;
     if(sphere) {
       franka::Model loaded(fr3_hmfc::read_file(argv[3]));
       for(int trial=0;trial<50;++trial) {
@@ -74,9 +74,33 @@ int main(int argc,char** argv) {
         const fr3_hmfc::V7 recovered=out.u-out.a*acc;
         sphere_jd_error=std::max(sphere_jd_error,(Eigen::Vector2d(numeric.x(),numeric.z())-recovered.head<2>()).norm());
         require(std::abs(out.pd.y()-0.22)<1e-14,"Sphere normal reference mismatch");
+        const fr3_hmfc::V7 hold = Eigen::Map<const fr3_hmfc::V7>(state.q.data());
+        const auto fic = fr3_hmfc::seven_control(model,state,hold,18,10,9.98,normal_position,nullptr,0,true);
+        const int row = fr3_hmfc::fic2a3_pitch_row;
+        constexpr double pitch_step = 1e-3;
+        for (int i=0; i<7; ++i) {
+          plus.q[i] = state.q[i] + pitch_step * state.dq[i];
+          minus.q[i] = state.q[i] - pitch_step * state.dq[i];
+        }
+        const auto pitch = [&model](const auto& sample) {
+          const auto pose = model.pose(franka::Frame::kEndEffector, sample);
+          return std::atan2(pose[10], pose[8]);
+        };
+        const fr3_hmfc::V7 fic_acc = fic.mass.ldlt().solve(fic.raw-fic.coriolis +
+            Eigen::Map<const fr3_hmfc::J67>(j.data()).row(2).transpose()*10);
+        const double rate = (pitch(plus)-pitch(minus))/(2*pitch_step);
+        const double bias = (pitch(plus)+pitch(minus)-2*pitch(state))/(pitch_step*pitch_step);
+        pitch_rate_error = std::max({pitch_rate_error, std::abs(fic.pitch_velocity-rate),
+          std::abs(fic.a.row(row).dot(Eigen::Map<const fr3_hmfc::V7>(state.dq.data()))-rate)});
+        pitch_bias_error = std::max(pitch_bias_error, std::abs(fic.u[row]-fic.a.row(row).dot(fic_acc)-bias));
+        require(std::abs(fic.pd.x()-0.65)<1e-14 && std::abs(fic.pd.y()-0.22)<1e-14 &&
+                std::abs(fic.vd.x()-0.010416666666666667)<1e-14,"FIC2A3 intrinsic conversion mismatch");
       }
       require(load_error<1e-10,"URDF tool and RobotState payload differ");
       require(sphere_jd_error<1e-8,"Sphere Jdot directional check failed");
+      require(pitch_rate_error<1e-8 && pitch_bias_error<1e-8,"FIC2A3 pitch directional check failed");
+      std::cout << "PASS: FIC2A3 intrinsic conversion, pitch rate error " << pitch_rate_error
+                << ", pitch bias error " << pitch_bias_error << '\n';
     }
     // Actual controller lifecycle against the official model/state ABI, no network backend.
     state.q={0,0.37636433053379836,0,-2.1381269133226724,0,M_PI/2,0}; state.dq.fill(0);

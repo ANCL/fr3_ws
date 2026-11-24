@@ -1,4 +1,5 @@
 #pragma once
+#include "fr3_hmfc/fic2a3_task.hpp"
 #include "fr3_hmfc/iac1_estimator.hpp"
 #include <Eigen/Dense>
 #include <franka_hardware/model.hpp>
@@ -23,11 +24,12 @@ struct SevenOutput {
   Eigen::Vector2d pd, vd;
   M7 mass, a;
   double sigma, force_command;
+  double pitch = 0, pitch_velocity = 0;
 };
 inline SevenOutput seven_control(const franka_hardware::Model& model,
     const franka::RobotState& state, const V7& hold, double t, double fd = 10,
     double initial_force = 0, double normal_position = 0.2,
-    Iac1Estimator* estimator = nullptr, double dt = 0) {
+    Iac1Estimator* estimator = nullptr, double dt = 0, bool fic2a3 = false) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -44,11 +46,8 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
   o.coriolis = Eigen::Map<const V7>(ca.data());
   o.a.setZero(); o.a.row(0) = j.row(0); o.a.row(1) = j.row(2);
   for (int k=0; k<5; ++k) o.a(k+2, held[k]) = 1;
-  const Eigen::JacobiSVD<M7> svd(o.a);
-  o.sigma = svd.singularValues()[6];
-  if (o.sigma < 0.02) throw std::runtime_error("Seven-axis task mapping near singularity");
   // Geometric Jdot*dq uses joint origins and preceding angular/linear velocity.
-  Eigen::Vector3d jd = Eigen::Vector3d::Zero(), omega = jd;
+  Eigen::Vector3d jd = Eigen::Vector3d::Zero(), omega = jd, angular_bias = jd;
   std::array<Eigen::Vector3d, 7> origins;
   for (int i=0; i<7; ++i) {
     const auto pose = model.pose(static_cast<franka::Frame>(i), state);
@@ -57,19 +56,34 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
     for (int k=0; k<i; ++k)
       vi += j.block<3,1>(3,k).cross(origins[i]-origins[k])*dq[k];
     const Eigen::Vector3d axis = j.block<3,1>(3,i);
-    jd += (omega.cross(axis).cross(o.p-origins[i]) + axis.cross(o.v-vi))*dq[i];
+    const Eigen::Vector3d axis_rate = omega.cross(axis);
+    jd += (axis_rate.cross(o.p-origins[i]) + axis.cross(o.v-vi))*dq[i];
+    if (fic2a3) angular_bias += axis_rate * dq[i];
     omega += axis*dq[i];
   }
   const double s = std::clamp(t/36.0, 0.0, 1.0);
-  o.pd = {0.55+0.20*s*s*s*(10+s*(-15+6*s)), normal_position};
+  const double travel = 0.20*s*s*s*(10+s*(-15+6*s));
+  o.pd = {fic2a3 ? fic2a3_surface_origin_x + (0.10 + travel) : 0.55 + travel, normal_position};
   o.vd = {30*0.20/36*s*s*(1-s)*(1-s), 0};
   const Eigen::Vector2d ad(60*0.20/(36*36)*s*(1-s)*(1-2*s), 0);
-  o.u.head<2>() = smooth(t)*(ad+22*(o.vd-Eigen::Vector2d(o.v.x(),o.v.z()))+
+  const double startup = smooth(t);
+  o.u.head<2>() = startup*(ad+22*(o.vd-Eigen::Vector2d(o.v.x(),o.v.z()))+
                                          25*(o.pd-Eigen::Vector2d(o.p.x(),o.p.z())));
   for (int k=0; k<5; ++k) o.u[k+2] = 100*(hold[held[k]]-q[held[k]])-20*dq[held[k]];
   V7 bias = V7::Zero(); bias[0]=jd.x(); bias[1]=jd.z();
+  if (fic2a3) {
+    const auto pitch = fic2a3_pitch(Eigen::Map<const Eigen::Vector3d>(pa.data()+8), omega, angular_bias);
+    o.pitch = pitch.position;
+    o.pitch_velocity = pitch.velocity;
+    o.a.row(fic2a3_pitch_row) = pitch.angular_gradient.transpose() * j.bottomRows<3>();
+    bias[fic2a3_pitch_row] = pitch.bias;
+    const double error = fic2a3_pitch_reference - pitch.position;
+    o.u[fic2a3_pitch_row] = startup * (25 * error - 22 * pitch.velocity);
+  }
+  const Eigen::JacobiSVD<M7> svd(o.a);
+  o.sigma = svd.singularValues()[6];
+  if (o.sigma < 0.02) throw std::runtime_error("Seven-axis task mapping near singularity");
   const auto mapping = o.a.partialPivLu();
-  const double startup = smooth(t);
   o.force_command = (1-startup)*initial_force + startup*fd;
   o.raw = o.coriolis + o.mass*mapping.solve(o.u-bias) - j.row(2).transpose()*o.force_command;
   if (estimator) {

@@ -38,7 +38,7 @@ def mesh_vertices(path):
                                strides=(50, 12, 4)).reshape(-1, 3), axis=0)
 
 
-def verify(run, prefix='fic1', *, min_force=9.5, posture_after_s=0):
+def verify(run, prefix='fic1', *, min_force=9.5, posture_after_s=0, held_joints=(1, 3, 5, 6, 7)):
     g, c = load(run / f'{prefix}_controller.csv'), load(run / f'{prefix}_contact.csv')
     config = json.loads((run / f'{prefix}_run_config.json').read_text())
     assert config['spherical_tool'] and config['contact']
@@ -79,7 +79,7 @@ def verify(run, prefix='fic1', *, min_force=9.5, posture_after_s=0):
     plane = config['plane_z']; radius = config['tool']['radius']
     depth = plane+radius-g['pz_m']
     stem_min = float(c['stem_clearance_min_m'][contact_mask].min())
-    posture_error = np.max([np.abs(g[f'q{i}']-g[f'q{i}'][0]) for i in (1, 3, 5, 6, 7)], axis=0)
+    posture_error = np.max([np.abs(g[f'q{i}']-g[f'q{i}'][0]) for i in held_joints], axis=0)
     settled_posture = float(posture_error[t >= posture_after_s].max())
     contact_position_error = max(float(np.abs(g[name]-np.interp(stamp, c['sim_time_s'], c[name])).max()) for name in ('px_m', 'pz_m'))
     force = np.interp(stamp, c['sim_time_s'], c['force_N'])
