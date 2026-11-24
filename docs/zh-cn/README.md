@@ -113,10 +113,17 @@ evidence/                    原基础平台验证及固定版本记录
 
 [FIC1 完整报告](sphere-tool.md) · [IAC1 完整报告](iac1-fr3-20deg.md)
 
-| 信号 | FIC1 | IAC1 −20° |
-| --- | --- | --- |
-| 球心位置 | ![FIC1 球心位置](../figures/fic1_spherical_tool/position.png) | ![IAC1 球心位置](../figures/iac1_fr3_20deg/iac1_position.png) |
-| 接触力 | ![FIC1 接触力](../figures/fic1_spherical_tool/contact_force.png) | ![IAC1 接触力](../figures/iac1_fr3_20deg/iac1_contact_force.png) |
+#### FIC1 球头
+
+![FIC1 球心位置](../figures/fic1_spherical_tool/position.png)
+
+![FIC1 接触力](../figures/fic1_spherical_tool/contact_force.png)
+
+#### IAC1 球头 −20°
+
+![IAC1 球心位置](../figures/iac1_fr3_20deg/iac1_position.png)
+
+![IAC1 接触力](../figures/iac1_fr3_20deg/iac1_contact_force.png)
 
 ![IAC1 有效角、内部角与动量修正](../figures/iac1_fr3_20deg/iac1_adaptation.png)
 

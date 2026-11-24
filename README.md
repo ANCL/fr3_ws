@@ -113,10 +113,17 @@ Both controllers maintained contact throughout the 36 s trajectory. In the 50 μ
 
 [FIC1 report](docs/sphere-tool.md) · [IAC1 report](docs/iac1-fr3-20deg.md)
 
-| Signal | FIC1 | IAC1 −20° |
-| --- | --- | --- |
-| Ball-center position | ![FIC1 Ball-center position](docs/figures/fic1_spherical_tool/position.png) | ![IAC1 Ball-center position](docs/figures/iac1_fr3_20deg/iac1_position.png) |
-| Contact force | ![FIC1 Contact force](docs/figures/fic1_spherical_tool/contact_force.png) | ![IAC1 Contact force](docs/figures/iac1_fr3_20deg/iac1_contact_force.png) |
+#### FIC1 spherical tool
+
+![FIC1 Ball-center position](docs/figures/fic1_spherical_tool/position.png)
+
+![FIC1 Contact force](docs/figures/fic1_spherical_tool/contact_force.png)
+
+#### IAC1 spherical tool −20°
+
+![IAC1 Ball-center position](docs/figures/iac1_fr3_20deg/iac1_position.png)
+
+![IAC1 Contact force](docs/figures/iac1_fr3_20deg/iac1_contact_force.png)
 
 ![IAC1 effective angle, internal angle and momentum correction](docs/figures/iac1_fr3_20deg/iac1_adaptation.png)
 
