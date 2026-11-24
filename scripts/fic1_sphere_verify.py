@@ -12,8 +12,8 @@ from fic1_compare import load
 from sphere_tool_check import transform
 
 
-def kinematics(run, data):
-    root = ET.parse(run / 'fic1_robot.urdf').getroot()
+def kinematics(run, data, prefix='fic1'):
+    root = ET.parse(run / f'{prefix}_robot.urdf').getroot()
     h = np.broadcast_to(np.eye(4), (len(data['time_s']), 4, 4)).copy()
     frames = {'fr3_link0': h.copy()}
     for i in range(1, 9):
@@ -26,7 +26,7 @@ def kinematics(run, data):
             rotation[:, 0, 1] = -s; rotation[:, 1, 0] = s
             h = h @ rotation
         frames[f'fr3_link{i}'] = h.copy()
-    config = json.loads((run / 'fic1_run_config.json').read_text())
+    config = json.loads((run / f'{prefix}_run_config.json').read_text())
     center = h[:, :3, 3] + config['tool']['tcp_z']*h[:, :3, 2]
     return root, frames, center
 
@@ -38,15 +38,15 @@ def mesh_vertices(path):
                                strides=(50, 12, 4)).reshape(-1, 3), axis=0)
 
 
-def verify(run):
-    g, c = load(run / 'fic1_controller.csv'), load(run / 'fic1_contact.csv')
-    config = json.loads((run / 'fic1_run_config.json').read_text())
+def verify(run, prefix='fic1', *, min_force=9.5, posture_after_s=0):
+    g, c = load(run / f'{prefix}_controller.csv'), load(run / f'{prefix}_contact.csv')
+    config = json.loads((run / f'{prefix}_run_config.json').read_text())
     assert config['spherical_tool'] and config['contact']
     t, stamp = g['time_s'], g['sim_time_s']
     assert t[0] == 0 and t[-1] >= 36 and len(t) == 36001 and np.all(np.diff(t) > 0)
     assert c['sim_time_s'][0] <= stamp[0] and c['sim_time_s'][-1] >= stamp[-1]
     contact_mask = (c['sim_time_s'] >= stamp[0]) & (c['sim_time_s'] <= stamp[-1])
-    root, frames, center = kinematics(run, g)
+    root, frames, center = kinematics(run, g, prefix)
     fk_error = max(float(np.max(np.abs(center[:, index]-g[col]))) for index, col in [(0, 'px_m'), (2, 'pz_m')])
     description = Path(get_package_share_directory('franka_description'))
     clearances = {}; max_mesh_radius = 0
@@ -79,7 +79,8 @@ def verify(run):
     plane = config['plane_z']; radius = config['tool']['radius']
     depth = plane+radius-g['pz_m']
     stem_min = float(c['stem_clearance_min_m'][contact_mask].min())
-    posture = max(float(np.abs(g[f'q{i}']-g[f'q{i}'][0]).max()) for i in (1, 3, 5, 6, 7))
+    posture_error = np.max([np.abs(g[f'q{i}']-g[f'q{i}'][0]) for i in (1, 3, 5, 6, 7)], axis=0)
+    settled_posture = float(posture_error[t >= posture_after_s].max())
     contact_position_error = max(float(np.abs(g[name]-np.interp(stamp, c['sim_time_s'], c[name])).max()) for name in ('px_m', 'pz_m'))
     force = np.interp(stamp, c['sim_time_s'], c['force_N'])
     report = {'samples': len(t), 'duration_s': float(t[-1]), 'physics_step_s': config['physics_step'],
@@ -93,20 +94,22 @@ def verify(run):
         'stem_clearance_physics_min_m': stem_min, 'distal_mesh_clearance_sampled_m': clearances,
         'mesh_sampling_interval_max_s': float(np.diff(stamp).max()), 'interval_motion_bound_m': interval_margin,
         'distal_mesh_clearance_continuous_lower_m': min(clearances.values())-interval_margin,
-        'posture_max_error_rad': posture, 'sigma_min': float(g['sigma'].min()), 'limited_samples': int(g['limited'].sum()),
+        'posture_max_error_rad': float(posture_error.max()), 'sigma_min': float(g['sigma'].min()),
+        'posture_after_startup_max_error_rad': settled_posture, 'limited_samples': int(g['limited'].sum()),
         'model_state_max_error': float(g['model_q_error'].max()), 'model_time_error_max_s': float(g['model_time_error_s'].max()),
         'command_state_max_error_Nm': float(g['command_state_error_Nm'].max()), 'period_max_s': float(np.diff(t).max()),
         'compute_median_us': float(np.median(g['compute_us'])), 'compute_max_us': float(g['compute_us'].max()),
         'forward_kinematics_max_error_m': fk_error, 'contact_model_position_max_error_m': contact_position_error, 'axes': axes,
-        'thresholds': {'force_min_N': 9.5, 'force_max_N': 10.5, 'final_position_m': 1e-4, 'final_force_N': 0.1,
-            'compression_m': 1e-4, 'clearance_m': 0, 'posture_rad': 0.01, 'sigma_min': 0.02, 'period_max_s': 0.0021}}
-    report['passed'] = bool(fmin>9.5 and fmax<10.5 and position_error[-1]<1e-4 and abs(force[-1]-10)<0.1 and
+        'thresholds': {'force_min_N': min_force, 'force_max_N': 10.5, 'final_position_m': 1e-4, 'final_force_N': 0.1,
+            'compression_m': 1e-4, 'clearance_m': 0, 'posture_rad': 0.01, 'posture_after_s': posture_after_s,
+            'sigma_min': 0.02, 'period_max_s': 0.0021}}
+    report['passed'] = bool(fmin>min_force and fmax<10.5 and position_error[-1]<1e-4 and abs(force[-1]-10)<0.1 and
         0<depth.min() and depth.max()<1e-4 and stem_min>0 and report['distal_mesh_clearance_continuous_lower_m']>0 and
-        posture<0.01 and g['sigma'].min()>0.02 and g['limited'].sum()==0 and g['model_q_error'].max()<1e-9 and
+        settled_posture<0.01 and g['sigma'].min()>0.02 and g['limited'].sum()==0 and g['model_q_error'].max()<1e-9 and
         report['command_state_max_error_Nm']<1e-9 and np.diff(t).max()<=0.0021 and fk_error<1e-10 and
         contact_position_error<5e-5 and all(axis['passed'] for axis in axes.values()) and
         center[:, 0].min()>0.25 and center[:, 0].max()<0.95 and np.abs(center[:, 1]).max()<0.225)
-    (run / 'fic1_validation.json').write_text(json.dumps(report, indent=2)+'\n')
+    (run / f'{prefix}_validation.json').write_text(json.dumps(report, indent=2)+'\n')
     return report
 
 

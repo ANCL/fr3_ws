@@ -89,6 +89,31 @@ int main(int argc,char** argv) {
     require(std::abs(initial.force_command-9.98)<1e-12,"Initial preload force mismatch");
     require((initial.raw-Eigen::Map<const fr3_hmfc::V7>(coriolis.data())+
         Eigen::Map<const fr3_hmfc::J67>(jac.data()).row(2).transpose()*9.98).norm()<1e-9,"Preload support is not balanced");
+    if (sphere) {
+      using fr3_hmfc::V7;
+      fr3_hmfc::Iac1Estimator estimator;
+      const V7 hold=Eigen::Map<const V7>(state.q.data());
+      auto moving=state;
+      moving.dq[1]=0.1;
+      const auto a=fr3_hmfc::seven_control(model,moving,hold,2,10,9.98,normal_position,&estimator);
+      const auto nominal=fr3_hmfc::seven_control(model,moving,hold,2,10,9.98,normal_position);
+      const double theta=-M_PI/9;
+      const fr3_hmfc::J67 j=Eigen::Map<const fr3_hmfc::J67>(jac.data());
+      require(std::abs(estimator.bar_theta-theta)<1e-12 && std::abs(estimator.beta)>1e-4,
+              "IAC1 initial effective angle at nonzero momentum");
+      require((a.raw-nominal.raw-10*(std::sin(theta)*j.row(0).transpose()+
+                  (1-std::cos(theta))*j.row(2).transpose())).norm()<1e-12,"IAC1 force direction");
+      constexpr double dt=0.001, force=10;
+      const double drift=a.tangent_basis.dot(a.raw-a.coriolis);
+      estimator.set_drift(drift,force);
+      moving.q[1]+=dt*moving.dq[1];
+      moving.dq[1]+=0.002;
+      const auto b=fr3_hmfc::seven_control(model,moving,hold,2+dt,10,9.98,normal_position,&estimator,dt);
+      const double expected=theta+estimator.gamma*(dt*(drift-force*std::sin(theta))-
+              0.002*(b.mass*b.tangent_basis)[1]);
+      require(std::abs(estimator.bar_theta-expected)<1e-12,"IAC1 discrete momentum balance");
+      std::cout << "PASS: IAC1 nonzero-momentum initialization, force sign and discrete momentum balance\n";
+    }
     Eigen::Map<fr3_hmfc::V7>(state.tau_J_d.data())=initial.raw;
     realtime_tools::RealtimeThreadSafeBox<franka::RobotState> box(state); auto* boxptr=&box; auto* modelptr=&model;
     double robot_time=0; std::array<double,7> commands{};

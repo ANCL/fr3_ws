@@ -12,8 +12,9 @@
 | FIC1 FR3 −20° | 关节 2/4 运动、其余五轴理想锁定，单侧柔顺法兰点平面接触 | 独立 Gazebo 物理积分与 MATLAB 刚性 ODE 比较 |
 | 七轴 FIC1 | 七轴活动、五个姿态坐标受控保持、柔顺法兰接触 | Gazebo 与真实后端配置采用同一插件和去重力力矩接口 |
 | FIC1 球形工具 | 七轴活动、刚性球头与连接杆、柔顺球面平面接触 | 带载 TCP 控制、物理接触及工具/腕部间隙 |
+| IAC1 球形工具 −20° | 与 FIC1 相同的七轴球头及柔顺接触 | 法向在线估计和 MATLAB 刚性 ODE 对照 |
 
-FIC1 独立放在 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
+FIC1 和 IAC1 共用 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
 
 ## 快速开始
 
@@ -65,10 +66,19 @@ ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py
 
 阻抗示例追加 `rviz:=false 'gz_args:=-r -s empty.sdf'` 可无界面运行。基础平台环境采用 domain 83、localhost 发现与专用 Gazebo 分区。
 
+运行 −20° 初始法向误差的 IAC1 球头工况。
+
+```bash
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc iac1_sphere.launch.py gui:=true output_dir:="$PWD/results/iac1_sphere_gui_manual"
+```
+
+复现与绘图命令见 [IAC1 球头仿真](iac1-fr3-20deg.md)。
+
 ## 项目结构
 
 ```text
-src/fr3_hmfc/                 FIC1 控制器、物理时间适配、接触系统与 launch
+src/fr3_hmfc/                 FIC1/IAC1 控制器、物理时间适配、接触系统与 launch
 src/franka_ros2/              固定版本官方 ROS 2 栈及现有展示补丁
 src/franka_description/       官方 FR3 几何与惯量
 src/libfranka/                官方离线模型库
@@ -86,6 +96,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 ## 仿真文档
 
+- [IAC1 球形工具 −20°：接触、估计和 MATLAB 对照](iac1-fr3-20deg.md)
 - [FIC1 刚性球形工具：接触、验证与预览](sphere-tool.md)
 - [七轴 FIC1 与 FR3 离线实机适配](fic1-offline-hardware.md)
 
@@ -95,6 +106,10 @@ evidence/                    原基础平台验证及固定版本记录
 - [原部署计划](PLAN.md)与[进度](PROGRESS.md)
 
 ## 仿真结果
+
+### IAC1 球形工具 −20°
+
+两组 36 s Gazebo 运行均持续保持球头接触。初始角误差 −20° 在 1.58 s 后保持在 ±1° 内，MATLAB ODE 为 1.43 s。8 s 后，主运行与 ODE 的位置最大差为 15.6 μm，速度最大差为 13.3 μm/s。[完整结果](iac1-fr3-20deg.md)
 
 ### FIC1 刚性球形工具
 
@@ -167,13 +182,14 @@ evidence/                    原基础平台验证及固定版本记录
 
 | 仿真 | 工况与时间配置 | 运行命令 | 输出目录 | 结果 |
 | --- | --- | --- | --- | --- |
+| IAC1 球形工具 | 初始误差 −20°，物理步长 50 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --iac1 --output results/iac1_repeat` | `results/iac1_repeat/` | [ODE 对照](iac1-fr3-20deg.md#验证与结果) |
 | FIC1 球形工具 | 七轴活动；50 μs物理步长、1 ms控制、36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [验收结果](../../results/fic1_spherical_tool/final/fic1_validation.json) |
 | 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 半步长实验 | 相同控制与参考，物理步长 50 μs | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [已验收半步长实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
 | 官方关节阻抗 | 无夹爪七轴 FR3，自由空间运动 | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [基础平台报告](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance.json) |
 
-控制器实验数据保存在 `results/<实验名>/`，后处理脚本保存在 `scripts/`，双语报告、图表和动画保存在 `docs/`。`results/`、`evidence/` 和 `patches/` 是由 Git 忽略的本地目录。数据链接固定指向历史提交，图表和动画保留在当前文档中。构建读取 [config/build-packages.txt](../../config/build-packages.txt)，并自动创建 `evidence/` 保存日志。快速开始中的恢复命令取回已有的对比参考数据。如需在首次检出后取回全部历史数据和补丁，执行：
+控制器实验数据保存在 `results/<实验名>/`，后处理脚本保存在 `scripts/`，双语报告、图表和动画保存在 `docs/`。`results/`、`evidence/` 和 `patches/` 是由 Git 忽略的本地目录。历史数据链接指向固定提交。新运行在本地生成数据，图表和动画保留在当前文档中。构建读取 [config/build-packages.txt](../../config/build-packages.txt)，并自动创建 `evidence/` 保存日志。快速开始中的恢复命令取回已有的对比参考数据。如需在首次检出后取回全部历史数据和补丁，执行：
 
 ```bash
 git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results evidence patches

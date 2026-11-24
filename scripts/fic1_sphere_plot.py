@@ -17,20 +17,29 @@ from fic1_sphere_verify import kinematics
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, required=True)
-    parser.add_argument('--figures', type=Path, default=Path('docs/figures/fic1_spherical_tool'))
-    args = parser.parse_args(); args.figures.mkdir(parents=True, exist_ok=True)
-    g, c = load(args.run/'fic1_controller.csv'), load(args.run/'fic1_contact.csv')
-    config = json.loads((args.run/'fic1_run_config.json').read_text())
+    parser.add_argument('--figures', type=Path)
+    parser.add_argument('--ode', type=Path, help='Plot the IAC1 run and this MATLAB reference')
+    args = parser.parse_args()
+    ode = load(args.ode) if args.ode else None
+    prefix = 'iac1' if args.ode else 'fic1'
+    case = 'iac1_fr3_20deg' if args.ode else 'fic1_spherical_tool'
+    args.figures = args.figures or Path('docs/figures') / case
+    args.figures.mkdir(parents=True, exist_ok=True)
+    g, c = load(args.run/f'{prefix}_controller.csv'), load(args.run/f'{prefix}_contact.csv')
+    config = json.loads((args.run/f'{prefix}_run_config.json').read_text())
     t = g['time_s']; plane = config['plane_z']; radius = config['tool']['radius']; target_z = plane+radius
     force = np.interp(g['sim_time_s'], c['sim_time_s'], c['force_N'])
     plt.rcParams.update({'text.usetex': True, 'font.family': 'serif', 'font.size': 8, 'axes.labelsize': 8,
         'legend.fontsize': 7, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'lines.linewidth': 0.9,
         'axes.linewidth': 0.6, 'savefig.dpi': 300, 'pdf.fonttype': 42})
     files = []
+    def output(name):
+        return args.figures / (f'iac1_{name}' if args.ode else name)
+
     def save(fig, name):
         fig.tight_layout(pad=0.6)
         for ext in ('png', 'pdf'):
-            path = args.figures/f'{name}.{ext}'; fig.savefig(path); files.append(str(path))
+            path = output(f'{name}.{ext}'); fig.savefig(path); files.append(str(path))
         plt.close(fig)
     def axis(ax, label):
         ax.set(xlim=(0, 36), xlabel=r'$t\;[\mathrm{s}]$', ylabel=label)
@@ -44,35 +53,69 @@ def main():
         for ax, col, ref, label in zip(axes, columns, refs, labels):
             scale, offset = (1e6, target_z) if col=='pz_m' else (1e3, 0) if col=='vz_mps' else (1, 0)
             ax.plot(t, (g[col]-offset)*scale, label=r'$\mathrm{Gazebo}$')
-            ax.plot(t, (g[ref]-offset)*scale, '--', label=r'$\mathrm{Reference}$'); axis(ax, label)
-        axes[0].legend(frameon=False, ncol=2); save(fig, name)
+            ax.plot(t, (g[ref]-offset)*scale, '--', label=r'$\mathrm{Reference}$')
+            if ode is not None:
+                height_shift = radius if col == 'pz_m' else 0
+                ax.plot(ode['time_s'], (ode[col]+height_shift-offset)*scale, ':',
+                        label=r'$\mathrm{MATLAB}$', zorder=4)
+            axis(ax, label)
+        axes[0].legend(frameon=False, ncol=3 if args.ode else 2); save(fig, name)
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.4))
     for ax in axes:
         ax.fill_between(c['sim_time_s']-g['sim_time_s'][0], c['force_min_N'], c['force_max_N'],
                         step='pre', alpha=0.2, color='#1764a0', label=r'$f_{\min/\max}$')
         ax.plot(t, force, label=r'$f_{\mathrm{contact}}$')
-        ax.plot(t, g['wrench_z'], '--', label=r'$\hat f_O$')
-        ax.plot(t, g['force_command_N'], '-.', label=r'$f_c$')
-        ax.axhline(10, color='k', linestyle=':', label=r'$f_d$'); axis(ax, r'$f\;[\mathrm{N}]$')
-    axes[0].set(ylim=(9.5, 10.5), title=r'$0\leq t\leq36\,\mathrm{s}$'); axes[0].legend(frameon=False, ncol=3)
+        if ode is not None:
+            ax.plot(t, g['force_measured_N'], '--', label=r'$f_m$')
+            ax.plot(ode['time_s'], ode['force_N'], ':', label=r'$f_{\mathrm{ODE}}$')
+        else:
+            ax.plot(t, g['wrench_z'], '--', label=r'$\hat f_O$')
+            ax.plot(t, g['force_command_N'], '-.', label=r'$f_c$')
+        ax.axhline(10, color='k', linestyle=':', label=r'$f_d$')
+        axis(ax, r'$f\;[\mathrm{N}]$')
+    axes[0].set(title=r'$0\leq t\leq36\,\mathrm{s}$')
+    if ode is None:
+        axes[0].set_ylim(9.5, 10.5)
+    else:
+        axes[0].set_ylim(min(9.5, float(force.min())-0.05), max(10.5, float(ode['force_N'].max())+0.05))
+    axes[0].legend(frameon=False, ncol=3, fontsize=6 if args.ode else None)
     axes[1].set(xlim=(0, 2), title=r'$0\leq t\leq2\,\mathrm{s}$'); save(fig, 'contact_force')
-    fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
-    for ax, col, label in zip(axes, ['upx', 'upz'], [r'$u_x\;[\mathrm{m/s^2}]$', r'$u_z\;[\mathrm{m/s^2}]$']):
-        ax.plot(t, g[col]); axis(ax, label)
+    channels = [('upx', r'$u_x\;[\mathrm{m/s^2}]$'), ('upz', r'$u_z\;[\mathrm{m/s^2}]$')]
+    if ode is not None:
+        channels += [('force_x_command_N', r'$F_{c,x}\;[\mathrm{N}]$'),
+                     ('force_z_command_N', r'$F_{c,z}\;[\mathrm{N}]$')]
+    fig, axes = plt.subplots(len(channels), 1, figsize=(3.5, 1.4*len(channels)))
+    for ax, (col, label) in zip(axes, channels):
+        ax.plot(t, g[col])
+        axis(ax, label)
     save(fig, 'control_input')
-    for name, prefix, symbol, unit in [('joint_position', 'q', 'q', r'\mathrm{rad}'),
+    if ode is not None:
+        fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.4))
+        for ax in axes:
+            for column, label, style in [('bar_theta_rad', r'$\bar\theta$', '-'),
+                                         ('hat_theta_rad', r'$\hat\theta$', '--'),
+                                         ('beta_rad', r'$\beta$', '-.')]:
+                ax.plot(t, np.rad2deg(g[column]), style, label=label)
+            ax.plot(ode['time_s'], np.rad2deg(ode['bar_theta_rad']), ':',
+                    label=r'$\bar\theta_{\mathrm{ODE}}$', zorder=4)
+            axis(ax, r'$\mathrm{Angle}\;[{}^\circ]$')
+        axes[0].legend(frameon=False, ncol=4)
+        axes[1].set_xlim(0, 3)
+        save(fig, 'adaptation')
+    for name, joint_column, symbol, unit in [('joint_position', 'q', 'q', r'\mathrm{rad}'),
         ('joint_velocity', 'dq', r'\dot q', r'\mathrm{rad/s}'), ('joint_torque', 'tau', r'\tau', r'\mathrm{N\,m}')]:
         fig, axes = plt.subplots(4, 2, figsize=(7.16, 5.6))
         for i, ax in enumerate(axes.flat[:7], 1):
-            ax.plot(t, g[f'{prefix}{i}'], label=rf'${symbol}_{{c,{i}}}$' if prefix=='tau' else rf'${symbol}_{i}$')
-            if prefix=='tau':
+            ax.plot(t, g[f'{joint_column}{i}'], label=rf'${symbol}_{{c,{i}}}$' if joint_column=='tau' else rf'${symbol}_{i}$')
+            if joint_column=='tau':
                 ax.plot(t, g[f'total{i}'], '--', label=rf'$\tau_{{\mathrm{{total}},{i}}}$'); ax.legend(frameon=False)
             axis(ax, rf'${symbol}_{i}\;[{unit}]$')
         axes.flat[7].set_visible(False); save(fig, name)
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
     for i in (1, 3, 5, 6, 7):
         axes[0].plot(t, 1e3*(g[f'q{i}']-g[f'q{i}'][0]), label=rf'$e_{{q,{i}}}$')
-    axis(axes[0], r'$e_q\;[\mathrm{mrad}]$'); axes[0].legend(frameon=False, ncol=5)
+    axis(axes[0], r'$e_q\;[\mathrm{mrad}]$')
+    axes[0].legend(frameon=False, ncol=3 if args.ode else 5)
     axes[1].plot(t, g['sigma']); axis(axes[1], r'$\sigma_{\min}(A)$'); save(fig, 'posture')
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
     axes[0].plot(t, 1e6*(target_z-g['pz_m'])); axis(axes[0], r'$\delta\;[\mathrm{\mu m}]$')
@@ -84,7 +127,7 @@ def main():
     replay = np.empty(len(times), dtype=g.dtype)
     for col in g.dtype.names:
         replay[col] = np.interp(times, t, g[col])
-    _, frames, centers = kinematics(args.run, replay)
+    _, frames, centers = kinematics(args.run, replay, prefix)
     points = np.stack([frames[f'fr3_link{i}'][:, :3, 3] for i in range(9)], axis=1)
     fk_error = max(float(np.abs(centers[:, index]-replay[col]).max()) for index, col in [(0, 'px_m'), (2, 'pz_m')])
     assert fk_error < 1e-7
@@ -107,9 +150,9 @@ def main():
         surface[0] = ax.plot_surface(*(sphere+centers[k, :, None, None]), color='#cf792c')
         label.set_text(rf'$t={times[k]:.1f}\;\mathrm{{s}}$')
         return arm, stem, label
-    frame(60); fig.savefig(args.figures/'scene.png', dpi=180)
+    frame(60); fig.savefig(output('scene.png'), dpi=180)
     animation = FuncAnimation(fig, frame, frames=len(times), interval=100, blit=False)
-    temporary = args.figures/'motion.tmp.gif'; path = args.figures/'motion.gif'
+    temporary = output('motion.tmp.gif'); path = output('motion.gif')
     animation.save(temporary, writer=PillowWriter(fps=10)); temporary.replace(path); plt.close(fig)
     with Image.open(path) as im:
         for i in range(im.n_frames):
@@ -117,7 +160,7 @@ def main():
         assert im.n_frames == 121
         media = {'frames': im.n_frames, 'size': list(im.size), 'playback_speed': 3,
                  'kinematics_max_error_m': fk_error, 'source': str(args.run), 'figures': files}
-    (args.figures/'media_validation.json').write_text(json.dumps(media, indent=2)+'\n')
+    output('media_validation.json').write_text(json.dumps(media, indent=2)+'\n')
     print(json.dumps(media, indent=2))
 
 

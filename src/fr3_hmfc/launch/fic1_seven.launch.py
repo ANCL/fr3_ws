@@ -68,6 +68,14 @@ def sphere_initial_pose(robot, q0, tool, config, initial_force):
 
 def setup(context):
     output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
+    iac1 = LaunchConfiguration('iac1').perform(context).lower() == 'true'
+    sphere = LaunchConfiguration('spherical_tool').perform(context).lower() == 'true'
+    contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
+    backend = LaunchConfiguration('backend').perform(context)
+    if iac1 and not (sphere and contact and backend == 'gazebo'):
+        raise ValueError('IAC1 requires spherical-tool contact in Gazebo')
+    prefix = 'iac1' if iac1 else 'fic1'
+    controller = f'{prefix}_controller'
     output.mkdir(parents=True, exist_ok=True)
     step = float(LaunchConfiguration('physics_step').perform(context))
     if not 0 < step <= 0.001:
@@ -77,8 +85,7 @@ def setup(context):
     description = str(Path(get_package_share_directory('franka_description')) / 'robots/fr3/fr3.urdf.xacro')
     mappings = {'hand': 'false', 'connected_to': '', 'include_self_collision_geometry': 'false'}
     bare = xacro.process_file(description, mappings={**mappings, 'no_prefix': 'true'}).toxml()
-    (output / 'fic1_model.urdf').write_text(bare)
-    sphere = LaunchConfiguration('spherical_tool').perform(context).lower() == 'true'
+    (output / f'{prefix}_model.urdf').write_text(bare)
     robot_description = str(package / 'config/fr3_sphere.urdf.xacro') if sphere else description
     robot = ET.fromstring(xacro.process_file(robot_description, mappings=mappings).toxml())
     tool = sphere_parameters(robot) if sphere else {}
@@ -88,7 +95,7 @@ def setup(context):
             for key in ('name', 'link'):
                 if element.get(key, '').startswith('fr3_'):
                     element.set(key, element.get(key)[4:])
-        (output / 'fic1_loaded_model.urdf').write_text(ET.tostring(loaded, encoding='unicode'))
+        (output / f'{prefix}_loaded_model.urdf').write_text(ET.tostring(loaded, encoding='unicode'))
     for link in robot.findall('link'):
         for collision in link.findall('collision'):
             link.remove(collision)
@@ -100,7 +107,6 @@ def setup(context):
     anchor = ET.SubElement(robot, 'joint', name='fic1_world_joint', type='fixed')
     ET.SubElement(anchor, 'parent', link='world')
     ET.SubElement(anchor, 'child', link='fr3_link0')
-    backend = LaunchConfiguration('backend').perform(context)
     if backend not in ('gazebo', 'hardware'):
         raise ValueError('backend must be gazebo or hardware')
     if sphere and backend != 'gazebo':
@@ -116,7 +122,6 @@ def setup(context):
         robot.append(control)
         control.find('hardware/plugin').text = 'fr3_hmfc/Fic1SevenHardware'
     q0 = [0, config['q2_initial'], 0, config['q4_initial'], 0, math.pi/2, 0]
-    contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
     initial_force = float(config['initial_preload']) if contact else 0.0
     if sphere:
         q0 = sphere_initial_pose(robot, q0, tool, config, initial_force)
@@ -128,39 +133,39 @@ def setup(context):
         ET.SubElement(control.find('hardware'), 'param', name='initial_normal_force').text = str(initial_force)
     params = {
         'controller_manager': {'ros__parameters': {'update_rate': config['control_rate'],
-            'fic1_controller': {'type': 'fr3_hmfc/Fic1SevenController'},
+            controller: {'type': 'fr3_hmfc/Fic1SevenController'},
             'joint_state_broadcaster': {'type': 'joint_state_broadcaster/JointStateBroadcaster'}}},
-        'fic1_controller': {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0,
-            'initial_normal_force': initial_force, 'normal_position': config['plane_z']+tool.get('radius', 0)}},
+        controller: {'ros__parameters': {'output_dir': str(output), 'desired_force': 10.0 if contact else 0.0,
+            'iac1': iac1, 'initial_normal_force': initial_force, 'normal_position': config['plane_z']+tool.get('radius', 0)}},
     }
-    (output / 'fic1_controllers.yaml').write_text(yaml.safe_dump(params))
+    (output / f'{prefix}_controllers.yaml').write_text(yaml.safe_dump(params))
     if backend == 'hardware':
         urdf = ET.tostring(robot, encoding='unicode')
-        (output / 'fic1_robot.urdf').write_text(urdf)
+        (output / f'{prefix}_robot.urdf').write_text(urdf)
         if LaunchConfiguration('connect').perform(context).lower() != 'true':
             return []
         if not LaunchConfiguration('robot_ip').perform(context):
             raise ValueError('robot_ip is required for a hardware connection')
         return [Node(package='controller_manager', executable='ros2_control_node',
-                     parameters=[params['controller_manager']['ros__parameters'], str(output / 'fic1_controllers.yaml')]),
+                     parameters=[params['controller_manager']['ros__parameters'], str(output / f'{prefix}_controllers.yaml')]),
                 Node(package='robot_state_publisher', executable='robot_state_publisher',
                      parameters=[{'robot_description': urdf}]),
                 Node(package='controller_manager', executable='spawner',
-                     arguments=['joint_state_broadcaster', 'fic1_controller', '--activate-as-group'])]
+                     arguments=['joint_state_broadcaster', controller, '--activate-as-group'])]
     gazebo = ET.SubElement(robot, 'gazebo')
     plugin = ET.SubElement(gazebo, 'plugin', filename='gz_ros2_control-system',
                            name='gz_ros2_control::GazeboSimROS2ControlPlugin')
-    ET.SubElement(plugin, 'parameters').text = str(output / 'fic1_controllers.yaml')
+    ET.SubElement(plugin, 'parameters').text = str(output / f'{prefix}_controllers.yaml')
     plugin = ET.SubElement(gazebo, 'plugin',
         filename=str(Path(get_package_prefix('fr3_hmfc')) / 'lib/libfic1_seven_contact.so'),
         name='fr3_hmfc::Fic1SevenContact')
-    ET.SubElement(plugin, 'model_urdf').text = str(output / 'fic1_model.urdf')
+    ET.SubElement(plugin, 'model_urdf').text = str(output / f'{prefix}_model.urdf')
     ET.SubElement(plugin, 'contact_enabled').text = str(contact).lower()
     ET.SubElement(plugin, 'tool_tcp_z').text = str(tool.get('tcp_z', 0))
     ET.SubElement(plugin, 'sphere_radius').text = str(tool.get('radius', 0))
-    ET.SubElement(plugin, 'output_file').text = str(output / 'fic1_contact.csv')
+    ET.SubElement(plugin, 'output_file').text = str(output / f'{prefix}_contact.csv')
     urdf = ET.tostring(robot, encoding='unicode')
-    (output / 'fic1_robot.urdf').write_text(urdf)
+    (output / f'{prefix}_robot.urdf').write_text(urdf)
     world = f'''<sdf version="1.9"><world name="fic1">
       <physics name="fic1_physics" type="ignored"><max_step_size>{step}</max_step_size>
         <real_time_factor>1</real_time_factor></physics><gravity>0 0 -9.81</gravity>
@@ -173,18 +178,19 @@ def setup(context):
         <link name="surface"><visual name="plane"><geometry><box><size>0.7 0.45 0.04</size></box></geometry>
           <material><diffuse>0.3 0.5 0.6 1</diffuse></material></visual></link></model>
       </world></sdf>'''
-    (output / 'fic1_world.sdf').write_text(world)
-    (output / 'fic1_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact,
+    (output / f'{prefix}_world.sdf').write_text(world)
+    (output / f'{prefix}_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact,
         'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force,
-        'spherical_tool': sphere, 'tool': tool, 'q_initial': q0}, indent=2))
+        'spherical_tool': sphere, 'tool': tool, 'q_initial': q0,
+        **({'controller': 'iac1'} if iac1 else {})}, indent=2))
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     gz = ExecuteProcess(cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) +
-                        [str(output / 'fic1_world.sdf')], output='screen')
+                        [str(output / f'{prefix}_world.sdf')], output='screen')
     spawn = Node(package='ros_gz_sim', executable='create',
-                 arguments=['-world', 'fic1', '-name', 'fic1_fr3', '-file', str(output / 'fic1_robot.urdf')])
+                 arguments=['-world', 'fic1', '-name', 'fic1_fr3', '-file', str(output / f'{prefix}_robot.urdf')])
     spawner = Node(package='controller_manager', executable='spawner',
-                   arguments=['joint_state_broadcaster', 'fic1_controller', '--activate-as-group',
+                   arguments=['joint_state_broadcaster', controller, '--activate-as-group',
                               '--controller-manager-timeout', '60'], output='screen')
     return [gz,
         Node(package='robot_state_publisher', executable='robot_state_publisher',
@@ -199,6 +205,7 @@ def generate_launch_description():
         DeclareLaunchArgument('output_dir', default_value=str(Path.cwd() / 'results/fic1_fr3_offline_hardware/gazebo')),
         DeclareLaunchArgument('backend', default_value='gazebo'),
         DeclareLaunchArgument('spherical_tool', default_value='false'),
+        DeclareLaunchArgument('iac1', default_value='false'),
         DeclareLaunchArgument('contact', default_value='true'),
         DeclareLaunchArgument('robot_ip', default_value=''),
         DeclareLaunchArgument('connect', default_value='false'),

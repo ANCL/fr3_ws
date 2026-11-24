@@ -1,4 +1,5 @@
 #pragma once
+#include "fr3_hmfc/iac1_estimator.hpp"
 #include <Eigen/Dense>
 #include <franka_hardware/model.hpp>
 #include <franka/robot_state.h>
@@ -16,6 +17,8 @@ inline double smooth(double t) {
 }
 struct SevenOutput {
   V7 raw, gravity, u;
+  V7 tangent_basis = V7::Zero();
+  V7 coriolis;
   Eigen::Vector3d p, v;
   Eigen::Vector2d pd, vd;
   M7 mass, a;
@@ -23,7 +26,8 @@ struct SevenOutput {
 };
 inline SevenOutput seven_control(const franka_hardware::Model& model,
     const franka::RobotState& state, const V7& hold, double t, double fd = 10,
-    double initial_force = 0, double normal_position = 0.2) {
+    double initial_force = 0, double normal_position = 0.2,
+    Iac1Estimator* estimator = nullptr, double dt = 0) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -37,6 +41,7 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
   const J67 j = Eigen::Map<const J67>(ja.data());
   o.p = {pa[12], pa[13], pa[14]}; o.v = j.topRows<3>() * dq;
   o.gravity = Eigen::Map<const V7>(ga.data());
+  o.coriolis = Eigen::Map<const V7>(ca.data());
   o.a.setZero(); o.a.row(0) = j.row(0); o.a.row(1) = j.row(2);
   for (int k=0; k<5; ++k) o.a(k+2, held[k]) = 1;
   const Eigen::JacobiSVD<M7> svd(o.a);
@@ -63,9 +68,17 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
                                          25*(o.pd-Eigen::Vector2d(o.p.x(),o.p.z())));
   for (int k=0; k<5; ++k) o.u[k+2] = 100*(hold[held[k]]-q[held[k]])-20*dq[held[k]];
   V7 bias = V7::Zero(); bias[0]=jd.x(); bias[1]=jd.z();
-  o.force_command = (1-smooth(t))*initial_force + smooth(t)*fd;
-  o.raw = Eigen::Map<const V7>(ca.data()) + o.mass*o.a.partialPivLu().solve(o.u-bias)
-          - j.row(2).transpose()*o.force_command;
+  const auto mapping = o.a.partialPivLu();
+  const double startup = smooth(t);
+  o.force_command = (1-startup)*initial_force + startup*fd;
+  o.raw = o.coriolis + o.mass*mapping.solve(o.u-bias) - j.row(2).transpose()*o.force_command;
+  if (estimator) {
+    o.tangent_basis = mapping.solve(V7::Unit(0));
+    estimator->sample(o.mass * o.tangent_basis, dq, dt);
+    const double theta = estimator->bar_theta;
+    o.raw += startup*fd*(std::sin(theta)*j.row(0).transpose()
+                         + (1-std::cos(theta))*j.row(2).transpose());
+  }
   if (!o.raw.allFinite()) throw std::runtime_error("Nonfinite seven-axis command");
   return o;
 }

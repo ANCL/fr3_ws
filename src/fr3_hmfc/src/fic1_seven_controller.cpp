@@ -14,6 +14,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     auto_declare<double>("desired_force", 10);
     auto_declare<double>("initial_normal_force", 0);
     auto_declare<double>("normal_position", 0.2);
+    auto_declare<bool>("iac1", false);
     return controller_interface::CallbackReturn::SUCCESS;
   }
   controller_interface::InterfaceConfiguration command_interface_configuration() const override {
@@ -33,18 +34,22 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     fd_ = get_node()->get_parameter("desired_force").as_double();
     initial_force_=get_node()->get_parameter("initial_normal_force").as_double();
     normal_position_=get_node()->get_parameter("normal_position").as_double();
+    iac1_=get_node()->get_parameter("iac1").as_bool();
+    prefix_=iac1_ ? "iac1" : "fic1";
     if (!std::isfinite(normal_position_)) return controller_interface::CallbackReturn::ERROR;
     if (!std::isfinite(initial_force_) || initial_force_<0 || initial_force_>10) return controller_interface::CallbackReturn::ERROR;
     if (!std::isfinite(fd_) || fd_<0 || fd_>10) return controller_interface::CallbackReturn::ERROR;
     // Bounded preallocation; disk I/O is performed by the executor timer only.
     rows_.resize(40010); written_=0; count_.store(0); done_.store(false); marker_=false;
     if (!output_.empty()) {
-      log_.open(output_+"/fic1_controller.csv");
+      log_.open(output_+"/"+prefix_+"_controller.csv");
       if (!log_) return controller_interface::CallbackReturn::ERROR;
       log_ << std::setprecision(17) << "sim_time_s,time_s,period_s,px_m,pz_m,vx_mps,vz_mps,pdx_m,pdz_m,vdx_mps,vdz_mps";
       for (const auto& s : {"q", "dq", "tau", "raw", "total", "effort"})
         for(int i=1;i<=7;++i) log_ << ',' << s << i;
-      log_ << ",upx,upz,sigma,model_q_error,model_time_error_s,wrench_x,wrench_y,wrench_z,compute_us,limited,force_command_N,command_state_error_Nm\n";
+      log_ << ",upx,upz,sigma,model_q_error,model_time_error_s,wrench_x,wrench_y,wrench_z,compute_us,limited,force_command_N,command_state_error_Nm";
+      if (iac1_) log_ << ",hat_theta_rad,beta_rad,bar_theta_rad,force_measured_N,force_x_command_N,force_z_command_N";
+      log_ << '\n';
       timer_ = get_node()->create_wall_timer(std::chrono::milliseconds(50), [this] { drain(); });
     }
     return controller_interface::CallbackReturn::SUCCESS;
@@ -82,7 +87,8 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
       const double age=now-state.time.toSec();
       if (mismatch>1e-9 || age< -1e-6 || age>0.0011) throw std::runtime_error("Stale Franka model/state snapshot");
       const double command_state_error=(Eigen::Map<const V7>(state.tau_J_d.data())-previous_tau_).cwiseAbs().maxCoeff();
-      const auto o=seven_control(*snapshot_.model,state,hold_,t,fd_,initial_force_,normal_position_);
+      const auto o=seven_control(*snapshot_.model,state,hold_,t,fd_,initial_force_,normal_position_,
+                                  iac1_ ? &estimator_ : nullptr, dt);
       if (t>1 && o.p.z()>normal_position_+0.002 && fd_>0) throw std::runtime_error("Contact lost");
       const V7 raw=o.raw+(1-smooth(t))*initial_residual_;
       V7 tau=raw; bool limited=false;
@@ -91,6 +97,14 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
         const double change=1000*dt;
         tau[i]=std::clamp(tau[i],previous_tau_[i]-change,previous_tau_[i]+change);
         limited |= std::abs(tau[i]-raw[i])>1e-10;
+      }
+      double measured_force=0;
+      if (iac1_) {
+        measured_force=Eigen::Map<const Eigen::Vector3d>(state.O_F_ext_hat_K.data()).norm();
+        const double drift=o.tangent_basis.dot(tau-o.coriolis);
+        if (!std::isfinite(measured_force) || !std::isfinite(drift))
+          throw std::runtime_error("Nonfinite IAC1 force or momentum drift");
+        estimator_.set_drift(drift, measured_force);
       }
       for (int i=0;i<7;++i) if (!command_interfaces_[i].set_value(tau[i]))
         throw std::runtime_error("Effort write failed");
@@ -104,6 +118,12 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
                    group==4?tau[i]+o.gravity[i]:state_interfaces_[3*i+2].get_optional().value();
         for(double value : {o.u[0],o.u[1],o.sigma,mismatch,age,state.O_F_ext_hat_K[0],state.O_F_ext_hat_K[1],state.O_F_ext_hat_K[2],
             std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-wall).count(),double(limited),o.force_command,command_state_error}) row[k++]=value;
+        if (iac1_) {
+          const double s=smooth(t), theta=estimator_.bar_theta;
+          for (double value : {estimator_.hat_theta, estimator_.beta, theta, measured_force,
+                               s*fd_*std::sin(theta), -(1-s)*initial_force_-s*fd_*std::cos(theta)})
+            row[k++]=value;
+        }
         count_.store(index+1,std::memory_order_release);
         if(t>=36) done_.store(true);
       }
@@ -111,7 +131,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     } catch (const std::exception& e) {
       // Controller manager deactivates an ERROR controller; backend supplies gravity during release.
       for(auto& command:command_interfaces_) (void)command.set_value(0.0);
-      RCLCPP_ERROR(get_node()->get_logger(),"FIC1: %s",e.what());
+      RCLCPP_ERROR(get_node()->get_logger(),"%s: %s",prefix_.c_str(),e.what());
       return controller_interface::return_type::ERROR;
     }
   }
@@ -129,18 +149,21 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     const auto count=count_.load(std::memory_order_acquire);
     while(written_<count) {
       const auto& row=rows_[written_++];
-      for(size_t i=0;i<row.size();++i) log_ << (i?",":"") << row[i];
+      const size_t columns=iac1_ ? row.size() : row.size()-6;
+      for(size_t i=0;i<columns;++i) log_ << (i?",":"") << row[i];
       log_ << '\n';
     }
     log_.flush();
-    if(done_.load(std::memory_order_acquire) && written_==count_.load(std::memory_order_acquire) && !marker_) { std::ofstream(output_+"/fic1_complete.txt") << "36 s completed\n"; marker_=true; }
+    if(done_.load(std::memory_order_acquire) && written_==count_.load(std::memory_order_acquire) && !marker_) { std::ofstream(output_+"/"+prefix_+"_complete.txt") << "36 s completed\n"; marker_=true; }
   }
   FrankaSnapshot snapshot_;
+  Iac1Estimator estimator_;
   V7 hold_,initial_residual_,previous_tau_;
-  std::vector<std::array<double,65>> rows_;
+  std::vector<std::array<double,71>> rows_;
   std::atomic<size_t> count_{0}; std::atomic<bool> done_{false};
   size_t written_=0; bool marker_=false, first_cycle_=true;
-  std::ofstream log_; std::string output_; rclcpp::TimerBase::SharedPtr timer_;
+  std::ofstream log_; std::string output_,prefix_; rclcpp::TimerBase::SharedPtr timer_;
+  bool iac1_=false;
   double start_=0,previous_time_=0,fd_=10,initial_force_=0,normal_position_=0.2;
   const std::array<double,7> effort_{87,87,87,87,12,12,12}, speed_{2.62,2.62,2.62,2.62,5.26,4.18,5.26};
   const std::array<double,7> lower_{-2.9007,-1.8361,-2.9007,-3.077,-2.8763,0.4398,-3.0508};

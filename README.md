@@ -12,8 +12,9 @@ This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104
 | FIC1 FR3 −20° | Joints 2/4 active, five ideal locks, unilateral compliant flange–plane contact | Independent Gazebo physics compared with the MATLAB rigid ODE |
 | Seven-axis FIC1 | Seven active joints, five controlled posture coordinates, compliant flange contact | Same controller plugin and gravity-free torque contract for Gazebo and real-backend configuration |
 | FIC1 spherical tool | Seven active joints, rigid ball and stem, compliant sphere–plane contact | Loaded TCP control, physical contact and tool/wrist clearance |
+| IAC1 spherical tool −20° | Same seven-axis spherical tool and compliant contact as FIC1 | Online normal estimation and comparison with the MATLAB rigid ODE |
 
-The FIC1 package is isolated under `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
+The FIC1 and IAC1 implementations share `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
 
 ## Quick start
 
@@ -65,10 +66,19 @@ ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py
 
 Append `rviz:=false 'gz_args:=-r -s empty.sdf'` for the headless impedance example. The baseline environment uses domain 83, localhost discovery and its dedicated Gazebo partition.
 
+Run IAC1 with a −20° initial normal error.
+
+```bash
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc iac1_sphere.launch.py gui:=true output_dir:="$PWD/results/iac1_sphere_gui_manual"
+```
+
+See the [IAC1 spherical-tool guide](docs/iac1-fr3-20deg.md) for reproduction and plotting commands.
+
 ## Project structure
 
 ```text
-src/fr3_hmfc/                 FIC1 controller, physical-time adapter, contact system and launch
+src/fr3_hmfc/                 FIC1/IAC1 controller, physical-time adapter, contact system and launch
 src/franka_ros2/              Pinned official ROS 2 stack and existing visualization patch
 src/franka_description/       Official FR3 geometry and inertias
 src/libfranka/                Official offline model library
@@ -86,6 +96,7 @@ evidence/                    Original platform verification and pinned source re
 
 ## Simulation guides
 
+- [IAC1 spherical tool −20°: contact, estimation and MATLAB comparison](docs/iac1-fr3-20deg.md)
 - [FIC1 rigid spherical tool: contact, validation and preview](docs/sphere-tool.md)
 - [Seven-axis FIC1 and offline FR3 hardware adaptation](docs/fic1-offline-hardware.md)
 
@@ -95,6 +106,10 @@ evidence/                    Original platform verification and pinned source re
 - [Original deployment plan](docs/handoff/1119-1-deployment/PLAN.md) and [progress](docs/handoff/1119-1-deployment/PROGRESS.md)
 
 ## Simulation results
+
+### IAC1 spherical tool −20°
+
+Both 36 s Gazebo runs maintained sphere–plane contact. The −20° angle error stayed within ±1° from 1.58 s, compared with 1.43 s in the MATLAB ODE. From 8 s, the main run differed from the ODE by at most 15.6 μm in position and 13.3 μm/s in velocity. [Full results](docs/iac1-fr3-20deg.md)
 
 ### FIC1 rigid spherical tool
 
@@ -167,13 +182,14 @@ The [saved visualization patch](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee
 
 | Simulation | Case and timing | Run command | Output directory | Results |
 | --- | --- | --- | --- | --- |
+| IAC1 spherical tool | −20° initial error, 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --iac1 --output results/iac1_repeat` | `results/iac1_repeat/` | [ODE comparison](docs/iac1-fr3-20deg.md#validation-and-results) |
 | FIC1 spherical tool | Seven active joints; 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [Accepted run](results/fic1_spherical_tool/final/fic1_validation.json) |
 | Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |
 | FIC1 half-step run | Same control and reference, 50 μs physics | `python3 scripts/fic1_run.py --physics-step 0.00005 --output results/fic1_half_repeat` | `results/fic1_half_repeat/` | [Accepted half-step run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json) |
 | Official joint impedance | Seven-axis FR3 without a gripper, free-space motion | `ros2 launch franka_gazebo_bringup gazebo_franka_arm_example_controller.launch.py controller:=joint_impedance_example_controller` | `evidence/ros-logs/` | [Baseline report](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/impedance.json) |
 
-Controller experiment data belong in `results/<experiment>/`, post-processing scripts in `scripts/`, and bilingual reports, figures and animations in `docs/`. `results/`, `evidence/` and `patches/` are local, Git-ignored directories. Data links point to the fixed historical commit, while figures and animations remain in the current documentation. The build reads [config/build-packages.txt](config/build-packages.txt) and creates `evidence/` for its log. The quick-start restore command retrieves the archived comparison reference. To retrieve all archived data and patches into a fresh checkout, run:
+Controller experiment data belong in `results/<experiment>/`, post-processing scripts in `scripts/`, and bilingual reports, figures and animations in `docs/`. `results/`, `evidence/` and `patches/` are local, Git-ignored directories. Historical data links point to a fixed commit. New runs generate local data, and figures and animations remain in the current documentation. The build reads [config/build-packages.txt](config/build-packages.txt) and creates `evidence/` for its log. The quick-start restore command retrieves the archived comparison reference. To retrieve all archived data and patches into a fresh checkout, run:
 
 ```bash
 git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results evidence patches

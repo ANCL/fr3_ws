@@ -1,0 +1,32 @@
+{
+  "frames": 121,
+  "size": [
+    1920,
+    1440
+  ],
+  "playback_speed": 3,
+  "kinematics_max_error_m": 2.220446049250313e-16,
+  "source": "results/iac1_fr3_20deg/gazebo",
+  "figures": [
+    "docs/figures/iac1_fr3_20deg/iac1_position.png",
+    "docs/figures/iac1_fr3_20deg/iac1_position.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_velocity.png",
+    "docs/figures/iac1_fr3_20deg/iac1_velocity.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_contact_force.png",
+    "docs/figures/iac1_fr3_20deg/iac1_contact_force.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_control_input.png",
+    "docs/figures/iac1_fr3_20deg/iac1_control_input.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_adaptation.png",
+    "docs/figures/iac1_fr3_20deg/iac1_adaptation.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_joint_position.png",
+    "docs/figures/iac1_fr3_20deg/iac1_joint_position.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_joint_velocity.png",
+    "docs/figures/iac1_fr3_20deg/iac1_joint_velocity.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_joint_torque.png",
+    "docs/figures/iac1_fr3_20deg/iac1_joint_torque.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_posture.png",
+    "docs/figures/iac1_fr3_20deg/iac1_posture.pdf",
+    "docs/figures/iac1_fr3_20deg/iac1_clearance.png",
+    "docs/figures/iac1_fr3_20deg/iac1_clearance.pdf"
+  ]
+}
