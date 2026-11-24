@@ -107,13 +107,35 @@ evidence/                    Original platform verification and pinned source re
 
 ## Simulation results
 
-### IAC1 spherical tool −20°
+### FR3 spherical-tool contact
 
-Both 36 s Gazebo runs maintained sphere–plane contact. The −20° angle error stayed within ±1° from 1.58 s, compared with 1.43 s in the MATLAB ODE. From 8 s, the main run differed from the ODE by at most 15.6 μm in position and 13.3 μm/s in velocity. [Full results](docs/iac1-fr3-20deg.md)
+Both controllers maintained contact throughout the 36 s trajectory. In the 50 μs runs, FIC1 produced a 9.73–10.1 N reaction range and a 3.10 μm final tangential error. IAC1 produced a 9.18–10.1 N reaction range and a 3.12 μm final tangential error. Its effective normal error started at −20° and stayed within ±1° from 1.58 s, compared with 1.43 s in the MATLAB ODE.
 
-### FIC1 rigid spherical tool
+[FIC1 report](docs/sphere-tool.md) · [IAC1 report](docs/iac1-fr3-20deg.md)
 
-The approved 20 mm radius ball is fixed 80 mm from the flange, with its mass and TCP included in the seven-axis model. Both 36 s runs passed at 50/25 μs physics: main-run force is 9.73–10.1 N, final tangential error is 3.10 μm, and the paired trajectories differ by at most 0.874 μm. Minimum flange/stem clearances are 79.6/22.1 mm; a bound covering motion between mesh samples gives at least 36.4 mm distal clearance. All seven axes passed their limits with zero limiting and separation. [Bilingual report and curves](docs/sphere-tool.md) · [actual Gazebo contact](docs/figures/fic1_spherical_tool/gazebo_contact_closeup.png) · [main validation](results/fic1_spherical_tool/final/fic1_validation.json).
+| Signal | FIC1 | IAC1 −20° |
+| --- | --- | --- |
+| Ball-center position | ![FIC1 Ball-center position](docs/figures/fic1_spherical_tool/position.png) | ![IAC1 Ball-center position](docs/figures/iac1_fr3_20deg/iac1_position.png) |
+| Contact force | ![FIC1 Contact force](docs/figures/fic1_spherical_tool/contact_force.png) | ![IAC1 Contact force](docs/figures/iac1_fr3_20deg/iac1_contact_force.png) |
+
+![IAC1 effective angle, internal angle and momentum correction](docs/figures/iac1_fr3_20deg/iac1_adaptation.png)
+
+#### Full curves and replays
+
+| Signal | FIC1 | IAC1 −20° |
+| --- | --- | --- |
+| Ball-center position | [PNG](docs/figures/fic1_spherical_tool/position.png) · [PDF](docs/figures/fic1_spherical_tool/position.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_position.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_position.pdf) |
+| Ball-center velocity | [PNG](docs/figures/fic1_spherical_tool/velocity.png) · [PDF](docs/figures/fic1_spherical_tool/velocity.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_velocity.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_velocity.pdf) |
+| Contact force | [PNG](docs/figures/fic1_spherical_tool/contact_force.png) · [PDF](docs/figures/fic1_spherical_tool/contact_force.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_contact_force.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_contact_force.pdf) |
+| Control input | [PNG](docs/figures/fic1_spherical_tool/control_input.png) · [PDF](docs/figures/fic1_spherical_tool/control_input.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_control_input.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_control_input.pdf) |
+| Seven-axis torque | [PNG](docs/figures/fic1_spherical_tool/joint_torque.png) · [PDF](docs/figures/fic1_spherical_tool/joint_torque.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_joint_torque.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_joint_torque.pdf) |
+| Seven-axis velocity | [PNG](docs/figures/fic1_spherical_tool/joint_velocity.png) · [PDF](docs/figures/fic1_spherical_tool/joint_velocity.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_joint_velocity.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_joint_velocity.pdf) |
+| Seven-axis position | [PNG](docs/figures/fic1_spherical_tool/joint_position.png) · [PDF](docs/figures/fic1_spherical_tool/joint_position.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_joint_position.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_joint_position.pdf) |
+| Posture and task mapping | [PNG](docs/figures/fic1_spherical_tool/posture.png) · [PDF](docs/figures/fic1_spherical_tool/posture.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_posture.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_posture.pdf) |
+| Compression and clearance | [PNG](docs/figures/fic1_spherical_tool/clearance.png) · [PDF](docs/figures/fic1_spherical_tool/clearance.pdf) | [PNG](docs/figures/iac1_fr3_20deg/iac1_clearance.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_clearance.pdf) |
+| Adaptive parameters | — | [PNG](docs/figures/iac1_fr3_20deg/iac1_adaptation.png) · [PDF](docs/figures/iac1_fr3_20deg/iac1_adaptation.pdf) |
+| Gazebo contact scene | [PNG](docs/figures/fic1_spherical_tool/gazebo_contact_closeup.png) | [PNG](docs/figures/iac1_fr3_20deg/iac1_gazebo_contact.png) |
+| Measured-state replay | [GIF](docs/figures/fic1_spherical_tool/motion.gif) | [GIF](docs/figures/iac1_fr3_20deg/iac1_motion.gif) |
 
 ### Seven-axis FIC1 offline hardware adaptation
 
@@ -126,40 +148,7 @@ The local backend supplies gravity once, publishes physical `robot_time`, preser
 
 On 2026-11-21, the independent MATLAB ODE and both complete Gazebo runs passed the planned comparison checks. FIC1 uses the true normal, $k_p=25$, $k_v=22$, $k_f=0$, a 10 N reaction target and the original 36 s quintic trajectory. Its starting position is $[0.450,0,0.200]^T$ m and final target is $[0.750,0,0.200]^T$ m. The −20° label identifies the MATLAB comparison scenario; FIC1's geometry is known.
 
-| Metric against MATLAB ODE | 100 μs physics | 50 μs physics |
-| --- | ---: | ---: |
-| Maximum Cartesian position difference (mm) | 0.0574 | 0.0558 |
-| Maximum Cartesian velocity difference (mm/s) | 0.672 | 0.491 |
-| Maximum force difference after 50 ms (N) | 0.0593 | 0.0292 |
-
-The 181 dynamics/control checks differed by at most $4.62\times10^{-13}$. Each Gazebo run contains 36,001 synchronous 1 ms controller samples. The main run maintained positive contact, ended with 0.00446 mm tangential error and 10.0 N reaction, and stayed inside the active-joint limits. The two physics steps differed by at most 2.11 μm in position. Exact sample counts, versions, identifiers and raw evidence retain full precision.
-
-![FIC1 Gazebo versus ODE](docs/figures/fic1_fr3_20deg/fic1_comparison.png)
-
-[Measured-state animation](docs/figures/fic1_fr3_20deg/fic1_motion.gif) · [All required curves and vector PDFs](docs/fic1-fr3-20deg.md#results-and-preview) · [Main validation](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [Source/data manifest](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json)
-
-The compliant plant uses a frictionless point–plane spring and damper, with 9.98 N initial preload. Native Gazebo dynamics integrate the torque-driven robot. The contact point uses physical joint states to retain precision at low speed, and the controller uses a synchronous physical-time state. The [guide](docs/fic1-fr3-20deg.md) explains these implementation choices and the differences from the rigid ODE.
-
-#### Result figures and animation
-
-The figures provide PNG previews and vector PDFs for manuscript layout. FIC1 uses a known normal and fixed gains; the curves describe joints 2/4 and the contact process.
-
-| Quantity | Preview | Vector figure |
-| --- | --- | --- |
-| Position tracking | [PNG](docs/figures/fic1_fr3_20deg/fic1_position.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_position.pdf) |
-| Velocity tracking | [PNG](docs/figures/fic1_fr3_20deg/fic1_velocity.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_velocity.pdf) |
-| Contact-force tracking | [PNG](docs/figures/fic1_fr3_20deg/fic1_contact_force.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_contact_force.pdf) |
-| Acceleration command | [PNG](docs/figures/fic1_fr3_20deg/fic1_acceleration_command.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_acceleration_command.pdf) |
-| Cartesian force command | [PNG](docs/figures/fic1_fr3_20deg/fic1_cartesian_force.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_cartesian_force.pdf) |
-| Joint torque | [PNG](docs/figures/fic1_fr3_20deg/fic1_joint_torque.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_joint_torque.pdf) |
-| Joint velocity | [PNG](docs/figures/fic1_fr3_20deg/fic1_joint_velocity.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_joint_velocity.pdf) |
-| Joint position | [PNG](docs/figures/fic1_fr3_20deg/fic1_joint_position.png) | [PDF](docs/figures/fic1_fr3_20deg/fic1_joint_position.pdf) |
-
-![Scene reconstructed from measured states](docs/figures/fic1_fr3_20deg/fic1_scene.png)
-
-![Animation of the measured Gazebo trajectory](docs/figures/fic1_fr3_20deg/fic1_motion.gif)
-
-The scene and GIF reconstruct the full 36 s trajectory from measured Gazebo joint states and contact force. Sources are the [controller CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_controller.csv), [contact CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_contact.csv) and [MATLAB ODE CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/reference/fic1_ode.csv). The [plotting script](scripts/fic1_plot.py) generates the figures and animation; the [comparison script](scripts/fic1_compare.py) generates the acceptance reports.
+The 100 μs and 50 μs runs differed from the ODE in position by at most 0.0574 mm and 0.0558 mm, respectively. [Ideal-lock benchmark results, figures and replay](docs/fic1-fr3-20deg.md#results-and-preview).
 
 ### Official baseline
 

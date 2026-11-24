@@ -107,13 +107,35 @@ evidence/                    原基础平台验证及固定版本记录
 
 ## 仿真结果
 
-### IAC1 球形工具 −20°
+### FR3 球头接触
 
-两组 36 s Gazebo 运行均持续保持球头接触。初始角误差 −20° 在 1.58 s 后保持在 ±1° 内，MATLAB ODE 为 1.43 s。8 s 后，主运行与 ODE 的位置最大差为 15.6 μm，速度最大差为 13.3 μm/s。[完整结果](iac1-fr3-20deg.md)
+两种控制器均完成 36 s 轨迹并持续保持接触。50 μs 主运行中，FIC1 的反力范围为 9.73–10.1 N，最终切向误差为 3.10 μm。IAC1 的反力范围为 9.18–10.1 N，最终切向误差为 3.12 μm。初始 −20° 的有效法向误差在 1.58 s 后保持在 ±1° 内，MATLAB ODE 为 1.43 s。
 
-### FIC1 刚性球形工具
+[FIC1 完整报告](sphere-tool.md) · [IAC1 完整报告](iac1-fr3-20deg.md)
 
-已审核的半径20 mm球头固定在距法兰80 mm处，七轴模型包含工具质量和球心 TCP。50/25 μs物理步长的两次36 s运行均通过验收：主实验接触力9.73–10.1 N，最终切向误差3.10 μm，两步长轨迹最大差0.874 μm。最小法兰/杆间隙为79.6/22.1 mm，覆盖网格采样间运动的末端间隙下界为36.4 mm。七轴限值检查均通过，限幅与离面均为零。[双语报告与曲线](sphere-tool.md) · [实际 Gazebo 接触场景](../figures/fic1_spherical_tool/gazebo_contact_closeup.png) · [主实验验收](../../results/fic1_spherical_tool/final/fic1_validation.json)。
+| 信号 | FIC1 | IAC1 −20° |
+| --- | --- | --- |
+| 球心位置 | ![FIC1 球心位置](../figures/fic1_spherical_tool/position.png) | ![IAC1 球心位置](../figures/iac1_fr3_20deg/iac1_position.png) |
+| 接触力 | ![FIC1 接触力](../figures/fic1_spherical_tool/contact_force.png) | ![IAC1 接触力](../figures/iac1_fr3_20deg/iac1_contact_force.png) |
+
+![IAC1 有效角、内部角与动量修正](../figures/iac1_fr3_20deg/iac1_adaptation.png)
+
+#### 完整曲线与回放
+
+| 信号 | FIC1 | IAC1 −20° |
+| --- | --- | --- |
+| 球心位置 | [PNG](../figures/fic1_spherical_tool/position.png) · [PDF](../figures/fic1_spherical_tool/position.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_position.png) · [PDF](../figures/iac1_fr3_20deg/iac1_position.pdf) |
+| 球心速度 | [PNG](../figures/fic1_spherical_tool/velocity.png) · [PDF](../figures/fic1_spherical_tool/velocity.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_velocity.png) · [PDF](../figures/iac1_fr3_20deg/iac1_velocity.pdf) |
+| 接触力 | [PNG](../figures/fic1_spherical_tool/contact_force.png) · [PDF](../figures/fic1_spherical_tool/contact_force.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_contact_force.png) · [PDF](../figures/iac1_fr3_20deg/iac1_contact_force.pdf) |
+| 控制输入 | [PNG](../figures/fic1_spherical_tool/control_input.png) · [PDF](../figures/fic1_spherical_tool/control_input.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_control_input.png) · [PDF](../figures/iac1_fr3_20deg/iac1_control_input.pdf) |
+| 七轴力矩 | [PNG](../figures/fic1_spherical_tool/joint_torque.png) · [PDF](../figures/fic1_spherical_tool/joint_torque.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_joint_torque.png) · [PDF](../figures/iac1_fr3_20deg/iac1_joint_torque.pdf) |
+| 七轴速度 | [PNG](../figures/fic1_spherical_tool/joint_velocity.png) · [PDF](../figures/fic1_spherical_tool/joint_velocity.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_joint_velocity.png) · [PDF](../figures/iac1_fr3_20deg/iac1_joint_velocity.pdf) |
+| 七轴位置 | [PNG](../figures/fic1_spherical_tool/joint_position.png) · [PDF](../figures/fic1_spherical_tool/joint_position.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_joint_position.png) · [PDF](../figures/iac1_fr3_20deg/iac1_joint_position.pdf) |
+| 姿态与任务映射 | [PNG](../figures/fic1_spherical_tool/posture.png) · [PDF](../figures/fic1_spherical_tool/posture.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_posture.png) · [PDF](../figures/iac1_fr3_20deg/iac1_posture.pdf) |
+| 压入与间隙 | [PNG](../figures/fic1_spherical_tool/clearance.png) · [PDF](../figures/fic1_spherical_tool/clearance.pdf) | [PNG](../figures/iac1_fr3_20deg/iac1_clearance.png) · [PDF](../figures/iac1_fr3_20deg/iac1_clearance.pdf) |
+| 自适应参数 | — | [PNG](../figures/iac1_fr3_20deg/iac1_adaptation.png) · [PDF](../figures/iac1_fr3_20deg/iac1_adaptation.pdf) |
+| Gazebo 接触场景 | [PNG](../figures/fic1_spherical_tool/gazebo_contact_closeup.png) | [PNG](../figures/iac1_fr3_20deg/iac1_gazebo_contact.png) |
+| 关节状态回放 | [GIF](../figures/fic1_spherical_tool/motion.gif) | [GIF](../figures/iac1_fr3_20deg/iac1_motion.gif) |
 
 ### 七轴 FIC1 离线实机适配
 
@@ -126,40 +148,7 @@ evidence/                    原基础平台验证及固定版本记录
 
 2026-11-21 独立 MATLAB ODE 与两次完整 Gazebo 实验通过了预设验收。FIC1 使用真实法向，$k_p=25$、$k_v=22$、$k_f=0$，目标反力 10 N，保留原 36 s 五次轨迹。末端从 $[0.450,0,0.200]^T$ m 出发，目标为 $[0.750,0,0.200]^T$ m。−20°标识 MATLAB 对比工况，FIC1 采用已知几何。
 
-| 相对 MATLAB ODE 的指标 | 100 μs 物理步长 | 50 μs 物理步长 |
-| --- | ---: | ---: |
-| 最大笛卡尔位置差（mm） | 0.0574 | 0.0558 |
-| 最大笛卡尔速度差（mm/s） | 0.672 | 0.491 |
-| 50 ms 后最大力差（N） | 0.0593 | 0.0292 |
-
-181 个动力学及控制律核对点的最大绝对差为 $4.62\times10^{-13}$。每次 Gazebo 实验含 36,001 个同步 1 ms 控制器样本。主实验全程正接触，最终切向误差为 0.00446 mm、反力为 10.0 N，活动关节状态和力矩满足限制。两种物理步长间最大位置差为 2.11 μm。精确样本数、软件版本、标识和原始数据保留完整精度。
-
-![FIC1 Gazebo 与 ODE 对比](../figures/fic1_fr3_20deg/fic1_comparison.png)
-
-[测量状态动画](../figures/fic1_fr3_20deg/fic1_motion.gif) · [完整曲线与矢量 PDF](fic1-fr3-20deg.md#仿真结果与预览) · [主实验验收](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) · [源码与数据清单](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json)
-
-柔顺被控对象采用无摩擦点平面弹簧阻尼接触，初始预载为 9.98 N。Gazebo 物理引擎对力矩驱动机器人进行独立积分。接触点采用物理关节状态保留低速精度，控制器使用同步物理时间。[详细文档](fic1-fr3-20deg.md)说明这些实现选择与刚性 ODE 的差异。
-
-#### 结果图表与动画
-
-下列图表提供 PNG 预览和用于论文排版的矢量 PDF。FIC1 使用已知法向和固定增益，图表对应关节 2/4 的运动与接触过程。
-
-| 检查量 | 预览 | 矢量图 |
-| --- | --- | --- |
-| 位置跟踪 | [PNG](../figures/fic1_fr3_20deg/fic1_position.png) | [PDF](../figures/fic1_fr3_20deg/fic1_position.pdf) |
-| 速度跟踪 | [PNG](../figures/fic1_fr3_20deg/fic1_velocity.png) | [PDF](../figures/fic1_fr3_20deg/fic1_velocity.pdf) |
-| 接触力跟踪 | [PNG](../figures/fic1_fr3_20deg/fic1_contact_force.png) | [PDF](../figures/fic1_fr3_20deg/fic1_contact_force.pdf) |
-| 加速度控制输入 | [PNG](../figures/fic1_fr3_20deg/fic1_acceleration_command.png) | [PDF](../figures/fic1_fr3_20deg/fic1_acceleration_command.pdf) |
-| 笛卡尔力控制输入 | [PNG](../figures/fic1_fr3_20deg/fic1_cartesian_force.png) | [PDF](../figures/fic1_fr3_20deg/fic1_cartesian_force.pdf) |
-| 关节力矩 | [PNG](../figures/fic1_fr3_20deg/fic1_joint_torque.png) | [PDF](../figures/fic1_fr3_20deg/fic1_joint_torque.pdf) |
-| 关节速度 | [PNG](../figures/fic1_fr3_20deg/fic1_joint_velocity.png) | [PDF](../figures/fic1_fr3_20deg/fic1_joint_velocity.pdf) |
-| 关节位置 | [PNG](../figures/fic1_fr3_20deg/fic1_joint_position.png) | [PDF](../figures/fic1_fr3_20deg/fic1_joint_position.pdf) |
-
-![测量状态重建场景](../figures/fic1_fr3_20deg/fic1_scene.png)
-
-![Gazebo 测量轨迹动画](../figures/fic1_fr3_20deg/fic1_motion.gif)
-
-场景与 GIF 根据 Gazebo 实测关节状态和接触力重建，覆盖完整 36 s 轨迹。原始数据为[控制器 CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_controller.csv)和[接触 CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_contact.csv)，对比基准为 [MATLAB ODE CSV](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/reference/fic1_ode.csv)；[绘图脚本](../../scripts/fic1_plot.py)生成图表与动画，[比较脚本](../../scripts/fic1_compare.py)生成验收报告。
+100 μs 和 50 μs 主、半步长运行相对 ODE 的全程最大位置差分别为 0.0574 mm 和 0.0558 mm。[理想锁轴基准结果、完整曲线与回放](fic1-fr3-20deg.md#仿真结果与预览)。
 
 ### 官方基础平台
 
