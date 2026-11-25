@@ -1,0 +1,2051 @@
+{
+  "calibration": {
+    "tangent_inertia_kg": 1.466956280547501,
+    "analytic_ac1e2_gain": 5.515156794835474,
+    "calibrated_ac1e2_gain": 5.515156959593307,
+    "ideal_decay_per_s": 2.0,
+    "perturbation_time_s": 2,
+    "perturbation_deg": -1,
+    "fit_window_s": [
+      2.5,
+      3.5
+    ],
+    "decay_per_s": {
+      "iac1e2": 1.9990181654247576,
+      "ac1e2": 1.9664081893980392
+    },
+    "relative_rate_difference": 0.016312996345278052
+  },
+  "ode_limits": {
+    "position_m": 0.001,
+    "velocity_mps": 0.005,
+    "reaction_N": 0.5,
+    "angle_deg": 1
+  },
+  "cases": {
+    "ac1e2_0deg": {
+      "matlab": {
+        "passed": true,
+        "samples": 18001,
+        "force_min_N": 9.980000000000002,
+        "force_max_N": 10.609697337367393,
+        "residual_inf": [
+          4.054968641138516e-15,
+          1.0658141036401503e-14,
+          5.329070518200751e-15
+        ],
+        "config": {
+          "controller": "ac1e2",
+          "initial_angle_deg": 0,
+          "ac1e2_gain": 5.515156959593307,
+          "kp": 25,
+          "kv": 22,
+          "kf": 1,
+          "fd": 10,
+          "gamma_i": 0.2,
+          "initial_normal_force": 9.98,
+          "tool": {
+            "tcp_z": 0.08,
+            "radius": 0.02,
+            "mass": 0.15000000000000002,
+            "com_z": 0.06499999999999999,
+            "ixx": 0.00010471666666666667,
+            "izz": 1.76e-05
+          },
+          "startup_s": 1,
+          "duration": 36,
+          "matlab_version": "26.2.0.3433840 (R2026b) Update 1",
+          "axes": 7
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 9.064710282072326,
+            "1": 4.265474655430955,
+            "2": 0.32214060007911943
+          },
+          "one_degree_s": 1.574,
+          "max_magnitude_deg": 11.889948803456726,
+          "positive_overshoot_deg": 11.889948803456726,
+          "peak_magnitude_time_s": 0.428,
+          "sector_edge_samples": 0
+        }
+      },
+      "gazebo": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 5e-05,
+          "force_all_min_N": 9.725785142183767,
+          "force_all_max_N": 10.637202332873352,
+          "force_final_N": 9.999428653117457,
+          "force_estimate_after_2s_max_error_N": 0.002707850514557464,
+          "position_all_max_error_m": 0.10000022635994953,
+          "position_after_8s_max_error_m": 1.000604517057521e-05,
+          "velocity_after_8s_max_error_mps": 6.545559100771827e-08,
+          "position_final_error_m": 9.999648531968676e-06,
+          "tangential_final_error_m": 6.631269022783215e-08,
+          "sphere_compression_max_m": 1.0637122612122685e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07955590519136313,
+          "stem_clearance_physics_min_m": 0.022095379467420323,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129236887995392,
+            "fr3_link5": 0.16541157723090927,
+            "fr3_link6": 0.09156046653452121,
+            "fr3_link7": 0.03710771679476399
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0013384132665663683,
+          "distal_mesh_clearance_continuous_lower_m": 0.03576930352819762,
+          "posture_max_error_rad": 0.04893336696942622,
+          "sigma_min": 0.1163106763967786,
+          "posture_after_startup_max_error_rad": 0.0054396377902367985,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 163.289,
+          "compute_max_us": 4332.891,
+          "forward_kinematics_max_error_m": 2.220446049250313e-16,
+          "contact_model_position_max_error_m": 6.969040193316456e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -0.0006033966277084596,
+              "position_max_rad": 2.745915283727668e-07,
+              "speed_max_radps": 0.0015737002977003057,
+              "command_max_Nm": 0.03513531097369734,
+              "total_max_Nm": 0.03513531097369723,
+              "rate_max_Nmps": 0.2688814982225249,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.2860752648917448,
+              "position_max_rad": 1.0249658242100237,
+              "speed_max_radps": 0.23580649933609893,
+              "command_max_Nm": 7.499571148600061,
+              "total_max_Nm": 43.5455089757143,
+              "rate_max_Nmps": 11.122160819589933,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -5.992848967670409e-07,
+              "position_max_rad": 0.0009173506389761698,
+              "speed_max_radps": 0.0023621905173107404,
+              "command_max_Nm": 0.03736618563528676,
+              "total_max_Nm": 0.7764588812968476,
+              "rate_max_Nmps": 0.31623722607146887,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207612575323,
+              "position_max_rad": -0.7693889686912083,
+              "speed_max_radps": 0.39283635772068404,
+              "command_max_Nm": 4.370628159555364,
+              "total_max_Nm": 15.907366048261299,
+              "rate_max_Nmps": 4.6896370191835635,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -0.005154297889291024,
+              "position_max_rad": 3.31609694171116e-06,
+              "speed_max_radps": 0.01283840725734722,
+              "command_max_Nm": 0.013111423573806616,
+              "total_max_Nm": 0.7762213354941551,
+              "rate_max_Nmps": 0.0738910006565073,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5707944899185962,
+              "position_max_rad": 1.6027358971951375,
+              "speed_max_radps": 0.07612702341357565,
+              "command_max_Nm": 0.6981382392009687,
+              "total_max_Nm": 1.439249953680978,
+              "rate_max_Nmps": 1.1540636782407616,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -0.04893340304186439,
+              "position_max_rad": 1.5496425752383153e-05,
+              "speed_max_radps": 0.12400098538548504,
+              "command_max_Nm": 0.0012201658197219692,
+              "total_max_Nm": 0.035446892253692186,
+              "rate_max_Nmps": 0.02003128738774645,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 0.0001400521695129741,
+            "velocity_mps": 0.0006516848396157491,
+            "reaction_N": 0.25421486036927554,
+            "angle_deg": 0.04685407593188273
+          },
+          "after_startup": {
+            "position_m": 1.0006046495853536e-05,
+            "velocity_mps": 6.545561752384009e-08,
+            "reaction_N": 0.000801403260911826,
+            "angle_deg": 0.003962936407137019
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 0.0002179603257352336,
+            "q4": 0.0003374377261844419,
+            "dq2": 0.0008770124889239672,
+            "dq4": 0.0015261182184441169,
+            "total2": 0.018740127789026673,
+            "total4": 0.012538820816283547
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 9.079872898374925,
+            "1": 4.250091548496745,
+            "2": 0.3181776636719824
+          },
+          "one_degree_s": 1.571,
+          "max_magnitude_deg": 11.936665153050154,
+          "positive_overshoot_deg": 11.936665153050154,
+          "peak_magnitude_time_s": 0.427,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 2.5e-05,
+          "force_all_min_N": 9.850982552946965,
+          "force_all_max_N": 10.637422964672183,
+          "force_final_N": 9.999428654089948,
+          "force_estimate_after_2s_max_error_N": 0.0027238883945965853,
+          "position_all_max_error_m": 0.10000010961727021,
+          "position_after_8s_max_error_m": 1.0005927939622067e-05,
+          "velocity_after_8s_max_error_mps": 6.021858014497282e-08,
+          "position_final_error_m": 9.999645231540232e-06,
+          "tangential_final_error_m": 6.581296307928142e-08,
+          "sphere_compression_max_m": 1.0637337946678427e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07955593163092584,
+          "stem_clearance_physics_min_m": 0.02209541152937139,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129235617662103,
+            "fr3_link5": 0.1654116040890521,
+            "fr3_link6": 0.09156048860286387,
+            "fr3_link7": 0.03710773734241429
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0013385571542140512,
+          "distal_mesh_clearance_continuous_lower_m": 0.035769180188200245,
+          "posture_max_error_rad": 0.04894425853149849,
+          "sigma_min": 0.11631066655112941,
+          "posture_after_startup_max_error_rad": 0.005439969058545991,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 154.698,
+          "compute_max_us": 2742.112,
+          "forward_kinematics_max_error_m": 1.1102230246251565e-16,
+          "contact_model_position_max_error_m": 3.4848036028489737e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -0.0006034937298620542,
+              "position_max_rad": 2.7415345425595937e-07,
+              "speed_max_radps": 0.0015739741201212703,
+              "command_max_Nm": 0.03513755146964403,
+              "total_max_Nm": 0.03513755146964397,
+              "rate_max_Nmps": 0.24354950469288747,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.286075257301368,
+              "position_max_rad": 1.024965865630339,
+              "speed_max_radps": 0.23582046283168517,
+              "command_max_Nm": 7.499571162159359,
+              "total_max_Nm": 43.54550935360636,
+              "rate_max_Nmps": 5.293347527620891,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -6.000228736923247e-07,
+              "position_max_rad": 0.0009174958168312149,
+              "speed_max_radps": 0.0023626002683431453,
+              "command_max_Nm": 0.0373685336412296,
+              "total_max_Nm": 0.7764588945562507,
+              "rate_max_Nmps": 0.2639236994356396,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207068259193,
+              "position_max_rad": -0.7693888922895427,
+              "speed_max_radps": 0.39286115441974107,
+              "command_max_Nm": 4.3706281265043705,
+              "total_max_Nm": 15.907363840286148,
+              "rate_max_Nmps": 4.690257053569176,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -0.005155337607380346,
+              "position_max_rad": 3.336801569026127e-06,
+              "speed_max_radps": 0.01284130041746018,
+              "command_max_Nm": 0.013112289798583261,
+              "total_max_Nm": 0.7762213195309372,
+              "rate_max_Nmps": 0.07389368456220395,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5707954240815953,
+              "position_max_rad": 1.6027425903461585,
+              "speed_max_radps": 0.07614416956047487,
+              "command_max_Nm": 0.6981495062969522,
+              "total_max_Nm": 1.4392615128448059,
+              "rate_max_Nmps": 1.1541857143102507,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -0.048944267548983574,
+              "position_max_rad": 1.5524726848573004e-05,
+              "speed_max_radps": 0.12403298620210845,
+              "command_max_Nm": 0.0012202388447125766,
+              "total_max_Nm": 0.03543636707946322,
+              "rate_max_Nmps": 0.0095332386840543,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 0.00014303714368582552,
+            "velocity_mps": 0.0006633097795711998,
+            "reaction_N": 0.1290174493933236,
+            "angle_deg": 0.04898441103243378
+          },
+          "after_startup": {
+            "position_m": 1.0005929259577617e-05,
+            "velocity_mps": 6.021859482007474e-08,
+            "reaction_N": 0.0008089538746105518,
+            "angle_deg": 0.003949763927200478
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 0.00022250804705081784,
+            "q4": 0.00034506981755821897,
+            "dq2": 0.0008911205919887866,
+            "dq4": 0.001551339874451052,
+            "total2": 0.018875529376039424,
+            "total4": 0.012626579787060166
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 9.08227883262504,
+            "1": 4.250562781959194,
+            "2": 0.31819083615191895
+          },
+          "one_degree_s": 1.571,
+          "max_magnitude_deg": 11.938779593042227,
+          "positive_overshoot_deg": 11.938779593042227,
+          "peak_magnitude_time_s": 0.427,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step_difference": {
+        "position_m": 4.2545950211864586e-06,
+        "angle_deg": 0.0024391566588359836,
+        "reaction": {
+          "full": {
+            "peak_N": 0.11754307348216742,
+            "rms_N": 0.0010376647149799914
+          },
+          "first_second": {
+            "peak_N": 0.11754307348216742,
+            "rms_N": 0.006225801754658724
+          },
+          "after_first_second": {
+            "peak_N": 0.00011431189541966091,
+            "rms_N": 9.855163037088273e-06
+          }
+        },
+        "passed": true
+      }
+    },
+    "ac1e2_20deg": {
+      "matlab": {
+        "passed": true,
+        "samples": 18001,
+        "force_min_N": 9.709998467178659,
+        "force_max_N": 10.000000000028136,
+        "residual_inf": [
+          3.9067870032799545e-15,
+          1.0658141036401503e-14,
+          5.329070518200751e-15
+        ],
+        "config": {
+          "controller": "ac1e2",
+          "initial_angle_deg": -20,
+          "ac1e2_gain": 5.515156959593307,
+          "kp": 25,
+          "kv": 22,
+          "kf": 1,
+          "fd": 10,
+          "gamma_i": 0.2,
+          "initial_normal_force": 9.98,
+          "tool": {
+            "tcp_z": 0.08,
+            "radius": 0.02,
+            "mass": 0.15000000000000002,
+            "com_z": 0.06499999999999999,
+            "ixx": 0.00010471666666666667,
+            "izz": 1.76e-05
+          },
+          "startup_s": 1,
+          "duration": 36,
+          "matlab_version": "26.2.0.3433840 (R2026b) Update 1",
+          "axes": 7
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": -10.874944387982312,
+            "1": -1.1575081273028553,
+            "2": -0.10505999133846966
+          },
+          "one_degree_s": 1.066,
+          "max_magnitude_deg": 20.000000000000007,
+          "positive_overshoot_deg": 2.4825528003886954e-11,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "gazebo": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 5e-05,
+          "force_all_min_N": 9.709451461661759,
+          "force_all_max_N": 10.067065448452508,
+          "force_final_N": 9.999428653093902,
+          "force_estimate_after_2s_max_error_N": 0.008378364154793871,
+          "position_all_max_error_m": 0.10000022635970272,
+          "position_after_8s_max_error_m": 1.7287613125492304e-05,
+          "velocity_after_8s_max_error_mps": 1.6964177797629313e-05,
+          "position_final_error_m": 9.999648531862074e-06,
+          "tangential_final_error_m": 6.631269089396596e-08,
+          "sphere_compression_max_m": 1.0047527711581905e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07952033574595119,
+          "stem_clearance_physics_min_m": 0.022087210929565004,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.1712923688801919,
+            "fr3_link5": 0.16539203315215478,
+            "fr3_link6": 0.09147651632904868,
+            "fr3_link7": 0.037088488164021105
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0006848733296256236,
+          "distal_mesh_clearance_continuous_lower_m": 0.036403614834395484,
+          "posture_max_error_rad": 0.015784751257655705,
+          "sigma_min": 0.11631067639696259,
+          "posture_after_startup_max_error_rad": 0.0016566093440048828,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 163.08,
+          "compute_max_us": 6835.447,
+          "forward_kinematics_max_error_m": 0.0,
+          "contact_model_position_max_error_m": 3.873126259268389e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -2.3357414679108815e-09,
+              "position_max_rad": 0.00019850977882499886,
+              "speed_max_radps": 0.0005630183891724582,
+              "command_max_Nm": 0.02037772273443668,
+              "total_max_Nm": 0.020377722734436568,
+              "rate_max_Nmps": 0.26888145776326516,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.2860752648913462,
+              "position_max_rad": 1.0249658242092474,
+              "speed_max_radps": 0.1551948919859772,
+              "command_max_Nm": 7.499571148599897,
+              "total_max_Nm": 43.545508975707456,
+              "rate_max_Nmps": 11.122157982627423,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -0.0002958583291125068,
+              "position_max_rad": 7.548872122284121e-09,
+              "speed_max_radps": 0.0008292363103722291,
+              "command_max_Nm": 0.021993569038832178,
+              "total_max_Nm": 0.7764588812967937,
+              "rate_max_Nmps": 0.31623717848830346,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207612609895,
+              "position_max_rad": -0.7693889686926452,
+              "speed_max_radps": 0.2500278188524229,
+              "command_max_Nm": 4.370628159555986,
+              "total_max_Nm": 15.907366048259162,
+              "rate_max_Nmps": 1.9841032411620478,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -1.1041947784160536e-07,
+              "position_max_rad": 0.0014598815732812774,
+              "speed_max_radps": 0.004135649067201926,
+              "command_max_Nm": 0.006542693756989022,
+              "total_max_Nm": 0.7762213354936609,
+              "rate_max_Nmps": 0.04827488194353254,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5624304508232354,
+              "position_max_rad": 1.5708079356388711,
+              "speed_max_radps": 0.022700369607667557,
+              "command_max_Nm": 0.6282198013944434,
+              "total_max_Nm": 1.3509487533685816,
+              "rate_max_Nmps": 0.4248318856142626,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -1.7473067359396945e-07,
+              "position_max_rad": 0.0157847151884153,
+              "speed_max_radps": 0.043683203797929934,
+              "command_max_Nm": 0.0007128489044594952,
+              "total_max_Nm": 0.03544689225067744,
+              "rate_max_Nmps": 0.020031284373527507,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 2.271990908429155e-05,
+            "velocity_mps": 0.00016457061017747168,
+            "reaction_N": 0.25421469363192983,
+            "angle_deg": 0.02428992588541945
+          },
+          "after_startup": {
+            "position_m": 1.0006045527800719e-05,
+            "velocity_mps": 6.545563970695975e-08,
+            "reaction_N": 0.0037577832103643516,
+            "angle_deg": 0.0019839523535716726
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 3.160470436869289e-05,
+            "q4": 4.8765800395367265e-05,
+            "dq2": 0.00014059855101244967,
+            "dq4": 0.00024281129733427775,
+            "total2": 0.011703090243535996,
+            "total4": 0.006007850449694985
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": -10.89550050727493,
+            "1": -1.1539872289378363,
+            "2": -0.1065527034341768
+          },
+          "one_degree_s": 1.064,
+          "max_magnitude_deg": 20.0,
+          "positive_overshoot_deg": 0.0003652111038780174,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 2.5e-05,
+          "force_all_min_N": 9.709590194337057,
+          "force_all_max_N": 10.02432339682859,
+          "force_final_N": 9.999428654089956,
+          "force_estimate_after_2s_max_error_N": 0.008423461918546593,
+          "position_all_max_error_m": 0.10000010961728947,
+          "position_after_8s_max_error_m": 1.7277162334114908e-05,
+          "velocity_after_8s_max_error_mps": 1.695162941898204e-05,
+          "position_final_error_m": 9.999645231540232e-06,
+          "tangential_final_error_m": 6.581296307928142e-08,
+          "sphere_compression_max_m": 1.0014791518159205e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07952037287219399,
+          "stem_clearance_physics_min_m": 0.022087219573456857,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129235617662103,
+            "fr3_link5": 0.16539205973828375,
+            "fr3_link6": 0.09147660282659537,
+            "fr3_link7": 0.037088518305516294
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0006848660764874231,
+          "distal_mesh_clearance_continuous_lower_m": 0.036403652229028874,
+          "posture_max_error_rad": 0.01577364198452417,
+          "sigma_min": 0.11631066655112934,
+          "posture_after_startup_max_error_rad": 0.0016550583243488243,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000083276,
+          "compute_median_us": 154.489,
+          "compute_max_us": 1420.574,
+          "forward_kinematics_max_error_m": 5.551115123125783e-17,
+          "contact_model_position_max_error_m": 1.9367859521168818e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -1.567099294399254e-09,
+              "position_max_rad": 0.000198396089381468,
+              "speed_max_radps": 0.0005628029538129923,
+              "command_max_Nm": 0.020380047701054345,
+              "total_max_Nm": 0.02038004770105429,
+              "rate_max_Nmps": 0.12796708563218614,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.28607525730132977,
+              "position_max_rad": 1.024965865630339,
+              "speed_max_radps": 0.15520732031689194,
+              "command_max_Nm": 7.499571162159366,
+              "total_max_Nm": 43.545509353607805,
+              "rate_max_Nmps": 5.293346341346705,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -0.00029568844239298906,
+              "position_max_rad": 3.985996049062625e-09,
+              "speed_max_radps": 0.0008289181711714836,
+              "command_max_Nm": 0.0219960078277829,
+              "total_max_Nm": 0.7764588945563,
+              "rate_max_Nmps": 0.15050497723850645,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.015620706829285,
+              "position_max_rad": -0.7693888922895427,
+              "speed_max_radps": 0.25004962236808187,
+              "command_max_Nm": 4.370628126504374,
+              "total_max_Nm": 15.907363840286393,
+              "rate_max_Nmps": 1.9845831253650896,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -4.688173000215433e-08,
+              "position_max_rad": 0.0014590457075316227,
+              "speed_max_radps": 0.0041340781978003735,
+              "command_max_Nm": 0.006543717636903514,
+              "total_max_Nm": 0.7762213195308766,
+              "rate_max_Nmps": 0.04827940570398645,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.562435723245931,
+              "position_max_rad": 1.570807898535038,
+              "speed_max_radps": 0.02269128910139025,
+              "command_max_Nm": 0.6282334855377237,
+              "total_max_Nm": 1.3509654930232458,
+              "rate_max_Nmps": 0.42493697455563656,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -9.888691328348176e-08,
+              "position_max_rad": 0.015773632967553745,
+              "speed_max_radps": 0.043663635605607785,
+              "command_max_Nm": 0.0007129295997269172,
+              "total_max_Nm": 0.035436367079471905,
+              "rate_max_Nmps": 0.009533238684056854,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 2.1236385569569953e-05,
+            "velocity_mps": 8.921464999881884e-05,
+            "reaction_N": 0.12901727257163387,
+            "angle_deg": 0.02140800160055001
+          },
+          "after_startup": {
+            "position_m": 1.0005928295527244e-05,
+            "velocity_mps": 6.02186075415572e-08,
+            "reaction_N": 0.0037863704978065016,
+            "angle_deg": 0.0019903615386486113
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 3.64826505525051e-05,
+            "q4": 4.5615332553206045e-05,
+            "dq2": 0.00012985905063855885,
+            "dq4": 0.0002225154204230917,
+            "total2": 0.009483275882590902,
+            "total4": 0.006088908203922827
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": -10.89255654206092,
+            "1": -1.1532357034539058,
+            "2": -0.10651238371789977
+          },
+          "one_degree_s": 1.064,
+          "max_magnitude_deg": 20.0,
+          "positive_overshoot_deg": 0.00036516671689759185,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step_difference": {
+        "position_m": 4.236206446490834e-06,
+        "angle_deg": 0.00294869199422898,
+        "reaction": {
+          "full": {
+            "peak_N": 0.11754310330083051,
+            "rms_N": 0.0010377413026203836
+          },
+          "first_second": {
+            "peak_N": 0.11754310330083051,
+            "rms_N": 0.00622593352743277
+          },
+          "after_first_second": {
+            "peak_N": 0.00014659096140157146,
+            "rms_N": 1.461975881703103e-05
+          }
+        },
+        "passed": true
+      }
+    },
+    "iac1e2_0deg": {
+      "matlab": {
+        "passed": true,
+        "samples": 18001,
+        "force_min_N": 9.980000000000002,
+        "force_max_N": 9.999999999998149,
+        "residual_inf": [
+          4.588560434393152e-15,
+          1.0658141036401503e-14,
+          3.552713678800501e-15
+        ],
+        "config": {
+          "controller": "iac1e2",
+          "initial_angle_deg": 0,
+          "ac1e2_gain": 5.515156959593307,
+          "kp": 25,
+          "kv": 22,
+          "kf": 1,
+          "fd": 10,
+          "gamma_i": 0.2,
+          "initial_normal_force": 9.98,
+          "tool": {
+            "tcp_z": 0.08,
+            "radius": 0.02,
+            "mass": 0.15000000000000002,
+            "com_z": 0.06499999999999999,
+            "ixx": 0.00010471666666666667,
+            "izz": 1.76e-05
+          },
+          "startup_s": 1,
+          "duration": 36,
+          "matlab_version": "26.2.0.3433840 (R2026b) Update 1",
+          "axes": 7
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 0.0,
+            "1": 0.0,
+            "2": 0.0
+          },
+          "one_degree_s": 0.0,
+          "max_magnitude_deg": 0.0,
+          "positive_overshoot_deg": 0.0,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "gazebo": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 5e-05,
+          "force_all_min_N": 9.725785123062881,
+          "force_all_max_N": 10.067070306317671,
+          "force_final_N": 9.999438950621034,
+          "force_estimate_after_2s_max_error_N": 0.006229229396195635,
+          "position_all_max_error_m": 0.10000022635974114,
+          "position_after_8s_max_error_m": 1.5625541738491652e-05,
+          "velocity_after_8s_max_error_mps": 1.2869091086211947e-05,
+          "position_final_error_m": 1.0473988398677807e-05,
+          "tangential_final_error_m": 3.116994328644651e-06,
+          "sphere_compression_max_m": 1.0047532548768112e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.0795559051914253,
+          "stem_clearance_physics_min_m": 0.02209537946746931,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129523059852608,
+            "fr3_link5": 0.16541157723099564,
+            "fr3_link6": 0.09156046609179791,
+            "fr3_link7": 0.03710771679489555
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0007325524572829349,
+          "distal_mesh_clearance_continuous_lower_m": 0.03637516433761261,
+          "posture_max_error_rad": 7.893976829217157e-05,
+          "sigma_min": 0.1163130698752007,
+          "posture_after_startup_max_error_rad": 3.1005047480012034e-05,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 163.219,
+          "compute_max_us": 5375.903,
+          "forward_kinematics_max_error_m": 0.0,
+          "contact_model_position_max_error_m": 4.509073939562569e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -2.3357425190934296e-09,
+              "position_max_rad": 2.2506382761656793e-07,
+              "speed_max_radps": 2.187348319987503e-06,
+              "command_max_Nm": 0.025172771298847114,
+              "total_max_Nm": 0.025172771298846947,
+              "rate_max_Nmps": 0.268881466536956,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.28607526489155355,
+              "position_max_rad": 1.024956532491838,
+              "speed_max_radps": 0.1765693444493392,
+              "command_max_Nm": 7.499548721457342,
+              "total_max_Nm": 43.54543007330157,
+              "rate_max_Nmps": 11.122159500512641,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -5.719831464268208e-07,
+              "position_max_rad": 7.548861853808626e-09,
+              "speed_max_radps": 4.669363553699802e-06,
+              "command_max_Nm": 0.026903980095438998,
+              "total_max_Nm": 0.7764542229847095,
+              "rate_max_Nmps": 0.316237188806802,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207612576234,
+              "position_max_rad": -0.7694044611959729,
+              "speed_max_radps": 0.28546549882257105,
+              "command_max_Nm": 4.370610863639545,
+              "total_max_Nm": 15.907352284157145,
+              "rate_max_Nmps": 2.450667559761752,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -7.10214497416263e-07,
+              "position_max_rad": 3.3880644879395716e-06,
+              "speed_max_radps": 4.288711046755619e-05,
+              "command_max_Nm": 0.009077049041306426,
+              "total_max_Nm": 0.7762201309165514,
+              "rate_max_Nmps": 0.058827545110866124,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5707944899196185,
+              "position_max_rad": 1.5708362463031362,
+              "speed_max_radps": 0.0009866856178521533,
+              "command_max_Nm": 0.6477110638584174,
+              "total_max_Nm": 1.3777224795474874,
+              "rate_max_Nmps": 0.5979001977263193,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -7.897583821879161e-05,
+              "position_max_rad": 1.9071689901194696e-05,
+              "speed_max_radps": 0.0003578712638917864,
+              "command_max_Nm": 0.0008798165373229748,
+              "total_max_Nm": 0.035446892251331207,
+              "rate_max_Nmps": 0.020031285027140258,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 2.2679422400104732e-05,
+            "velocity_mps": 0.00016457064849665222,
+            "reaction_N": 0.25421487885136607,
+            "angle_deg": 0.0007250659625725043
+          },
+          "after_startup": {
+            "position_m": 1.5627689113023275e-05,
+            "velocity_mps": 1.1541631764188677e-06,
+            "reaction_N": 0.002838340289939012,
+            "angle_deg": 0.0003818438330208681
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 3.980712437329226e-05,
+            "q4": 6.112039076544562e-05,
+            "dq2": 0.00023030556605681263,
+            "dq4": 0.0003609395827121331,
+            "total2": 0.011703088938443074,
+            "total4": 0.005736204529037892
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 1.925390012792468e-05,
+            "1": 0.0007231341132026967,
+            "2": 0.00038221991486417145
+          },
+          "one_degree_s": 0.0,
+          "max_magnitude_deg": 0.0007250659625725043,
+          "positive_overshoot_deg": 0.0007250659625725043,
+          "peak_magnitude_time_s": 1.041,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 2.5e-05,
+          "force_all_min_N": 9.850982552946414,
+          "force_all_max_N": 10.0243281341628,
+          "force_final_N": 9.999438951990168,
+          "force_estimate_after_2s_max_error_N": 0.00626684284180179,
+          "position_all_max_error_m": 0.10000010961727021,
+          "position_after_8s_max_error_m": 1.5689996976258838e-05,
+          "velocity_after_8s_max_error_mps": 1.2885182632973038e-05,
+          "position_final_error_m": 1.0472590562497507e-05,
+          "tangential_final_error_m": 3.1122939672112437e-06,
+          "sphere_compression_max_m": 1.001479631690394e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.0795559316309229,
+          "stem_clearance_physics_min_m": 0.022095411529406306,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129521253064,
+            "fr3_link5": 0.16541160408905053,
+            "fr3_link6": 0.09156048832794289,
+            "fr3_link7": 0.03710773734234454
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.000732572330170969,
+          "distal_mesh_clearance_continuous_lower_m": 0.036375165012173576,
+          "posture_max_error_rad": 8.084807883936674e-05,
+          "sigma_min": 0.11631305562107876,
+          "posture_after_startup_max_error_rad": 3.1684068610193804e-05,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000083276,
+          "compute_median_us": 159.518,
+          "compute_max_us": 4389.183,
+          "forward_kinematics_max_error_m": 0.0,
+          "contact_model_position_max_error_m": 2.2545763334047564e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -1.5671001975741735e-09,
+              "position_max_rad": 2.2887625120190523e-07,
+              "speed_max_radps": 1.0407662769249978e-06,
+              "command_max_Nm": 0.025173074594658975,
+              "total_max_Nm": 0.02517307459465892,
+              "rate_max_Nmps": 0.15730946011967964,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.2860752573013679,
+              "position_max_rad": 1.024956591348191,
+              "speed_max_radps": 0.1765718097389442,
+              "command_max_Nm": 7.499548783331057,
+              "total_max_Nm": 43.545430642283534,
+              "rate_max_Nmps": 5.293347514162323,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -5.70997553183188e-07,
+              "position_max_rad": 3.98599291686399e-09,
+              "speed_max_radps": 2.221738349166004e-06,
+              "command_max_Nm": 0.02690431542942733,
+              "total_max_Nm": 0.7764542470362729,
+              "rate_max_Nmps": 0.1677630987191625,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207068259544,
+              "position_max_rad": -0.7694043549846121,
+              "speed_max_radps": 0.2854696750164158,
+              "command_max_Nm": 4.3706108566747846,
+              "total_max_Nm": 15.90734984720817,
+              "rate_max_Nmps": 2.4508196890282696,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -7.328425219140613e-07,
+              "position_max_rad": 3.4087520062101574e-06,
+              "speed_max_radps": 2.0406194203342065e-05,
+              "command_max_Nm": 0.00907711512103919,
+              "total_max_Nm": 0.7762201179992021,
+              "rate_max_Nmps": 0.058828510316209726,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5707954240815953,
+              "position_max_rad": 1.5708366573578243,
+              "speed_max_radps": 0.0004694774296038267,
+              "command_max_Nm": 0.647712858626809,
+              "total_max_Nm": 1.3777236266704334,
+              "rate_max_Nmps": 0.5978980777325832,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -8.085709606369116e-05,
+              "position_max_rad": 1.90986846499209e-05,
+              "speed_max_radps": 0.00022665799857965306,
+              "command_max_Nm": 0.0008798252521061131,
+              "total_max_Nm": 0.03543636707946762,
+              "rate_max_Nmps": 0.009533238684055615,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 2.3364761578584703e-05,
+            "velocity_mps": 0.00011104242661073483,
+            "reaction_N": 0.12901744880831245,
+            "angle_deg": 0.0007446848279361991
+          },
+          "after_startup": {
+            "position_m": 1.5691854312662228e-05,
+            "velocity_mps": 1.1722692803613605e-06,
+            "reaction_N": 0.002858580176171799,
+            "angle_deg": 0.00039268692688231526
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 4.055503166594532e-05,
+            "q4": 6.367673300422538e-05,
+            "dq2": 0.0002296682551314183,
+            "dq4": 0.00035997541484063256,
+            "total2": 0.007300427525862574,
+            "total4": 0.005777475539249011
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 1.9527093116907266e-05,
+            "1": 0.0007424679366300646,
+            "2": 0.00039307387488156636
+          },
+          "one_degree_s": 0.0,
+          "max_magnitude_deg": 0.0007446848279361991,
+          "positive_overshoot_deg": 0.0007446848279361991,
+          "peak_magnitude_time_s": 1.044,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step_difference": {
+        "position_m": 8.735211950339567e-07,
+        "angle_deg": 1.978030482690553e-05,
+        "reaction": {
+          "full": {
+            "peak_N": 0.11754309607798596,
+            "rms_N": 0.0010373980255117298
+          },
+          "first_second": {
+            "peak_N": 0.11754309607798596,
+            "rms_N": 0.006224190374937588
+          },
+          "after_first_second": {
+            "peak_N": 7.815756196727364e-05,
+            "rms_N": 1.0054352562078784e-05
+          }
+        },
+        "passed": true
+      }
+    },
+    "iac1e2_20deg": {
+      "matlab": {
+        "passed": true,
+        "samples": 18001,
+        "force_min_N": 9.493000377455495,
+        "force_max_N": 9.999999999998707,
+        "residual_inf": [
+          4.403161862898131e-15,
+          1.0658141036401503e-14,
+          7.105427357601002e-15
+        ],
+        "config": {
+          "controller": "iac1e2",
+          "initial_angle_deg": -20,
+          "ac1e2_gain": 5.515156959593307,
+          "kp": 25,
+          "kv": 22,
+          "kf": 1,
+          "fd": 10,
+          "gamma_i": 0.2,
+          "initial_normal_force": 9.98,
+          "tool": {
+            "tcp_z": 0.08,
+            "radius": 0.02,
+            "mass": 0.15000000000000002,
+            "com_z": 0.06499999999999999,
+            "ixx": 0.00010471666666666667,
+            "izz": 1.76e-05
+          },
+          "startup_s": 1,
+          "duration": 36,
+          "matlab_version": "26.2.0.3433840 (R2026b) Update 1",
+          "axes": 7
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": -12.264172321722791,
+            "1": -2.9212222511075834,
+            "2": -0.404717756948529
+          },
+          "one_degree_s": 1.546,
+          "max_magnitude_deg": 20.000000000000007,
+          "positive_overshoot_deg": 0.0,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "gazebo": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 5e-05,
+          "force_all_min_N": 9.50038828886092,
+          "force_all_max_N": 10.067065454571672,
+          "force_final_N": 9.999438950664441,
+          "force_estimate_after_2s_max_error_N": 0.011093641606064963,
+          "position_all_max_error_m": 0.1000002263596753,
+          "position_after_8s_max_error_m": 1.5623664043253357e-05,
+          "velocity_after_8s_max_error_mps": 2.453205956350822e-05,
+          "position_final_error_m": 1.0473988398704304e-05,
+          "tangential_final_error_m": 3.116994328644651e-06,
+          "sphere_compression_max_m": 1.0047527717965687e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07949610954382147,
+          "stem_clearance_physics_min_m": 0.022081597667805153,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129523059860208,
+            "fr3_link5": 0.16538199228571548,
+            "fr3_link6": 0.09141914946942192,
+            "fr3_link7": 0.03708130490910855
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0007385057694783286,
+          "distal_mesh_clearance_continuous_lower_m": 0.03634279913963022,
+          "posture_max_error_rad": 0.035104972765101154,
+          "sigma_min": 0.11631306987525944,
+          "posture_after_startup_max_error_rad": 0.005658314589114559,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 165.314,
+          "compute_max_us": 7044.484,
+          "forward_kinematics_max_error_m": 1.1102230246251565e-16,
+          "contact_model_position_max_error_m": 3.140324546846429e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -2.3357414084253388e-09,
+              "position_max_rad": 0.00043013243616629206,
+              "speed_max_radps": 0.0009835601679084839,
+              "command_max_Nm": 0.017496022816439312,
+              "total_max_Nm": 0.017496022816439256,
+              "rate_max_Nmps": 0.26888145367201816,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.28607526489132007,
+              "position_max_rad": 1.02495653249159,
+              "speed_max_radps": 0.13792795150310252,
+              "command_max_Nm": 7.4995487214580905,
+              "total_max_Nm": 43.5454300732993,
+              "rate_max_Nmps": 11.122157807255551,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -0.0006446752407043704,
+              "position_max_rad": 7.548877897912033e-09,
+              "speed_max_radps": 0.0014583484017622961,
+              "command_max_Nm": 0.018945408461644612,
+              "total_max_Nm": 0.7764542229846986,
+              "rate_max_Nmps": 0.31623717367670895,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207612610015,
+              "position_max_rad": -0.769404461196432,
+              "speed_max_radps": 0.2175873724874486,
+              "command_max_Nm": 4.370610863640214,
+              "total_max_Nm": 15.907352284157508,
+              "rate_max_Nmps": 1.45417394710856,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -1.1041945082398604e-07,
+              "position_max_rad": 0.00309130462694428,
+              "speed_max_radps": 0.007086263878323795,
+              "command_max_Nm": 0.0056842691340616095,
+              "total_max_Nm": 0.776220130916399,
+              "rate_max_Nmps": 0.044162941453289785,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5527281890545357,
+              "position_max_rad": 1.5708212319805002,
+              "speed_max_radps": 0.039954350497095344,
+              "command_max_Nm": 0.6080164895425316,
+              "total_max_Nm": 1.3276407362567122,
+              "rate_max_Nmps": 0.23903028905702928,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -1.1785417605453574e-05,
+              "position_max_rad": 0.035104936696203855,
+              "speed_max_radps": 0.07818557166727261,
+              "command_max_Nm": 0.0006129199303328982,
+              "total_max_Nm": 0.03569639516576796,
+              "rate_max_Nmps": 0.02003128406872609,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 5.102624023917418e-05,
+            "velocity_mps": 0.00017402287600707238,
+            "reaction_N": 0.25421469590732393,
+            "angle_deg": 0.02884510829890452
+          },
+          "after_startup": {
+            "position_m": 1.5627707743756875e-05,
+            "velocity_mps": 1.1541634201551364e-06,
+            "reaction_N": 0.005346429084406523,
+            "angle_deg": 0.0011708437757754764
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 9.688716336997416e-05,
+            "q4": 0.00013442297665178238,
+            "dq2": 0.0002705133252305647,
+            "dq4": 0.0004632269223293073,
+            "total2": 0.011703090070326994,
+            "total4": 0.006706156918838246
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": -12.243023126091488,
+            "1": -2.9137146873820834,
+            "2": -0.40354691317275354
+          },
+          "one_degree_s": 1.544,
+          "max_magnitude_deg": 20.0,
+          "positive_overshoot_deg": 7.273488519223005e-05,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 2.5e-05,
+          "force_all_min_N": 9.500354128847622,
+          "force_all_max_N": 10.02432340008717,
+          "force_final_N": 9.99943895216866,
+          "force_estimate_after_2s_max_error_N": 0.011148044276167113,
+          "position_all_max_error_m": 0.10000010961728947,
+          "position_after_8s_max_error_m": 1.5688361305162322e-05,
+          "velocity_after_8s_max_error_mps": 2.4519174692506565e-05,
+          "position_final_error_m": 1.047259056259649e-05,
+          "tangential_final_error_m": 3.1122939675443106e-06,
+          "sphere_compression_max_m": 1.0014791521434363e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07949605224073159,
+          "stem_clearance_physics_min_m": 0.022081584181850883,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129521253064045,
+            "fr3_link5": 0.16538196336001948,
+            "fr3_link6": 0.09141901483608372,
+            "fr3_link7": 0.037081276369864746
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0007385145567640157,
+          "distal_mesh_clearance_continuous_lower_m": 0.036342761813100734,
+          "posture_max_error_rad": 0.03511016767703008,
+          "sigma_min": 0.11631305562107913,
+          "posture_after_startup_max_error_rad": 0.005658309974948195,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 158.051,
+          "compute_max_us": 16355.458,
+          "forward_kinematics_max_error_m": 1.6653345369377348e-16,
+          "contact_model_position_max_error_m": 1.570109159465538e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -1.5670992947411828e-09,
+              "position_max_rad": 0.00043021394892469954,
+              "speed_max_radps": 0.0009837655407130615,
+              "command_max_Nm": 0.017495197851364663,
+              "total_max_Nm": 0.017495197851364552,
+              "rate_max_Nmps": 0.1279670856321823,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.28607525730132977,
+              "position_max_rad": 1.0249565913481895,
+              "speed_max_radps": 0.13792434186165353,
+              "command_max_Nm": 7.499548783330721,
+              "total_max_Nm": 43.545430642283435,
+              "rate_max_Nmps": 5.293346348446799,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -0.0006447972402758212,
+              "position_max_rad": 3.985994869039968e-09,
+              "speed_max_radps": 0.0014586521136184263,
+              "command_max_Nm": 0.018944598363087553,
+              "total_max_Nm": 0.7764542470362868,
+              "rate_max_Nmps": 0.15050497723850223,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.0156207068292815,
+              "position_max_rad": -0.7694043549846146,
+              "speed_max_radps": 0.21758099479427206,
+              "command_max_Nm": 4.370610856674586,
+              "total_max_Nm": 15.907349847209474,
+              "rate_max_Nmps": 1.4541811192252383,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -4.688173517492611e-08,
+              "position_max_rad": 0.0030918550362108656,
+              "speed_max_radps": 0.00708766495060653,
+              "command_max_Nm": 0.005684925431148899,
+              "total_max_Nm": 0.7762201179991806,
+              "rate_max_Nmps": 0.04416259174304031,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5527253683527271,
+              "position_max_rad": 1.570821316548494,
+              "speed_max_radps": 0.0399613396920715,
+              "command_max_Nm": 0.6080122563391357,
+              "total_max_Nm": 1.3276342054068198,
+              "rate_max_Nmps": 0.23896959508207227,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -1.2028535114282931e-05,
+              "position_max_rad": 0.035110158659991036,
+              "speed_max_radps": 0.07819812671904182,
+              "command_max_Nm": 0.0006128901346549831,
+              "total_max_Nm": 0.035696652048393146,
+              "rate_max_Nmps": 0.009533238684056504,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 4.83399827421611e-05,
+            "velocity_mps": 0.0001690096283916041,
+            "reaction_N": 0.12901727263604634,
+            "angle_deg": 0.027551274463984754
+          },
+          "after_startup": {
+            "position_m": 1.56918710387059e-05,
+            "velocity_mps": 1.1722693124788155e-06,
+            "reaction_N": 0.005373585076863918,
+            "angle_deg": 0.0011105200873317567
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 9.294027073575295e-05,
+            "q4": 0.0001274405056777006,
+            "dq2": 0.0002647105225829921,
+            "dq4": 0.0004522505248610864,
+            "total2": 0.008308229543757761,
+            "total4": 0.006718590732218033
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": -12.244730569426324,
+            "1": -2.914166935129841,
+            "2": -0.40360723686119726
+          },
+          "one_degree_s": 1.544,
+          "max_magnitude_deg": 20.0,
+          "positive_overshoot_deg": 7.464415882170637e-05,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step_difference": {
+        "position_m": 2.7938513644779005e-06,
+        "angle_deg": 0.0021732333282038496,
+        "reaction": {
+          "full": {
+            "peak_N": 0.11754310616251296,
+            "rms_N": 0.0010373260986350252
+          },
+          "first_second": {
+            "peak_N": 0.11754310616251296,
+            "rms_N": 0.006223830974078175
+          },
+          "after_first_second": {
+            "peak_N": 3.647568899012299e-05,
+            "rms_N": 8.684358449828838e-06
+          }
+        },
+        "passed": true
+      }
+    },
+    "fic1_0deg": {
+      "matlab": {
+        "passed": true,
+        "samples": 18001,
+        "force_min_N": 9.980000000000002,
+        "force_max_N": 9.999999999998149,
+        "residual_inf": [
+          4.588560434393152e-15,
+          1.0658141036401503e-14,
+          3.552713678800501e-15
+        ],
+        "config": {
+          "controller": "fic1",
+          "initial_angle_deg": 0,
+          "ac1e2_gain": 5.515156959593307,
+          "kp": 25,
+          "kv": 22,
+          "kf": 1,
+          "fd": 10,
+          "gamma_i": 0.2,
+          "initial_normal_force": 9.98,
+          "tool": {
+            "tcp_z": 0.08,
+            "radius": 0.02,
+            "mass": 0.15000000000000002,
+            "com_z": 0.06499999999999999,
+            "ixx": 0.00010471666666666667,
+            "izz": 1.76e-05
+          },
+          "startup_s": 1,
+          "duration": 36,
+          "matlab_version": "26.2.0.3433840 (R2026b) Update 1",
+          "axes": 7
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 0.0,
+            "1": 0.0,
+            "2": 0.0
+          },
+          "one_degree_s": 0.0,
+          "max_magnitude_deg": 0.0,
+          "positive_overshoot_deg": 0.0,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "gazebo": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 5e-05,
+          "force_all_min_N": 9.725785118634677,
+          "force_all_max_N": 10.067070308268173,
+          "force_final_N": 9.999438941608515,
+          "force_estimate_after_2s_max_error_N": 0.0062376779148145545,
+          "position_all_max_error_m": 0.10000022635969501,
+          "position_after_8s_max_error_m": 1.523263620120682e-05,
+          "velocity_after_8s_max_error_mps": 1.283537909785799e-05,
+          "position_final_error_m": 1.0469885630102156e-05,
+          "tangential_final_error_m": 3.1031799753167277e-06,
+          "sphere_compression_max_m": 1.0047532550877536e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.0795559051914389,
+          "stem_clearance_physics_min_m": 0.022095379467471143,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129521388400548,
+            "fr3_link5": 0.16541157723101463,
+            "fr3_link6": 0.09156046609181395,
+            "fr3_link7": 0.03710771679494029
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0007325351995055796,
+          "distal_mesh_clearance_continuous_lower_m": 0.036375181595434715,
+          "posture_max_error_rad": 7.593249566915854e-05,
+          "sigma_min": 0.11631305610694778,
+          "posture_after_startup_max_error_rad": 2.8176138944902007e-05,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000083276,
+          "compute_median_us": 158.33,
+          "compute_max_us": 3101.447,
+          "forward_kinematics_max_error_m": 0.0,
+          "contact_model_position_max_error_m": 4.5090156878813126e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -2.335742416220938e-09,
+              "position_max_rad": 2.4898204417338193e-07,
+              "speed_max_radps": 2.187348262877252e-06,
+              "command_max_Nm": 0.02517271409914252,
+              "total_max_Nm": 0.025172714099142686,
+              "rate_max_Nmps": 0.26888145954673254,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.28607526489151175,
+              "position_max_rad": 1.024956586810282,
+              "speed_max_radps": 0.17656841054888403,
+              "command_max_Nm": 7.499548867469121,
+              "total_max_Nm": 43.54543065798974,
+              "rate_max_Nmps": 11.12215920882863,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -5.713446075780134e-07,
+              "position_max_rad": 7.54887107843348e-09,
+              "speed_max_radps": 4.6693634317832375e-06,
+              "command_max_Nm": 0.026903919574136136,
+              "total_max_Nm": 0.7764542561947814,
+              "rate_max_Nmps": 0.31623718058573624,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.015620761257638,
+              "position_max_rad": -0.7694043686354097,
+              "speed_max_radps": 0.2854634711601127,
+              "command_max_Nm": 4.3706109487371885,
+              "total_max_Nm": 15.907352795788377,
+              "rate_max_Nmps": 2.4506626319871194,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -4.0351662263971076e-07,
+              "position_max_rad": 3.387968834814014e-06,
+              "speed_max_radps": 4.2887109347800235e-05,
+              "command_max_Nm": 0.009077028492561921,
+              "total_max_Nm": 0.7762201402151481,
+              "rate_max_Nmps": 0.058827996506944626,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.570794489919842,
+              "position_max_rad": 1.5708331050541875,
+              "speed_max_radps": 0.000986685592091458,
+              "command_max_Nm": 0.6477107236354193,
+              "total_max_Nm": 1.3777220080901127,
+              "rate_max_Nmps": 0.5979109840419378,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -7.596856504680679e-05,
+              "position_max_rad": 1.9066905017859282e-05,
+              "speed_max_radps": 0.00035787125454935865,
+              "command_max_Nm": 0.0008798145772412715,
+              "total_max_Nm": 0.03544689225081032,
+              "rate_max_Nmps": 0.020031284506360998,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 2.26928105031423e-05,
+            "velocity_mps": 0.0001645706441999751,
+            "reaction_N": 0.25421488327956965,
+            "angle_deg": 0.0
+          },
+          "after_startup": {
+            "position_m": 1.5235922170402093e-05,
+            "velocity_mps": 1.090895466109176e-06,
+            "reaction_N": 0.002805592383673172,
+            "angle_deg": 0.0
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 3.5924327782765886e-05,
+            "q4": 6.115325378308611e-05,
+            "dq2": 0.00023033195003372559,
+            "dq4": 0.0003609930039952247,
+            "total2": 0.011703088645852233,
+            "total4": 0.005735605559356927
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 0.0,
+            "1": 0.0,
+            "2": 0.0
+          },
+          "one_degree_s": 0.0,
+          "max_magnitude_deg": 0.0,
+          "positive_overshoot_deg": 0.0,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step": {
+        "geometry": {
+          "samples": 36001,
+          "duration_s": 36.0,
+          "physics_step_s": 2.5e-05,
+          "force_all_min_N": 9.850982552946238,
+          "force_all_max_N": 10.024328132399557,
+          "force_final_N": 9.999438941919353,
+          "force_estimate_after_2s_max_error_N": 0.006275364791363813,
+          "position_all_max_error_m": 0.10000010961727021,
+          "position_after_8s_max_error_m": 1.5283302420471138e-05,
+          "velocity_after_8s_max_error_mps": 1.2850601068752224e-05,
+          "position_final_error_m": 1.0468382827017966e-05,
+          "tangential_final_error_m": 3.098105851306876e-06,
+          "sphere_compression_max_m": 1.001479631476676e-05,
+          "sphere_separation_max_m": 0.0,
+          "flange_clearance_sampled_min_m": 0.07955593163092439,
+          "stem_clearance_physics_min_m": 0.02209541152940861,
+          "distal_mesh_clearance_sampled_m": {
+            "fr3_link4": 0.17129519535214988,
+            "fr3_link5": 0.16541160408904887,
+            "fr3_link6": 0.09156048832798014,
+            "fr3_link7": 0.03710773734233436
+          },
+          "mesh_sampling_interval_max_s": 0.0010000000000047748,
+          "interval_motion_bound_m": 0.0007325549539594741,
+          "distal_mesh_clearance_continuous_lower_m": 0.03637518238837488,
+          "posture_max_error_rad": 7.778827662361351e-05,
+          "sigma_min": 0.1163130414705953,
+          "posture_after_startup_max_error_rad": 2.8346096595521786e-05,
+          "limited_samples": 0,
+          "model_state_max_error": 0.0,
+          "model_time_error_max_s": 0.0,
+          "command_state_max_error_Nm": 0.0,
+          "period_max_s": 0.0010000000000047748,
+          "compute_median_us": 159.797,
+          "compute_max_us": 3670.794,
+          "forward_kinematics_max_error_m": 0.0,
+          "contact_model_position_max_error_m": 2.254547101565585e-06,
+          "axes": {
+            "1": {
+              "position_min_rad": -1.5671001976364846e-09,
+              "position_max_rad": 2.5293361767742023e-07,
+              "speed_max_radps": 1.0407662769264848e-06,
+              "command_max_Nm": 0.025173017299226254,
+              "total_max_Nm": 0.0251730172992262,
+              "rate_max_Nmps": 0.15731024965590248,
+              "passed": true
+            },
+            "2": {
+              "position_min_rad": 0.28607525730136785,
+              "position_max_rad": 1.0249566471744214,
+              "speed_max_radps": 0.17657087468337074,
+              "command_max_Nm": 7.499548933317382,
+              "total_max_Nm": 43.54543124283655,
+              "rate_max_Nmps": 5.293347521812204,
+              "passed": true
+            },
+            "3": {
+              "position_min_rad": -5.703384712753441e-07,
+              "position_max_rad": 3.9859845352408605e-09,
+              "speed_max_radps": 2.2217383491699143e-06,
+              "command_max_Nm": 0.026904254808915798,
+              "total_max_Nm": 0.776454281147327,
+              "rate_max_Nmps": 0.16776386560974133,
+              "passed": true
+            },
+            "4": {
+              "position_min_rad": -2.015620706825951,
+              "position_max_rad": -0.7694042598551375,
+              "speed_max_radps": 0.2854676408073671,
+              "command_max_Nm": 4.370610944078605,
+              "total_max_Nm": 15.907350372262488,
+              "rate_max_Nmps": 2.4508154993596576,
+              "passed": true
+            },
+            "5": {
+              "position_min_rad": -4.1516669998953694e-07,
+              "position_max_rad": 3.4086537378967964e-06,
+              "speed_max_radps": 2.0406194203365795e-05,
+              "command_max_Nm": 0.009077094513341443,
+              "total_max_Nm": 0.7762201275502777,
+              "rate_max_Nmps": 0.05882896605038061,
+              "passed": true
+            },
+            "6": {
+              "position_min_rad": 1.5707954240815953,
+              "position_max_rad": 1.5708334456241262,
+              "speed_max_radps": 0.0004694774296038246,
+              "command_max_Nm": 0.6477125178249679,
+              "total_max_Nm": 1.3777231558896106,
+              "rate_max_Nmps": 0.5979092568815231,
+              "passed": true
+            },
+            "7": {
+              "position_min_rad": -7.77972943351504e-05,
+              "position_max_rad": 1.909377175720555e-05,
+              "speed_max_radps": 0.0002240493121745492,
+              "command_max_Nm": 0.0008798232884748412,
+              "total_max_Nm": 0.035436367079459394,
+              "rate_max_Nmps": 0.009533238684053189,
+              "passed": true
+            }
+          },
+          "thresholds": {
+            "force_min_N": 0,
+            "force_max_N": null,
+            "final_position_m": 0.0001,
+            "final_force_N": 0.1,
+            "compression_m": 0.0001,
+            "clearance_m": 0,
+            "posture_rad": 0.01,
+            "posture_after_s": 2,
+            "sigma_min": 0.02,
+            "period_max_s": 0.0021
+          },
+          "passed": true
+        },
+        "ode_comparison": {
+          "full": {
+            "position_m": 2.3378739202021763e-05,
+            "velocity_mps": 0.00010997010377784684,
+            "reaction_N": 0.1290174488084883,
+            "angle_deg": 0.0
+          },
+          "after_startup": {
+            "position_m": 1.528609764096849e-05,
+            "velocity_mps": 1.1082549196187246e-06,
+            "reaction_N": 0.0028248700594772913,
+            "angle_deg": 0.0
+          },
+          "passed": true,
+          "active_joint_max_differences": {
+            "q2": 3.6531374096870906e-05,
+            "q4": 6.371079536027224e-05,
+            "dq2": 0.00022969497875493378,
+            "dq4": 0.0003600294898680467,
+            "total2": 0.007287438570998006,
+            "total4": 0.005776975754949731
+          }
+        },
+        "angles": {
+          "at_deg": {
+            "0.25": 0.0,
+            "1": 0.0,
+            "2": 0.0
+          },
+          "one_degree_s": 0.0,
+          "max_magnitude_deg": 0.0,
+          "positive_overshoot_deg": 0.0,
+          "peak_magnitude_time_s": 0.0,
+          "sector_edge_samples": 0
+        }
+      },
+      "half_step_difference": {
+        "position_m": 8.734648913448701e-07,
+        "angle_deg": 0.0,
+        "reaction": {
+          "full": {
+            "peak_N": 0.11754310096414322,
+            "rms_N": 0.0010373943004180289
+          },
+          "first_second": {
+            "peak_N": 0.11754310096414322,
+            "rms_N": 0.006224182500726406
+          },
+          "after_first_second": {
+            "peak_N": 7.641833594540515e-05,
+            "rms_N": 9.79494341558408e-06
+          }
+        },
+        "passed": true
+      }
+    }
+  },
+  "relative_reaction": {
+    "gazebo": {
+      "ac1e2_0deg": {
+        "full": {
+          "peak_N": 0.6263137969389536,
+          "rms_N": 0.07536266456455894
+        },
+        "first_second": {
+          "peak_N": 0.6263137969389536,
+          "rms_N": 0.4265652111117331
+        },
+        "after_first_second": {
+          "peak_N": 0.3310684259280823,
+          "rms_N": 0.02536041945308037
+        }
+      },
+      "iac1e2_0deg": {
+        "full": {
+          "peak_N": 6.458944490717045e-05,
+          "rms_N": 1.1458217582375509e-05
+        },
+        "first_second": {
+          "peak_N": 6.454561963131766e-05,
+          "rms_N": 3.511181562157207e-05
+        },
+        "after_first_second": {
+          "peak_N": 6.458944490717045e-05,
+          "rms_N": 9.990937152702563e-06
+        }
+      }
+    },
+    "half_step": {
+      "ac1e2_0deg": {
+        "full": {
+          "peak_N": 0.626458899770828,
+          "rms_N": 0.07537682716306227
+        },
+        "first_second": {
+          "peak_N": 0.626458899770828,
+          "rms_N": 0.4266534317255613
+        },
+        "after_first_second": {
+          "peak_N": 0.33110631948755653,
+          "rms_N": 0.02536131266365071
+        }
+      },
+      "iac1e2_0deg": {
+        "full": {
+          "peak_N": 6.633978894754478e-05,
+          "rms_N": 1.1765029285060576e-05
+        },
+        "first_second": {
+          "peak_N": 6.628400281272206e-05,
+          "rms_N": 3.59361423478765e-05
+        },
+        "after_first_second": {
+          "peak_N": 6.633978894754478e-05,
+          "rms_N": 1.027006679852414e-05
+        }
+      }
+    },
+    "matlab": {
+      "ac1e2_0deg": {
+        "full": {
+          "peak_N": 0.6134889130929704,
+          "rms_N": 0.0750126626186433
+        },
+        "first_second": {
+          "peak_N": 0.6134889130929704,
+          "rms_N": 0.4217277386523677
+        },
+        "after_first_second": {
+          "peak_N": 0.34278876696715876,
+          "rms_N": 0.0265781539543362
+        }
+      },
+      "iac1e2_0deg": {
+        "full": {
+          "peak_N": 0.0,
+          "rms_N": 0.0
+        },
+        "first_second": {
+          "peak_N": 0.0,
+          "rms_N": 0.0
+        },
+        "after_first_second": {
+          "peak_N": 0.0,
+          "rms_N": 0.0
+        }
+      }
+    }
+  },
+  "sha256": {
+    "ac1e2_0deg/gazebo/ac1e2_contact.csv": "013ae01467fa60414efcf08e981a8ff8b7250574b02f32a8617167744665b991",
+    "ac1e2_0deg/gazebo/ac1e2_controller.csv": "cd0e7335b6e1552f96b62a6b80c3ba68d73d30f5763b7bfe8510e574d2eade6f",
+    "ac1e2_0deg/gazebo/ac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "ac1e2_0deg/gazebo/ac1e2_run_config.json": "e03c1441903ada6e544d955b0840f034a55fb0d3d9e927b9a8f7a394c38f821a",
+    "ac1e2_0deg/half_step/ac1e2_contact.csv": "e06b9c9f5a90cbee01389d99fb008254d399841540f9d1235a59967227f538a3",
+    "ac1e2_0deg/half_step/ac1e2_controller.csv": "9481cb1148efbfd081aa1079a5e605aca40c4eed63513843a829845057a91aee",
+    "ac1e2_0deg/half_step/ac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "ac1e2_0deg/half_step/ac1e2_run_config.json": "cb3f105580207b0115aab0491bb646d726103a2d3cdea2fa2989e3264058da45",
+    "ac1e2_0deg/ode/ac1e2_ode.csv": "9b36e0aa8d5921db33f6f212d9051279578e6a2e15ca95a8b16d0db227940c5b",
+    "ac1e2_0deg/ode/ac1e2_ode_validation.json": "c52c21d3ef72531f0e303a1a691516d80f9150e819a0b7709434e2219e017ebf",
+    "ac1e2_20deg/gazebo/ac1e2_contact.csv": "60a8bc8d99fc499aadded8ba85d062cde6265256ac57885817656960d6f797e2",
+    "ac1e2_20deg/gazebo/ac1e2_controller.csv": "4a6c9ed2720b7c25073d51154932989b13b6acccd4e348ab87901cbaa4853929",
+    "ac1e2_20deg/gazebo/ac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "ac1e2_20deg/gazebo/ac1e2_run_config.json": "5b92c4fd51dfbdfbe210a915e69ef02d332e9477391295698cb381060b05d419",
+    "ac1e2_20deg/half_step/ac1e2_contact.csv": "56752823e428cc9cae43a33138fc34a54765ba4192f594cda098648f7847d8d4",
+    "ac1e2_20deg/half_step/ac1e2_controller.csv": "fc7ca3dc63f67d8279ffb99bc5b83d7f635067ec6714046efa3de04f278c9fb5",
+    "ac1e2_20deg/half_step/ac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "ac1e2_20deg/half_step/ac1e2_run_config.json": "20904ad069cc2a7752605ce337c6e6d3cba71eb9a4dacadef5c438dc4a42298e",
+    "ac1e2_20deg/ode/ac1e2_ode.csv": "63650e8c1b8b60edd2a6054dbe73848a16a7eb36ad26491cbc8c7bffcb39da72",
+    "ac1e2_20deg/ode/ac1e2_ode_validation.json": "31125d09f141bfc5629225e909603d9731aed2453f8de77d9da23d2b3b4f4b20",
+    "calibration_final/ac1e2/ac1e2_contact.csv": "3adbe42a1ff99eb621a6c7b0e26c766ffe0a9bfedf509e206092a8cf1ed1e07a",
+    "calibration_final/ac1e2/ac1e2_controller.csv": "d3b5a99466ae9183bfabbd10d27603b01155cdfe2b505f06f4c8a6141d5d3555",
+    "calibration_final/iac1e2/iac1e2_contact.csv": "257994353182f4e7d20f001482fd4799816da9e48d7396f73f1b5eac802e0df1",
+    "calibration_final/iac1e2/iac1e2_controller.csv": "9d4ea86be3bed893b9b53385949108b3465c09aa5944429d84af5ae2e7461481",
+    "fic1_0deg/gazebo/fic1_contact.csv": "ec4f307aaecde75fb640baa9566b29b465b9c434cf3f750d577dbd02e6403bed",
+    "fic1_0deg/gazebo/fic1_controller.csv": "687e1804470201f6ea6792ca0f011a685d92ffcdf29c2c4692bfd73e5f4411e3",
+    "fic1_0deg/gazebo/fic1_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "fic1_0deg/gazebo/fic1_run_config.json": "49068640294cd0c026aa96ca35e95556b031855d7ab4805c8cdeb3c9049d3da8",
+    "fic1_0deg/half_step/fic1_contact.csv": "f09e97ab9624a0fb0e2171d9d12e2b3177f7d8a851630ba7e9d51258bfa4012d",
+    "fic1_0deg/half_step/fic1_controller.csv": "4d6a82bf22bfa84d5b8f2d68865239d76da1ef9f7ff9bc6ffe30347e44e316e3",
+    "fic1_0deg/half_step/fic1_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "fic1_0deg/half_step/fic1_run_config.json": "e6bb27d85f99c5c969894b41c528d346c8ccf4476f71ed6409a60a29c64da1a3",
+    "fic1_0deg/ode/fic1_ode.csv": "1b403cc5bd4c3b10ace88757955797b986bc6fd471207aa702c2e739fa71539c",
+    "fic1_0deg/ode/fic1_ode_validation.json": "90a9de42af00c1161e2fbfacee3108b3d66e44e49896860d50617f2920f54d70",
+    "iac1e2_0deg/gazebo/iac1e2_contact.csv": "b61d159971d69a5578493076b61c67f2fc1189d10215f494b1c577ba74bf4fee",
+    "iac1e2_0deg/gazebo/iac1e2_controller.csv": "b74492d2a1df6180678d9412ab2bccfb58d82f3656d8e7ca5f552075145e1c7d",
+    "iac1e2_0deg/gazebo/iac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "iac1e2_0deg/gazebo/iac1e2_run_config.json": "53c78b32640d7843c6ab08935ed14b7221651ea493b81c90c8e862609c6f3f42",
+    "iac1e2_0deg/half_step/iac1e2_contact.csv": "1356987e62873c8b6aaa11cb0a646799bda66f59af394f5dea44b0dec81acde4",
+    "iac1e2_0deg/half_step/iac1e2_controller.csv": "1d20c15156bff0673ce5bcdfb650beeb1cda0048395def170c38e8c6adc71431",
+    "iac1e2_0deg/half_step/iac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "iac1e2_0deg/half_step/iac1e2_run_config.json": "7a73d4be27ee9d04cc0f6d95006a47e90d6fa457391612e5fabeecec395341af",
+    "iac1e2_0deg/ode/iac1e2_ode.csv": "ff64ee48620d9b39f02551fdf954d844e039b983aa9eefd61719510687bd9cc1",
+    "iac1e2_0deg/ode/iac1e2_ode_validation.json": "30c1bd485e37e636470a63a96040132ebd311ec066b918d3bccd8dfb5ea2ed64",
+    "iac1e2_20deg/gazebo/iac1e2_contact.csv": "5def0a796bf180d79079fe94aa8411c2701983818647cee5c91e82347ccc3ad9",
+    "iac1e2_20deg/gazebo/iac1e2_controller.csv": "3e63e0de79fc41226a8ee50ae111a360b3171e04e25df6d4ea0aa9d4697845bb",
+    "iac1e2_20deg/gazebo/iac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "iac1e2_20deg/gazebo/iac1e2_run_config.json": "87bdb52c2ae364b06c2f03c15c66031ba33bd1b757ffa758ff5399d5e3c3869e",
+    "iac1e2_20deg/half_step/iac1e2_contact.csv": "2ac61daaddf9b1c228450d6601432b2294e665d46f04045b8c1707fab48c2fae",
+    "iac1e2_20deg/half_step/iac1e2_controller.csv": "e4ba7c75d893f248ce95e9095aaf78175d31a2ec75f76e5174dd7eb9726422f5",
+    "iac1e2_20deg/half_step/iac1e2_loaded_model.urdf": "2587c5091a01abf6c72e545877abaf2053968aa16fc647095de433e7987cfce1",
+    "iac1e2_20deg/half_step/iac1e2_run_config.json": "aff978dae6778ecedd73b95a1690a32d91c888b7db926da5073d5ca21e07878b",
+    "iac1e2_20deg/ode/iac1e2_ode.csv": "ff97af4ca370ce318ff42fbbb0b50256482fdf5f97142d2795033611af9022a9",
+    "iac1e2_20deg/ode/iac1e2_ode_validation.json": "e666f32615833ffd5f78d22c6de8c8f380ec54568ccac6ba300d5cabc56dad0e"
+  },
+  "passed": true
+}

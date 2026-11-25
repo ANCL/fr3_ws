@@ -14,8 +14,10 @@ This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104
 | FIC1 spherical tool | Seven active joints, rigid ball and stem, compliant sphere–plane contact | Loaded TCP control, physical contact and tool/wrist clearance |
 | IAC1 spherical tool −20° | Same seven-axis spherical tool and compliant contact as FIC1 | Online normal estimation and comparison with the MATLAB rigid ODE |
 | IAC1E2 spherical tool −20° | Seven-axis FR3 with the same preloaded sphere | Normal estimation and direct force feedback at $k_f=1$, compared with the loaded MATLAB ODE |
+| AC1E2 spherical tool, 0° and −20° | Same seven-axis FR3 and preloaded sphere | Classical task-error adaptation with direct force feedback |
+| IAC1E2 spherical tool, 0° | Same seven-axis FR3 and preloaded sphere | Correct initial normal with 100 mm initial motion error |
 
-The FIC1 and IAC1 implementations share `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
+The controllers share `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
 
 ## Quick start
 
@@ -78,6 +80,17 @@ See the [IAC1 spherical-tool guide](docs/iac1-fr3-20deg.md) for reproduction and
 
 For the direct force feedback case, run `ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true`. See the [IAC1E2 guide](docs/iac1e2-fr3-20deg.md) and [Gazebo–MATLAB comparison](docs/iac1e2-gazebo-matlab.md).
 
+Run either AC1E2 case from the workspace root.
+
+```bash
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc ac1e2_sphere.launch.py gui:=true initial_angle_deg:=0 output_dir:="$PWD/results/ac1e2_0deg_gui"
+# Stop the 0° launch before running the −20° case.
+ros2 launch fr3_hmfc ac1e2_sphere.launch.py gui:=true initial_angle_deg:=-20 output_dir:="$PWD/results/ac1e2_20deg_gui"
+```
+
+The [AC1E2 guide](docs/ac1e2-fr3.md) and [IAC1E2 0° guide](docs/iac1e2-fr3-0deg.md) provide individual runs and plots. The [paired comparison](docs/ac1e2-iac1e2-comparison.md) includes the FIC1 baseline, both physics steps and the MATLAB ODE.
+
 ## Project structure
 
 ```text
@@ -110,6 +123,11 @@ evidence/                    Original platform verification and pinned source re
 - [Original deployment plan](docs/handoff/1119-1-deployment/PLAN.md) and [progress](docs/handoff/1119-1-deployment/PROGRESS.md)
 
 ## Simulation results
+
+### Paired AC1E2 and IAC1E2 comparison
+
+At 50 μs, AC1E2 and IAC1E2 stayed within ±1° from 1.06 s and 1.54 s, respectively, when initialized at −20°. With a 0° initial error, their peak angle drifts were 11.9° and 0.000725°. [Paired results, FIC1 reference and MATLAB checks](docs/ac1e2-iac1e2-comparison.md)
+
 
 ### FR3 spherical-tool contact
 

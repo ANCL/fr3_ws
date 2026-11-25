@@ -2,6 +2,7 @@
 """Run one isolated 36 s Gazebo contact experiment and stop its processes."""
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -15,29 +16,45 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--physics-step', type=float)
+    parser.add_argument('--ros-domain-id', type=int, choices=range(100, 180), metavar='100..179',
+                        help='Assign distinct domains when running experiments concurrently')
     parser.add_argument('--gui', action='store_true')
     parser.add_argument('--seven-axis', action='store_true')
     parser.add_argument('--spherical-tool', action='store_true')
     controller = parser.add_mutually_exclusive_group()
     controller.add_argument('--iac1', action='store_true', help='Run IAC1 with the spherical tool')
     controller.add_argument('--iac1e2', action='store_true', help='Run IAC1E2 with the spherical tool')
+    controller.add_argument('--ac1e2', action='store_true', help='Run AC1E2 with the spherical tool')
+    controller.add_argument('--fic1-force-feedback', action='store_true', help='Run FIC1 with direct force feedback and the spherical tool')
     controller.add_argument('--fic2a3', action='store_true', help='Run FIC2A3 with the spherical tool')
     parser.add_argument('--no-contact', action='store_true')
+    parser.add_argument('--initial-angle-deg', type=float)
+    parser.add_argument('--ac1e2-gain', type=float)
+    parser.add_argument('--stationary-reference', action='store_true', help='Use the initial TCP position as a fixed reference for local calibration')
     args = parser.parse_args()
-    prefix = 'fic2a3' if args.fic2a3 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
-    if prefix != 'fic1':
+    prefix = 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
+    if prefix != 'fic1' or args.fic1_force_feedback:
         args.spherical_tool = True
+    if (args.initial_angle_deg is not None or args.stationary_reference) and not (args.ac1e2 or args.iac1e2):
+        parser.error('Initial angle and stationary reference require AC1E2 or IAC1E2')
+    if args.ac1e2_gain is not None and not args.ac1e2:
+        parser.error('--ac1e2-gain requires --ac1e2')
+    if args.ac1e2_gain is not None and (not math.isfinite(args.ac1e2_gain) or args.ac1e2_gain <= 0):
+        parser.error('--ac1e2-gain must be finite and positive')
     if args.spherical_tool:
         args.seven_axis = True
         if args.no_contact:
             parser.error('The spherical tool entry runs the contact experiment')
     if args.physics_step is None:
         args.physics_step = 0.00005 if args.spherical_tool else 0.0001
-    output = (args.output or Path(f'results/{prefix}_fr3_20deg/gazebo')).resolve()
+    initial_angle = args.initial_angle_deg if args.initial_angle_deg is not None else (0 if args.ac1e2 else -20)
+    case = 'fic1_fr3_0deg_force_feedback' if args.fic1_force_feedback else f'{prefix}_fr3_{abs(initial_angle):g}deg'
+    output = (args.output or Path(f'results/{case}/gazebo')).resolve()
     output.mkdir(parents=True, exist_ok=True)
     if (output / f'{prefix}_controller.csv').exists():
         parser.error('Output already contains a run; select a new --output directory')
-    env = {**os.environ, 'ROS_DOMAIN_ID': str(100 + os.getpid() % 80), 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST',
+    domain = args.ros_domain_id if args.ros_domain_id is not None else 100 + os.getpid() % 80
+    env = {**os.environ, 'ROS_DOMAIN_ID': str(domain), 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST',
            'GZ_PARTITION': f'fr3_{prefix}_{os.getpid()}', 'ROS_LOG_DIR': str(output / 'ros_logs')}
     (output / f'{prefix}_environment.json').write_text(json.dumps({key: env[key] for key in
         ('ROS_DOMAIN_ID', 'ROS_AUTOMATIC_DISCOVERY_RANGE', 'GZ_PARTITION')}, indent=2) + '\n')
@@ -47,12 +64,18 @@ def main():
         launch = (f'{prefix}_sphere.launch.py' if args.spherical_tool else
                   'fic1_seven.launch.py' if args.seven_axis else 'fic1.launch.py')
         extra = [f'contact:={str(not args.no_contact).lower()}'] if args.seven_axis else []
+        if args.ac1e2 or args.iac1e2:
+            extra += [f'initial_angle_deg:={initial_angle}', f'stationary_reference:={str(args.stationary_reference).lower()}']
+        if args.ac1e2_gain is not None:
+            extra.append(f'ac1e2_gain:={args.ac1e2_gain}')
+        if args.fic1_force_feedback:
+            extra.append('force_gain:=1')
         process = subprocess.Popen(['ros2', 'launch', 'fr3_hmfc', launch,
             f'output_dir:={output}', f'physics_step:={args.physics_step}',
             f'gui:={str(args.gui).lower()}', *extra], env=env, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
         try:
-            deadline = time.monotonic() + (600 if args.seven_axis else 240)
+            deadline = time.monotonic() + (1800 if args.seven_axis else 240)
             while not (output / f'{prefix}_complete.txt').exists():
                 if process.poll() is not None:
                     raise RuntimeError(f'Launch exited: inspect {log_path}')

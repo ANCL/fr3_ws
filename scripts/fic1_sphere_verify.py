@@ -38,7 +38,8 @@ def mesh_vertices(path):
                                strides=(50, 12, 4)).reshape(-1, 3), axis=0)
 
 
-def verify(run, prefix='fic1', *, min_force=9.5, posture_after_s=0, held_joints=(1, 3, 5, 6, 7)):
+def verify(run, prefix='fic1', *, min_force=9.5, max_force=10.5, posture_after_s=0,
+           held_joints=(1, 3, 5, 6, 7)):
     g, c = load(run / f'{prefix}_controller.csv'), load(run / f'{prefix}_contact.csv')
     config = json.loads((run / f'{prefix}_run_config.json').read_text())
     assert config['spherical_tool'] and config['contact']
@@ -100,10 +101,11 @@ def verify(run, prefix='fic1', *, min_force=9.5, posture_after_s=0, held_joints=
         'command_state_max_error_Nm': float(g['command_state_error_Nm'].max()), 'period_max_s': float(np.diff(t).max()),
         'compute_median_us': float(np.median(g['compute_us'])), 'compute_max_us': float(g['compute_us'].max()),
         'forward_kinematics_max_error_m': fk_error, 'contact_model_position_max_error_m': contact_position_error, 'axes': axes,
-        'thresholds': {'force_min_N': min_force, 'force_max_N': 10.5, 'final_position_m': 1e-4, 'final_force_N': 0.1,
+        'thresholds': {'force_min_N': min_force, 'force_max_N': max_force, 'final_position_m': 1e-4, 'final_force_N': 0.1,
             'compression_m': 1e-4, 'clearance_m': 0, 'posture_rad': 0.01, 'posture_after_s': posture_after_s,
             'sigma_min': 0.02, 'period_max_s': 0.0021}}
-    report['passed'] = bool(fmin>min_force and fmax<10.5 and position_error[-1]<1e-4 and abs(force[-1]-10)<0.1 and
+    report['passed'] = bool(fmin>min_force and (max_force is None or fmax<max_force) and
+        position_error[-1]<1e-4 and abs(force[-1]-10)<0.1 and
         0<depth.min() and depth.max()<1e-4 and stem_min>0 and report['distal_mesh_clearance_continuous_lower_m']>0 and
         settled_posture<0.01 and g['sigma'].min()>0.02 and g['limited'].sum()==0 and g['model_q_error'].max()<1e-9 and
         report['command_state_max_error_Nm']<1e-9 and np.diff(t).max()<=0.0021 and fk_error<1e-10 and

@@ -14,8 +14,10 @@
 | FIC1 球形工具 | 七轴活动、刚性球头与连接杆、柔顺球面平面接触 | 带载 TCP 控制、物理接触及工具/腕部间隙 |
 | IAC1 球形工具 −20° | 与 FIC1 相同的七轴球头及柔顺接触 | 法向在线估计和 MATLAB 刚性 ODE 对照 |
 | IAC1E2 球形工具 −20° | 同一预载球头与七轴 FR3 | 法向估计和 $k_f=1$ 直接力反馈，与带载 MATLAB ODE 对照 |
+| AC1E2 球头 0° 和 −20° | 同一七轴 FR3 和预载球头 | 经典运动误差自适应与直接力反馈 |
+| IAC1E2 球头 0° | 同一七轴 FR3 和预载球头 | 从正确法向和 100 mm 运动误差启动 |
 
-FIC1 和 IAC1 共用 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
+各控制器共用 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
 
 ## 快速开始
 
@@ -78,6 +80,17 @@ ros2 launch fr3_hmfc iac1_sphere.launch.py gui:=true output_dir:="$PWD/results/i
 
 直接力反馈工况运行 `ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true`。[IAC1E2 运行指南](iac1e2-fr3-20deg.md) · [Gazebo 与 MATLAB 对照](iac1e2-gazebo-matlab.md)
 
+从工作区根目录分别运行 AC1E2 的两个工况。
+
+```bash
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc ac1e2_sphere.launch.py gui:=true initial_angle_deg:=0 output_dir:="$PWD/results/ac1e2_0deg_gui"
+# 停止 0° 工况后再运行 −20° 工况。
+ros2 launch fr3_hmfc ac1e2_sphere.launch.py gui:=true initial_angle_deg:=-20 output_dir:="$PWD/results/ac1e2_20deg_gui"
+```
+
+[AC1E2 指南](ac1e2-fr3.md) 和 [IAC1E2 0° 指南](iac1e2-fr3-0deg.md) 提供各工况的命令和曲线。[配对比较](ac1e2-iac1e2-comparison.md) 包含 FIC1 基准、两档物理步长和 MATLAB ODE。
+
 ## 项目结构
 
 ```text
@@ -110,6 +123,11 @@ evidence/                    原基础平台验证及固定版本记录
 - [原部署计划](PLAN.md)与[进度](PROGRESS.md)
 
 ## 仿真结果
+
+### AC1E2 与 IAC1E2 配对比较
+
+在 50 μs 主运行中，从 −20° 出发的 AC1E2 和 IAC1E2 分别在 1.06 s 和 1.54 s 进入并保持在 ±1° 内。从 0° 出发时，最大角漂移分别为 11.9° 和 0.000725°。[配对结果、FIC1 基准及 MATLAB 对照](ac1e2-iac1e2-comparison.md)
+
 
 ### FR3 球头接触
 

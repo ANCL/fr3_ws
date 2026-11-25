@@ -18,17 +18,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, required=True)
     parser.add_argument('--figures', type=Path)
+    parser.add_argument('--curves-only', action='store_true', help='Skip the scene, replay and supplemental curves')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--ode', type=Path, help='Plot the IAC1 run and this MATLAB reference')
     mode.add_argument('--iac1e2', action='store_true', help='Plot IAC1E2 Gazebo signals')
+    mode.add_argument('--ac1e2', action='store_true', help='Plot AC1E2 Gazebo signals')
     mode.add_argument('--iac1e2-ode', type=Path, help='Plot the IAC1E2 run and its loaded MATLAB reference')
     mode.add_argument('--fic2a3', action='store_true', help='Plot FIC2A3 with tool pitch tracking')
     args = parser.parse_args()
     ode_path = args.iac1e2_ode or args.ode
     ode = load(ode_path) if ode_path else None
     iac1e2 = args.iac1e2 or args.iac1e2_ode is not None
-    adaptive = iac1e2 or ode is not None
-    prefix = 'fic2a3' if args.fic2a3 else 'iac1e2' if iac1e2 else 'iac1' if args.ode else 'fic1'
+    adaptive = iac1e2 or args.ac1e2 or ode is not None
+    prefix = 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if iac1e2 else 'iac1' if args.ode else 'fic1'
     case = f'{prefix}_fr3_20deg' if prefix != 'fic1' else 'fic1_spherical_tool'
     if args.iac1e2_ode:
         case += '_comparison'
@@ -53,7 +55,7 @@ def main():
     def axis(ax, label):
         ax.set(xlim=(0, 36), xlabel=r'$t\;[\mathrm{s}]$', ylabel=label)
         ax.grid(alpha=0.3, linewidth=0.3)
-    if iac1e2:
+    if iac1e2 or args.ac1e2:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
         for ax, coord, scale, label in [
                 (axes[0], 'x', 1e3, r'$e_{p,x}\;[\mathrm{mm}]$'),
@@ -101,7 +103,7 @@ def main():
         ax.axhline(10, color='k', linestyle=':', label=r'$f_d$')
         axis(ax, r'$f\;[\mathrm{N}]$')
     axes[0].set(title=r'$0\leq t\leq36\,\mathrm{s}$')
-    if args.fic2a3 or iac1e2:
+    if args.fic2a3 or iac1e2 or args.ac1e2:
         axes[0].set_ylim(min(9.5, float(c['force_min_N'].min())-0.05),
                         max(10.5, float(c['force_max_N'].max())+0.05))
     elif ode is None:
@@ -127,10 +129,11 @@ def main():
     save(fig, 'control_input')
     if adaptive:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.4))
+        angle_channels = ([('hat_theta_rad', r'$\hat\theta_A$', '-')] if args.ac1e2 else
+                          [('bar_theta_rad', r'$\bar\theta$', '-'),
+                           ('hat_theta_rad', r'$\hat\theta$', '--'), ('beta_rad', r'$\beta$', '-.')])
         for ax in axes:
-            for column, label, style in [('bar_theta_rad', r'$\bar\theta$', '-'),
-                                         ('hat_theta_rad', r'$\hat\theta$', '--'),
-                                         ('beta_rad', r'$\beta$', '-.')]:
+            for column, label, style in angle_channels:
                 ax.plot(t, np.rad2deg(g[column]), style, label=label)
             if ode is not None:
                 ax.plot(ode['time_s'], np.rad2deg(ode['bar_theta_rad']), ':',
@@ -153,6 +156,8 @@ def main():
                 ax.legend(frameon=False)
             axis(ax, rf'${symbol}_{i}\;[{unit}]$')
         axes.flat[7].set_visible(False); save(fig, name)
+    if args.curves_only:
+        return
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
     for i in ((1, 3, 5, 7) if args.fic2a3 else (1, 3, 5, 6, 7)):
         axes[0].plot(t, 1e3*(g[f'q{i}']-g[f'q{i}'][0]), label=rf'$e_{{q,{i}}}$')

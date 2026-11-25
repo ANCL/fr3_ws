@@ -67,20 +67,33 @@ def sphere_initial_pose(robot, q0, tool, config, initial_force):
 
 
 def setup(context):
-    output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
     iac1 = LaunchConfiguration('iac1').perform(context).lower() == 'true'
     kf = float(LaunchConfiguration('force_gain').perform(context))
+    ac_gain_arg = LaunchConfiguration('ac1e2_gain').perform(context)
+    ac_gain = float(ac_gain_arg) if ac_gain_arg else 0
+    initial_angle = float(LaunchConfiguration('initial_angle_deg').perform(context))
+    stationary = LaunchConfiguration('stationary_reference').perform(context).lower() == 'true'
     fic2a3 = LaunchConfiguration('fic2a3').perform(context).lower() == 'true'
     sphere = LaunchConfiguration('spherical_tool').perform(context).lower() == 'true'
     contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
     backend = LaunchConfiguration('backend').perform(context)
-    if not math.isfinite(kf) or kf < 0 or (kf > 0 and not iac1):
-        raise ValueError('A positive force_gain requires the adaptive controller')
-    prefix = 'fic2a3' if fic2a3 else 'iac1e2' if kf > 0 else 'iac1' if iac1 else 'fic1'
-    if iac1 and fic2a3:
+    if not math.isfinite(kf) or kf < 0:
+        raise ValueError('force_gain must be finite and nonnegative')
+    if ac_gain_arg and (not math.isfinite(ac_gain) or ac_gain <= 0):
+        raise ValueError('ac1e2_gain must be finite and positive')
+    if not math.isfinite(initial_angle) or abs(initial_angle) > 20.5:
+        raise ValueError('initial_angle_deg must be in [-20.5, 20.5]')
+    if (ac_gain > 0 and (iac1 or kf == 0)) or (fic2a3 and (iac1 or kf > 0)):
         raise ValueError('Select one controller mode')
-    if (iac1 or fic2a3) and not (sphere and contact and backend == 'gazebo'):
+    prefix = ('fic2a3' if fic2a3 else 'ac1e2' if ac_gain > 0 else
+              ('iac1e2' if kf > 0 else 'iac1') if iac1 else 'fic1')
+    if (iac1 or fic2a3 or kf > 0 or stationary) and not (sphere and contact and backend == 'gazebo'):
         raise ValueError(f'{prefix.upper()} requires spherical-tool contact in Gazebo')
+    output_dir = LaunchConfiguration('output_dir').perform(context)
+    case = f'{prefix}_fr3_{abs(initial_angle):g}deg'
+    output = Path(output_dir or Path.cwd() / 'results' / case / 'gazebo').resolve()
+    if kf > 0 and (output / f'{prefix}_controller.csv').exists():
+        raise ValueError(f'{output} already contains a run; choose a fresh output_dir')
     controller = f'{prefix}_controller'
     output.mkdir(parents=True, exist_ok=True)
     step = float(LaunchConfiguration('physics_step').perform(context))
@@ -150,6 +163,12 @@ def setup(context):
         params[controller]['ros__parameters']['fic2a3'] = True
     if kf > 0:
         params[controller]['ros__parameters']['force_gain'] = kf
+    if iac1 or ac_gain > 0:
+        params[controller]['ros__parameters']['initial_angle_deg'] = initial_angle
+    if ac_gain > 0:
+        params[controller]['ros__parameters']['ac1e2_gain'] = ac_gain
+    if stationary:
+        params[controller]['ros__parameters']['stationary_reference'] = True
     (output / f'{prefix}_controllers.yaml').write_text(yaml.safe_dump(params))
     if backend == 'hardware':
         urdf = ET.tostring(robot, encoding='unicode')
@@ -194,8 +213,10 @@ def setup(context):
     (output / f'{prefix}_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact,
         'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force,
         'spherical_tool': sphere, 'tool': tool, 'q_initial': q0,
-        **({'controller': prefix} if iac1 or fic2a3 else {}),
-        **({'kf': kf} if kf > 0 else {})}, indent=2))
+        **({'controller': prefix} if iac1 or fic2a3 or kf > 0 else {}),
+        **({'kf': kf, 'initial_angle_deg': initial_angle if iac1 or ac_gain > 0 else 0,
+            'stationary_reference': stationary} if kf > 0 else {}),
+        **({'ac1e2_gain': ac_gain} if ac_gain > 0 else {})}, indent=2))
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     gz = ExecuteProcess(cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) +
@@ -220,6 +241,9 @@ def generate_launch_description():
         DeclareLaunchArgument('spherical_tool', default_value='false'),
         DeclareLaunchArgument('iac1', default_value='false'),
         DeclareLaunchArgument('force_gain', default_value='0'),
+        DeclareLaunchArgument('ac1e2_gain', default_value=''),
+        DeclareLaunchArgument('initial_angle_deg', default_value='-20'),
+        DeclareLaunchArgument('stationary_reference', default_value='false'),
         DeclareLaunchArgument('fic2a3', default_value='false'),
         DeclareLaunchArgument('contact', default_value='true'),
         DeclareLaunchArgument('robot_ip', default_value=''),

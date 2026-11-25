@@ -4,6 +4,8 @@
 
 The seven-axis FR3 estimates the normal of a horizontal contact plane while tracking sphere-center motion and regulating the normal reaction. IAC1E2 uses $k_f=1$ with the same spherical tool and −20° initial angle as the IAC1 Gazebo case. [IAC1 baseline](iac1-fr3-20deg.md) · [IAC1E2 design](../../hmfc/docs/TCST26-1104.md#iac1e2)
 
+[IAC1E2 with a 0° initial estimate](iac1e2-fr3-0deg.md)
+
 ## Quick start
 
 Run the case from a built workspace. The Gazebo window remains open after the 36 s recording. Stop it with Ctrl+C.

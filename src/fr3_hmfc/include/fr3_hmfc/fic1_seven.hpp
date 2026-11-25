@@ -30,7 +30,8 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
     const franka::RobotState& state, const V7& hold, double t, double fd = 10,
     double initial_force = 0, double normal_position = 0.2,
     Iac1Estimator* estimator = nullptr, double dt = 0, bool fic2a3 = false,
-    double force_correction = 0) {
+    double force_correction = 0, double initial_angle = Iac1Estimator::initial_angle,
+    double force_angle = 0, bool stationary_reference = false) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -62,9 +63,10 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
     if (fic2a3) angular_bias += axis_rate * dq[i];
     omega += axis*dq[i];
   }
-  const double s = std::clamp(t/36.0, 0.0, 1.0);
+  const double s = stationary_reference ? 0 : std::clamp(t/36.0, 0.0, 1.0);
   const double travel = 0.20*s*s*s*(10+s*(-15+6*s));
-  o.pd = {fic2a3 ? fic2a3_surface_origin_x + (0.10 + travel) : 0.55 + travel, normal_position};
+  o.pd = {fic2a3 ? fic2a3_surface_origin_x + (0.10 + travel) :
+          (stationary_reference ? 0.45 : 0.55) + travel, normal_position};
   o.vd = {30*0.20/36*s*s*(1-s)*(1-s), 0};
   const Eigen::Vector2d ad(60*0.20/(36*36)*s*(1-s)*(1-2*s), 0);
   const double startup = smooth(t);
@@ -87,13 +89,13 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
   const auto mapping = o.a.partialPivLu();
   const double active_force = startup*(fd + force_correction);
   o.force_command = (1-startup)*initial_force + active_force;
-  o.force_input = {0, -o.force_command};
   if (estimator) {
     o.tangent_basis = mapping.solve(V7::Unit(0));
-    estimator->sample(o.mass * o.tangent_basis, dq, dt);
-    const double theta = estimator->bar_theta;
-    o.force_input += active_force*Eigen::Vector2d(std::sin(theta), 1-std::cos(theta));
+    estimator->sample(o.mass * o.tangent_basis, dq, dt, initial_angle);
+    force_angle = estimator->bar_theta;
   }
+  o.force_input = {active_force*std::sin(force_angle),
+                  -o.force_command+active_force*(1-std::cos(force_angle))};
   o.raw = o.coriolis + o.mass*mapping.solve(o.u-bias) +
           j.row(0).transpose()*o.force_input.x() + j.row(2).transpose()*o.force_input.y();
   if (!o.raw.allFinite()) throw std::runtime_error("Nonfinite seven-axis command");

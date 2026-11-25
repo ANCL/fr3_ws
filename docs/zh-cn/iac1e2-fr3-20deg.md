@@ -4,6 +4,8 @@
 
 七轴 FR3 在线估计水平接触面的法向，同时跟踪球心运动并调节法向反力。IAC1E2 采用 $k_f=1$，沿用 IAC1 Gazebo 的球头和 −20° 初始角度。[IAC1 基线](iac1-fr3-20deg.md) · [IAC1E2 设计](../../../hmfc/docs/zh-cn/TCST26-1104.md#iac1e2)
 
+[IAC1E2 初始估计 0° 工况](iac1e2-fr3-0deg.md)
+
 ## 快速开始
 
 在已构建的工作区运行以下命令。36 s 记录结束后 Gazebo 窗口保持打开，按 Ctrl+C 停止。

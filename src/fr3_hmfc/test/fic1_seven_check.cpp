@@ -1,4 +1,5 @@
 #include "fr3_hmfc/fic1_seven.hpp"
+#include "fr3_hmfc/ac1e2_estimator.hpp"
 #include <controller_interface/controller_interface.hpp>
 #include <pluginlib/class_loader.hpp>
 #include <realtime_tools/realtime_thread_safe_box.hpp>
@@ -11,6 +12,15 @@ void require(bool ok,const char* msg) { if(!ok) throw std::runtime_error(msg); }
 int main(int argc,char** argv) {
   rclcpp::init(argc,argv);
   try {
+    const Eigen::Vector2d ep(0.1,0), ev=Eigen::Vector2d::Zero();
+    using fr3_hmfc::ac1e2_rate;
+    using fr3_hmfc::ac1e2_sector;
+    const double expected_rate=2*1.2*(11-std::sqrt(96.0))*0.1;
+    require(std::abs(ac1e2_rate(0,2,1.2,ep,ev)-expected_rate)<1e-14 &&
+        ac1e2_rate(ac1e2_sector,2,1.2,ep,ev)==0 &&
+        ac1e2_rate(-ac1e2_sector,2,1.2,-ep,ev)==0 &&
+        ac1e2_rate(-ac1e2_sector,2,1.2,ep,ev)>0 &&
+        ac1e2_rate(ac1e2_sector,2,1.2,-ep,ev)<0,"AC1E2 update or interval projection");
     require(argc==3 || argc==4,"Usage: fic1_seven_check model.urdf matlab_checks.csv [loaded_model.urdf]");
     franka::Model lib(fr3_hmfc::read_file(argv[1])); franka_hardware::Model model(&lib);
     fr3_hmfc::Fic1Model planar(argv[1]);
