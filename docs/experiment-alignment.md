@@ -2,7 +2,7 @@
 
 [English](experiment-alignment.md) | [简体中文](zh-cn/experiment-alignment.md)
 
-**Status: awaiting review.** The alignment uses the hardware log `020.csv` and its accompanying `cartesian_iac1_tracking_control.conf`. The proposed Gazebo run covers free-space contact seeking and tracking after confirmation. The command is **4 N of compression and +100 mm along base X over a 10 s quintic trajectory, followed by a 2 s hold**. This revision includes the plan and static checks. Implementation follows approval.
+**Status: Gazebo model complete, contact tracking planned.** The alignment uses the hardware log `020.csv` and its accompanying `cartesian_iac1_tracking_control.conf`. The proposed Gazebo run covers free-space contact seeking and tracking after confirmation. The command is **4 N of compression and +100 mm along base X over a 10 s quintic trajectory, followed by a 2 s hold**. The contact-control experiment remains an implementation plan.
 
 ## Launch entry point
 
@@ -14,7 +14,7 @@ source scripts/simulation_env.sh
 ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true output_dir:="$PWD/results/iac1e2_sphere_gui_manual"
 ```
 
-The proposed `iac1_tracking_020.launch.py` entry point will retain the Gazebo window after the run and write data under `results/iac1_tracking_020/`.
+The [020 Gazebo model](iac1-tracking-020-model.md) is available for inspecting the software EE, sphere center, and table at the first recorded pose. The full contact-control experiment follows the implementation plan below.
 
 ## Robot, tool, and table
 

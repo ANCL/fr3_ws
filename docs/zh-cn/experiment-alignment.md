@@ -2,7 +2,7 @@
 
 [English](../experiment-alignment.md) | [简体中文](experiment-alignment.md)
 
-**状态：待审核。** 以实机记录 `020.csv` 和随附 `cartesian_iac1_tracking_control.conf` 为准。拟在 Gazebo 复现从空中寻面到接触后跟踪的过程。主工况为 **4 N、沿基坐标系 +X 前进 100 mm、10 s 五次轨迹和 2 s 终点保持**。本阶段完成方案和静态核查，仿真实施在审核通过后开始。
+**状态：Gazebo 模型已完成，待实现接触跟踪。** 以实机记录 `020.csv` 和随附 `cartesian_iac1_tracking_control.conf` 为准。拟在 Gazebo 复现从空中寻面到接触后跟踪的过程。主工况为 **4 N、沿基坐标系 +X 前进 100 mm、10 s 五次轨迹和 2 s 终点保持**。下文保留完整接触控制试验的实施方案。
 
 ## 运行入口
 
@@ -14,7 +14,7 @@ source scripts/simulation_env.sh
 ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true output_dir:="$PWD/results/iac1e2_sphere_gui_manual"
 ```
 
-获批后拟新增独立入口 `iac1_tracking_020.launch.py`，运行后保留 Gazebo 窗口，数据写入 `results/iac1_tracking_020/`。
+[020 Gazebo 模型入口](iac1-tracking-020-model.md)现已提供，启动后保持实机首帧姿态，可核查软件 EE、球心和台面几何。完整接触控制试验仍按以下方案实施。
 
 ## 机器人、工具与台面
 
