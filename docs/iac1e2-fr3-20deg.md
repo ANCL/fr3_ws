@@ -77,6 +77,10 @@ The 50 μs and 25 μs runs passed the contact, joint and torque, posture, cleara
 
 ## Result previews
 
+![Gazebo sphere-center position tracking error in X and Z](figures/iac1e2_fr3_20deg/iac1e2_position_error.png)
+
+The signed position error is the reference minus the measured sphere-center position. The steady normal error is about 10 μm, corresponding to sphere–plane compression under the 10 N reaction.
+
 ![Gazebo and MATLAB sphere-center position](figures/iac1e2_fr3_20deg/iac1e2_position.png)
 
 ![Applied contact reaction, measured force and ODE reaction](figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
@@ -85,6 +89,7 @@ The 50 μs and 25 μs runs passed the contact, joint and torque, posture, cleara
 
 | Signal | Preview | Vector PDF |
 | --- | --- | --- |
+| Position tracking error | [PNG](figures/iac1e2_fr3_20deg/iac1e2_position_error.png) | [PDF](figures/iac1e2_fr3_20deg/iac1e2_position_error.pdf) |
 | Position | [PNG](figures/iac1e2_fr3_20deg/iac1e2_position.png) | [PDF](figures/iac1e2_fr3_20deg/iac1e2_position.pdf) |
 | Velocity | [PNG](figures/iac1e2_fr3_20deg/iac1e2_velocity.png) | [PDF](figures/iac1e2_fr3_20deg/iac1e2_velocity.pdf) |
 | Contact force | [PNG](figures/iac1e2_fr3_20deg/iac1e2_contact_force.png) | [PDF](figures/iac1e2_fr3_20deg/iac1e2_contact_force.pdf) |

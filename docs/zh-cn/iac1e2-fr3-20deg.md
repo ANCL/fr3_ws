@@ -77,6 +77,10 @@ CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --symlink-install --packages-select fr
 
 ## 结果预览
 
+![Gazebo 球心 X、Z 方向的位置跟踪误差](../figures/iac1e2_fr3_20deg/iac1e2_position_error.png)
+
+有符号的位置跟踪误差取参考位置减去实测球心位置。稳态法向误差约为 10 μm，对应 10 N 反力下的球面接触压入量。
+
 ![Gazebo 与 MATLAB 球心位置](../figures/iac1e2_fr3_20deg/iac1e2_position.png)
 
 ![实际接触反力、估计力和 ODE 反力](../figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
@@ -85,6 +89,7 @@ CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --symlink-install --packages-select fr
 
 | 信号 | 预览 | 矢量 PDF |
 | --- | --- | --- |
+| 位置跟踪误差 | [PNG](../figures/iac1e2_fr3_20deg/iac1e2_position_error.png) | [PDF](../figures/iac1e2_fr3_20deg/iac1e2_position_error.pdf) |
 | 位置 | [PNG](../figures/iac1e2_fr3_20deg/iac1e2_position.png) | [PDF](../figures/iac1e2_fr3_20deg/iac1e2_position.pdf) |
 | 速度 | [PNG](../figures/iac1e2_fr3_20deg/iac1e2_velocity.png) | [PDF](../figures/iac1e2_fr3_20deg/iac1e2_velocity.pdf) |
 | 接触力 | [PNG](../figures/iac1e2_fr3_20deg/iac1e2_contact_force.png) | [PDF](../figures/iac1e2_fr3_20deg/iac1e2_contact_force.pdf) |

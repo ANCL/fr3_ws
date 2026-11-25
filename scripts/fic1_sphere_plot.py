@@ -48,6 +48,14 @@ def main():
     def axis(ax, label):
         ax.set(xlim=(0, 36), xlabel=r'$t\;[\mathrm{s}]$', ylabel=label)
         ax.grid(alpha=0.3, linewidth=0.3)
+    if args.iac1e2_ode:
+        fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
+        for ax, coord, scale, label in [
+                (axes[0], 'x', 1e3, r'$e_{p,x}\;[\mathrm{mm}]$'),
+                (axes[1], 'z', 1e6, r'$e_{p,z}\;[\mathrm{\mu m}]$')]:
+            ax.plot(t, scale*(g[f'pd{coord}_m']-g[f'p{coord}_m']))
+            axis(ax, label)
+        save(fig, 'position_error')
     for name, columns, refs, labels in [
         ('position', ['px_m', 'pz_m'], ['pdx_m', 'pdz_m'],
          [r'$p_{b,x}\;[\mathrm{m}]$', rf'$(p_{{b,z}}-{target_z:.3f})\;[\mathrm{{\mu m}}]$']),
