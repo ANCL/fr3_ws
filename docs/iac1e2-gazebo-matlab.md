@@ -52,6 +52,6 @@ Both Gazebo runs maintained contact for 36 s, recorded 36,001 controller samples
 
 The 50 μs effective angle stayed within ±1° from 1.54 s and the rigid ODE from 1.48 s. The largest motion differences occur during startup, when the Gazebo posture coordinates can move and contact is compliant. The Gazebo reaction spans 9.5–10.1 N, while the rigid ODE spans 9.98–10.3 N. After the startup blend, the main run uses up to 0.29 N of direct force correction. From 2 s onward the estimated force differs from the applied force by at most 0.0111 N. The final Gazebo tangential tracking error is 3.12 μm.
 
-![Measured and modeled normal force](figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
+![Measured and modeled normal force](figures/iac1e2_fr3_20deg_comparison/iac1e2_contact_force.png)
 
 Programs and data for this comparison include the [verification script](../scripts/iac1e2_verify.py), [run metrics and hashes](../results/iac1e2_fr3_20deg/iac1e2_comparison.json), [50 μs controller data](../results/iac1e2_fr3_20deg/gazebo/iac1e2_controller.csv), [50 μs contact data](../results/iac1e2_fr3_20deg/gazebo/iac1e2_contact.csv), [25 μs controller data](../results/iac1e2_fr3_20deg/half_step/iac1e2_controller.csv), [25 μs contact data](../results/iac1e2_fr3_20deg/half_step/iac1e2_contact.csv), and [MATLAB ODE data](../../hmfc/results/iac1e2_fr3_20deg/iac1e2_ode.csv).

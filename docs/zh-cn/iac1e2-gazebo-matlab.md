@@ -52,6 +52,6 @@ Gazebo 驱动七轴，其中五轴采用关节姿态反馈。球心初始高度�
 
 50 μs 仿真的有效角在 1.54 s 后保持在 ±1° 内，刚性 ODE 为 1.48 s。最大的运动差异发生在启动段，此时 Gazebo 的保持关节仍可运动，接触也会产生形变。Gazebo 反力为 9.5–10.1 N，刚性 ODE 为 9.98–10.3 N。主运行在启动混合后由直接力反馈提供的最大修正量为 0.29 N，2 s 后力估计与实际反力最大误差为 0.0111 N。Gazebo 最终切向跟踪误差为 3.12 μm。
 
-![实际反力、估计力及 ODE 反力](../figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
+![实际反力、估计力及 ODE 反力](../figures/iac1e2_fr3_20deg_comparison/iac1e2_contact_force.png)
 
 [验收脚本](../../scripts/iac1e2_verify.py) · [对照指标与哈希](../../results/iac1e2_fr3_20deg/iac1e2_comparison.json) · [50 μs 控制数据](../../results/iac1e2_fr3_20deg/gazebo/iac1e2_controller.csv) · [50 μs 接触数据](../../results/iac1e2_fr3_20deg/gazebo/iac1e2_contact.csv) · [25 μs 控制数据](../../results/iac1e2_fr3_20deg/half_step/iac1e2_controller.csv) · [25 μs 接触数据](../../results/iac1e2_fr3_20deg/half_step/iac1e2_contact.csv) · [MATLAB ODE 数据](../../../hmfc/results/iac1e2_fr3_20deg/iac1e2_ode.csv)

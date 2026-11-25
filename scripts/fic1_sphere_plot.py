@@ -20,13 +20,18 @@ def main():
     parser.add_argument('--figures', type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--ode', type=Path, help='Plot the IAC1 run and this MATLAB reference')
+    mode.add_argument('--iac1e2', action='store_true', help='Plot IAC1E2 Gazebo signals')
     mode.add_argument('--iac1e2-ode', type=Path, help='Plot the IAC1E2 run and its loaded MATLAB reference')
     mode.add_argument('--fic2a3', action='store_true', help='Plot FIC2A3 with tool pitch tracking')
     args = parser.parse_args()
     ode_path = args.iac1e2_ode or args.ode
     ode = load(ode_path) if ode_path else None
-    prefix = 'fic2a3' if args.fic2a3 else 'iac1e2' if args.iac1e2_ode else 'iac1' if args.ode else 'fic1'
+    iac1e2 = args.iac1e2 or args.iac1e2_ode is not None
+    adaptive = iac1e2 or ode is not None
+    prefix = 'fic2a3' if args.fic2a3 else 'iac1e2' if iac1e2 else 'iac1' if args.ode else 'fic1'
     case = f'{prefix}_fr3_20deg' if prefix != 'fic1' else 'fic1_spherical_tool'
+    if args.iac1e2_ode:
+        case += '_comparison'
     args.figures = args.figures or Path('docs/figures') / case
     args.figures.mkdir(parents=True, exist_ok=True)
     g, c = load(args.run/f'{prefix}_controller.csv'), load(args.run/f'{prefix}_contact.csv')
@@ -48,7 +53,7 @@ def main():
     def axis(ax, label):
         ax.set(xlim=(0, 36), xlabel=r'$t\;[\mathrm{s}]$', ylabel=label)
         ax.grid(alpha=0.3, linewidth=0.3)
-    if args.iac1e2_ode:
+    if iac1e2:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
         for ax, coord, scale, label in [
                 (axes[0], 'x', 1e3, r'$e_{p,x}\;[\mathrm{mm}]$'),
@@ -86,16 +91,17 @@ def main():
         ax.fill_between(c['sim_time_s']-g['sim_time_s'][0], c['force_min_N'], c['force_max_N'],
                         step='pre', alpha=0.2, color='#1764a0', label=r'$f_{\min/\max}$')
         ax.plot(t, force, label=r'$f_{\mathrm{contact}}$')
-        if ode is not None:
+        if adaptive:
             ax.plot(t, g['force_measured_N'], '--', label=r'$f_m$')
-            ax.plot(ode['time_s'], ode['force_N'], ':', label=r'$f_{\mathrm{ODE}}$')
+            if ode is not None:
+                ax.plot(ode['time_s'], ode['force_N'], ':', label=r'$f_{\mathrm{ODE}}$')
         else:
             ax.plot(t, g['wrench_z'], '--', label=r'$\hat f_O$')
             ax.plot(t, g['force_command_N'], '-.', label=r'$f_c$')
         ax.axhline(10, color='k', linestyle=':', label=r'$f_d$')
         axis(ax, r'$f\;[\mathrm{N}]$')
     axes[0].set(title=r'$0\leq t\leq36\,\mathrm{s}$')
-    if args.fic2a3 or args.iac1e2_ode:
+    if args.fic2a3 or iac1e2:
         axes[0].set_ylim(min(9.5, float(c['force_min_N'].min())-0.05),
                         max(10.5, float(c['force_max_N'].max())+0.05))
     elif ode is None:
@@ -107,7 +113,7 @@ def main():
     channels = [('upx', r'$u_x\;[\mathrm{m/s^2}]$'), ('upz', r'$u_z\;[\mathrm{m/s^2}]$')]
     if args.fic2a3:
         channels += [('upsi_radps2', r'$u_\psi\;[\mathrm{rad/s^2}]$')]
-    if ode is not None:
+    if adaptive:
         channels += [('force_x_command_N', r'$F_{c,x}\;[\mathrm{N}]$'),
                      ('force_z_command_N', r'$F_{c,z}\;[\mathrm{N}]$')]
     fig, axes = plt.subplots(len(channels), 1, figsize=(3.5, 1.4*len(channels)))
@@ -119,17 +125,18 @@ def main():
     if args.iac1e2_ode:
         axes[0].legend(frameon=False, ncol=2)
     save(fig, 'control_input')
-    if ode is not None:
+    if adaptive:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.4))
         for ax in axes:
             for column, label, style in [('bar_theta_rad', r'$\bar\theta$', '-'),
                                          ('hat_theta_rad', r'$\hat\theta$', '--'),
                                          ('beta_rad', r'$\beta$', '-.')]:
                 ax.plot(t, np.rad2deg(g[column]), style, label=label)
-            ax.plot(ode['time_s'], np.rad2deg(ode['bar_theta_rad']), ':',
-                    label=r'$\bar\theta_{\mathrm{ODE}}$', zorder=4)
+            if ode is not None:
+                ax.plot(ode['time_s'], np.rad2deg(ode['bar_theta_rad']), ':',
+                        label=r'$\bar\theta_{\mathrm{ODE}}$', zorder=4)
             axis(ax, r'$\mathrm{Angle}\;[{}^\circ]$')
-        axes[0].legend(frameon=False, ncol=4)
+        axes[0].legend(frameon=False, ncol=4 if ode is not None else 3)
         axes[1].set_xlim(0, 3)
         save(fig, 'adaptation')
     for name, joint_column, symbol, unit in [('joint_position', 'q', 'q', r'\mathrm{rad}'),

@@ -25,6 +25,7 @@ source scripts/simulation_env.sh
 run=results/iac1e2_reproduction
 python3 scripts/fic1_run.py --iac1e2 --output "$run/gazebo"
 python3 scripts/fic1_run.py --iac1e2 --physics-step 0.000025 --output "$run/half_step"
+python3 scripts/fic1_sphere_plot.py --iac1e2 --run "$run/gazebo" --figures "$run/figures"
 ```
 
 控制器 CSV 记录参考值、位置速度、七轴关节状态与力矩、任务指令、力反馈及三个估计信号。接触 CSV 记录实际施加的反力、每个日志间隔内的反力极值和工具间隙。启动脚本保存生成的 URDF、SDF、YAML 和运行配置。
@@ -81,9 +82,9 @@ CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --symlink-install --packages-select fr
 
 有符号的位置跟踪误差取参考位置减去实测球心位置。稳态法向误差约为 10 μm，对应 10 N 反力下的球面接触压入量。
 
-![Gazebo 与 MATLAB 球心位置](../figures/iac1e2_fr3_20deg/iac1e2_position.png)
+![Gazebo 球心位置和参考位置](../figures/iac1e2_fr3_20deg/iac1e2_position.png)
 
-![实际接触反力、估计力和 ODE 反力](../figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
+![Gazebo 实际接触反力、估计力和目标力](../figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
 
 ![有效角、内部估计角和动量修正](../figures/iac1e2_fr3_20deg/iac1e2_adaptation.png)
 

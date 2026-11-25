@@ -25,6 +25,7 @@ source scripts/simulation_env.sh
 run=results/iac1e2_reproduction
 python3 scripts/fic1_run.py --iac1e2 --output "$run/gazebo"
 python3 scripts/fic1_run.py --iac1e2 --physics-step 0.000025 --output "$run/half_step"
+python3 scripts/fic1_sphere_plot.py --iac1e2 --run "$run/gazebo" --figures "$run/figures"
 ```
 
 The controller CSV records references, position and velocity, seven joint states and torques, task inputs, force feedback and the three estimator signals. The contact CSV records applied reaction and its extrema over each logging interval, together with tool clearance. The launch saves its generated URDF, SDF, YAML and run configuration.
@@ -81,9 +82,9 @@ The 50 μs and 25 μs runs passed the contact, joint and torque, posture, cleara
 
 The signed position error is the reference minus the measured sphere-center position. The steady normal error is about 10 μm, corresponding to sphere–plane compression under the 10 N reaction.
 
-![Gazebo and MATLAB sphere-center position](figures/iac1e2_fr3_20deg/iac1e2_position.png)
+![Gazebo sphere-center position and reference](figures/iac1e2_fr3_20deg/iac1e2_position.png)
 
-![Applied contact reaction, measured force and ODE reaction](figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
+![Gazebo contact reaction, measured force and desired force](figures/iac1e2_fr3_20deg/iac1e2_contact_force.png)
 
 ![Effective angle, internal estimate and momentum correction](figures/iac1e2_fr3_20deg/iac1e2_adaptation.png)
 
