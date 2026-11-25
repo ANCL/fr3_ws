@@ -1,154 +1,75 @@
-# FR3 hybrid experiment alignment proposal
+# FR3 IAC1 tracking experiment alignment plan
 
 [English](experiment-alignment.md) | [简体中文](zh-cn/experiment-alignment.md)
 
-This proposal extracts the hybrid implementation in `contact-control-franka` and compares it with the [existing spherical-tool FIC1 simulation](sphere-tool.md). The user selected hybrid. Implementation follows approval of the proposed conditions.
+**Status: awaiting review.** The alignment uses the hardware log `020.csv` and its accompanying `cartesian_iac1_tracking_control.conf`. The proposed Gazebo run covers free-space contact seeking and tracking after confirmation. The command is **4 N of compression and +100 mm along base X over a 10 s quintic trajectory, followed by a 2 s hold**. This revision includes the plan and static checks. Implementation follows approval.
 
-## Review decisions
+## Launch entry point
 
-Use **2 N, a positive base-X displacement of 20 cm, a 40 s quintic trajectory, a 1 s endpoint hold and a 2 s unloading ramp**. Match the experimental seven-joint approach pose, reduced control on joints 2/4 and independent PD torque on the other five joints. Retain the reviewed spherical tool and use its center as the simulation TCP. Use a horizontal frictionless plane with a proposed initial sphere clearance of 1 mm, giving a plane height of approximately 0.309 m.
-
-The 2 N and 20 cm values come from experimental README examples. The 1 mm clearance is a proposed design value. Tool geometry, mass and contact compliance come from the validated simulation. Device measurements or exported robot state will supply subsequent installation updates. This first version aligns the control task, state machine, gains and operating bounds in the experimental code.
-
-## Existing and planned run entries
-
-During review, the existing spherical-tool FIC1 entry remains available and keeps Gazebo open after the trajectory:
+Use the existing [IAC1E2 spherical-tool case](iac1e2-fr3-20deg.md) to preview the Gazebo interface and logging. That case starts with a contact preload.
 
 ```bash
 cd /home/zichen24/Workspace/fr3_ws
 source scripts/simulation_env.sh
-ros2 launch fr3_hmfc fic1_sphere.launch.py gui:=true output_dir:="$PWD/results/fic1_sphere_gui_manual"
+ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true output_dir:="$PWD/results/iac1e2_sphere_gui_manual"
 ```
 
-This command runs the existing FIC1 case. After approval, a separate `hybrid_sphere.launch.py` will provide the same GUI behavior, with dedicated run, verification and plotting scripts. Data will reside in `results/hybrid_spherical_tool/`, with a separate bilingual result report.
+The proposed `iac1_tracking_020.launch.py` entry point will retain the Gazebo window after the run and write data under `results/iac1_tracking_020/`.
 
-## Sources and evidence
+## Robot, tool, and table
 
-| Source | Inspected material |
+| Item | Alignment setting |
 | --- | --- |
-| Experimental commit `a0af59275f459ac5de37ac20ae02e8c43efb2e52` | [Hybrid configuration](../../contact-control-franka/config/cartesian_hybrid_control.conf), [shared program](../../contact-control-franka/src/cartesian_force_program.cpp), [reduced dynamics](../../contact-control-franka/src/planar_dynamics.h), [README](../../contact-control-franka/README.md) |
-| Simulation baseline `69826114db30a56318514ea7530cb3a93dded65d` | [Launch/model generation](../src/fr3_hmfc/launch/fic1_seven.launch.py), [seven-axis control law](../src/fr3_hmfc/include/fr3_hmfc/fic1_seven.hpp), [tool Xacro](../src/fr3_hmfc/config/fr3_sphere.urdf.xacro) |
-| Static geometry review | [Raw JSON](../results/experiment_alignment_review/hybrid_geometry.json), [calculation script](../results/experiment_alignment_review/inspect_geometry.py) |
+| Initial posture | Initialize at rest from the seven joint angles in the first row of `020.csv`, with zero contact preload. The largest difference from the accompanying configuration's approach posture is $2.25\times10^{-4}$ rad. |
+| Table | **165 mm** above the base-frame origin. The first model uses a horizontal plane with base +Z normal. Tilt, extent, and friction remain to be characterized. |
+| Tool assembly | About **63 mm** from flange face to tool stop, and **180 mm** total tool length. Model the tip as a **15 mm** diameter rigid sphere with a **7.5 mm** radius. The sphere center is **235.5 mm** along flange +Z, and its farthest point is about **243 mm** from the flange face. |
+| Software EE | Preserve the **103.4 mm** translation along flange +Z for pose, velocity, the task Jacobian, and control. The sphere center lies **132.1 mm** farther along flange +Z. Each point is defined in the flange frame. |
+| Payload and compliance | Use a RobotState snapshot from the same assembly and tool measurements to obtain the combined mass, center of mass, and inertia where available. Contact compliance and friction remain to be characterized. For the initial numerical checkout, use the existing frictionless unilateral contact law with provisional normal stiffness $10^6$ N/m and damping $10^3$ N·s/m. Label these simulation assumptions in the run manifest. |
 
-The experimental checkout contains no run CSV or exported robot state. Configuration specifies the approach pose and control settings; force and X displacement are command-line arguments. The README offers both `./build/cartesian_hybrid_control 2.0 0.01` and `./build/cartesian_hybrid_control 2.0 0.20`. Source conditions govern the extraction: for example, the X integrator remains enabled from 40 s through the endpoint hold and unloading.
+Let $p_F$ and $R_F$ be the flange position and rotation in base axes, and let $e_z=[0,0,1]^T$. The model preserves the supplied precision of the offsets:
 
-Recompute the static review with:
+$$
+p_{EE}=p_F+0.1034 R_F e_z,\qquad
+p_b=p_F+0.2355 R_F e_z,\qquad
+g=p_{b,z}-0.0075-0.165.
+$$
 
-```bash
-source scripts/simulation_env.sh
-python3 results/experiment_alignment_review/inspect_geometry.py
-```
+The gap $g$ is positive above the table. The contact plugin uses sphere-center position and velocity. The horizontal plane's normal force has a line of action through the sphere center. The backend transforms the physical wrench to the stiffness frame K reference point and estimates force feedback using the model with the software EE and the configured load. When available, verify the hardware `F_T_EE`, `EE_T_K`, and load fields before the comparison run.
 
-The script reads the experimental configuration and current tool Xacro, checks inverse kinematics, joint bounds, Jacobians and distal clearance at 201 path points, and updates the JSON beside it. The project keeps `results/` as local evidence.
+## 020 control sequence
 
-## Differences from the existing spherical-tool case
-
-| Item | Existing spherical-tool FIC1 | Experimental hybrid / proposed alignment |
-| --- | --- | --- |
-| Task control | Coupled seven-axis inverse dynamics for sphere X/Z and five held coordinates | Joints 2/4 control X motion and Z force; five independent PD torques |
-| Initial state | Sphere X of 0.450 m from inverse kinematics; 100 mm initial reference error | Experimental joint preset; X reference starts at measured initial X |
-| Contact startup | 9.98 N preload and 1 s activation blend | Free-space tare, simultaneous force ramp and X motion, contact seeking and confirmation |
-| Force target | Constant 10 N feedforward | Proposed 2 N, feedforward plus PI with gains 0.5/0.2 |
-| X reference | 0.550–0.750 m over 36 s | Positive 0.20 m displacement from initial X over 40 s |
-| X gains | Position/velocity 25/22 | Position/velocity/integral 400/20/5; integral enabled after 40 s |
-| Five held joints | Acceleration gains 100/20 within coupled dynamics | Joints 1/3/5/6/7: position 600/600/250/150/50, velocity 50/50/30/25/15 |
-| Torque bounds | Joints 1–4: 87 N m; 5–7: 12 N m; rate 1000 N m/s | Command limits 12/12/12/12/5/5/5 N m; rate 100 N m/s |
-| Plane | Height 0.200 m | Horizontal; proposed height derived from approach pose and 1 mm gap |
-| Completion | Continue endpoint reference after 36 s | Hold for 1 s after 40 s, then unload; force below 0.25 N during unloading is normal completion |
-| Y and orientation | Five joint coordinates held; Y and orientation vary with geometry | Record these variations while the five joints use independent PD |
-
-## Proposed robot, tool and environment
-
-Use the full precision of the experimental configuration during implementation. Rounded approach angles below are for reading.
-
-| Joint | Preset angle (rad) | Role |
-| --- | ---: | --- |
-| 1 | −0.00868 | PD hold |
-| 2 | 0.0122 | Active |
-| 3 | 0.0219 | PD hold |
-| 4 | −2.12 | Active |
-| 5 | −0.0368 | PD hold |
-| 6 | 2.18 | PD hold |
-| 7 | 0.844 | PD hold |
-
-The experimental program uses the robot's existing `O_T_EE`, `F_T_EE` and payload fields. The shared contact program contains no `setEE`, `setK` or `setLoad` calls. TCP and payload therefore enter through device configuration. The preset determines geometry for a specified tool; surface placement also requires an initial clearance.
-
-| Item | Proposed setting and basis |
+| Item | Setting extracted from the attachments |
 | --- | --- |
-| Tool | Existing 20 mm sphere radius, 80 mm flange-to-center offset and 0.150 kg mass; consistent center TCP and payload model |
-| Approach sphere center | Base-frame $[0.552,0.00353,0.330]^T$ m, calculated using this tool and the experimental preset |
-| Approach flange | $[0.548,0.00587,0.410]^T$ m |
-| Tool axis | Flange local +Z is approximately $[0.0489,-0.0292,-0.998]^T$ in base axes, nearly downward |
-| Plane normal | $[0,0,1]^T$, matching the base-Z force-control task |
-| Initial clearance | Proposed 1 mm, within the experimental 10 mm contact-seeking bound |
-| Plane height | $z_s=p_{b,z}(q_0)-r-0.001$, approximately 0.309 m; calculated at full precision on launch |
-| Surface extent | Retain the 0.7 m × 0.45 m visual surface, centered on the proposed path midpoint |
-| Contact | Existing frictionless unilateral spring/damper; stiffness $10^6$ N/m and damping $10^3$ N s/m |
-| Timing | Main physics step 50 μs, verification 25 μs; 1 ms control, with physical timestamps and compute duration logged |
+| Control mode | `cartesian_iac1_tracking_control`. Joints 2 and 4 control software EE motion along X and contact force in the X/Z plane. Individual PD loops hold joints 1, 3, 5, 6, and 7 at their starting angles. |
+| Contact seeking | Start from the approach posture with the wrench tare captured, then start the 2 s force ramp. Confirm contact when the tared base-frame $F_z$ reaches 0.5 N for 30 ms. The search limit is 4 s or 10 mm of software EE displacement in X/Z. |
+| References after contact | Latch the software EE's X position at confirmation and start the quintic trajectory. Command $\Delta x=+0.100$ m and 4 N for a nominal 12 s after confirmation. Force control governs Z. The recorded `z_ref_m` can locate the EE height at contact confirmation. |
+| Gains | X acceleration feedback uses $k_p=100$ and $k_v=10$. The proportional force gain is 0.2 and the integral term is zero. The IAC1 adaptation gain is 0.4. The nominal angle and initial effective angle are both 0°. |
+| Runtime limits | The effective-angle offset limit is 25°, with active and held joint excursions of 0.30 and 0.08 rad. X/Z speed limits are each 0.5 m/s, and Z travel is limited to 20 mm. The force command is limited to 10 N, the measured magnitude to 12 N, and the contact-loss threshold is 0.25 N. Retain the joint-position, torque, torque-rate, Jacobian, and acceleration limits in the supplied configuration. |
 
-Tool and surface measurements are pending. These choices specify the first simulation's physical object. Real `F_T_EE`, `EE_T_K`, payload fields and measured surface geometry will support installation alignment.
+After contact, the feedback magnitude is $f_m=\sqrt{F_x^2+F_z^2}$ from the tared wrench. The compression command is $u_f=\operatorname{clip}(4+0.2(4-f_m),0,10)$, which matches every confirmed-contact sample in `020.csv`. The task force combines the reduced X motion term with $-\bar n u_f$ along the estimated normal; the two-joint Jacobian at the software EE maps it to joint torque. The estimator uses the commanded compression $u_f$ with the hardware implementation's momentum correction and directional model derivatives. The Gazebo backend compensates gravity for the configured load once and logs physical contact force, tared estimated force, and delivered commands.
 
-## Contact sequence and control interfaces
+The attached configuration supplies the initial posture, gains, and limits. The current experiment repository has since diverged in its default configuration and tracking log format. The version of the binary that produced the recording remains to be confirmed. [Hardware control flow and logging](https://github.com/zichen929/contact-control-franka/blob/88e700af26bb762ad9819224263d5256cdd3b376/src/cartesian_force_program.cpp) · [IAC1 trajectory and estimator](https://github.com/zichen929/contact-control-franka/blob/88e700af26bb762ad9819224263d5256cdd3b376/src/iac1_control.h)
 
-Start with the robot already at the experimental `t` pose. Reproduce stationary free-space force/torque tare → simultaneous X quintic and 2 s force ramp → contact confirmation after reaction stays at or above 0.5 N for 30 ms → 40 s motion and 1 s endpoint hold → unloading toward the initial force reference. Contact seeking has a 4 s or 10 mm bound. After confirmation, reaction below 0.25 N before unloading is a fault; during unloading it is normal completion. The initial `t` move and manual `h` return are outside the recorded trial.
+## Static checks and hardware comparison window
 
-Preserve the experimental control law. Let $J_a$ contain the sphere X/Z Jacobian columns for joints 2/4, $M_a$ be the corresponding mass block and $c_a$ the selected Coriolis components:
+The seven recorded joint angles and the FR3 flange kinematics give both tool points. The reconstructed software EE X/Z differs from the log by at most **0.090 μm**, confirming the translation for position alignment in this run.
 
-$$
-\Lambda=J_a^{-T}M_aJ_a^{-1},\qquad
-\mu=J_a^{-T}c_a-\Lambda\dot J_{xz}\dot q.
-$$
+| Time | Software EE $(x,z)$ (m) | Sphere-center height (mm) | Sphere gap (mm) |
+| --- | --- | ---: | ---: |
+| First sample, 0 s | $(0.553,\ 0.307)$ | 175 | +2.14 |
+| First confirmed contact, 0.167 s | $(0.552,\ 0.304)$ | 172 | −0.118 |
 
-$$
-F_x=\Lambda_{xx}a_x^*+\mu_x,\qquad
-F_z=-\operatorname{clip}\!\left(f_r+0.5(f_r-f_m)+I_f,0,10\right),\qquad
-\tau_{2,4}=J_a^T[F_x,F_z]^T.
-$$
+A negative gap denotes geometric overlap in the rigid-sphere reconstruction. The initial gap follows from the supplied dimensions and recorded posture. Log the geometric first touch and the controller's contact confirmation as separate events.
 
-$a_x^*$ uses quintic acceleration feedforward and 400/20 feedback, with integral gain 5 from 40 s onward. Acceleration is bounded at 8 m/s² and the integral contribution at 0.025 m/s². Force integral gain is 0.2 with a 2 N contribution bound; updates follow the source contact, saturation and torque-limit conditions. The Jacobian derivative retains its 10 ms filter and uses all seven measured velocities. The other joints receive independent PD torques.
+The log contains 1906 samples at 1 ms intervals. Its last sample is at **1.905 s**, or **1.74 s** after confirmation. The estimated planar force peaks at **9.21 N** and ends at **5.95 N**. The final effective angle is **24.94°**, about **0.0575°** below the 25° limit. The hardware console would establish the stop reason. Align the hardware and simulator at contact confirmation and compare software EE X/Z, force, effective angle, and seven-joint response over the recorded 1.74 s.
 
-Reuse seven effort interfaces and synchronous `fr3/robot_time`, `fr3/robot_model` and `fr3/robot_state`. The Gazebo backend supplies loaded gravity once. The contact plugin logs applied force; feedback uses the tared estimate. The experimental program reverses raw Franka wrench signs, while the local adapter already supplies positive environment-on-robot reaction. The simulation controller will use that normalized sign and subtract its tare. Retain the current 5 Hz external-torque estimator and separately log physical force.
+A separate inverse-kinematics check sampled the full 100 mm software EE path at 1001 points with the five held joints fixed to their angles at confirmation and the sphere tangent to the table. The peak excursions of joints 2 and 4 relative to the first sample were **0.261 and 0.324 rad**. Joint 4 reached its **0.30 rad** limit at about **93 mm**. This is a kinematic finding under perfect reference tracking. Retain the 100 mm command and original limits in the main run and report which guard is triggered or when the run completes.
 
-The experiment also enables libfranka rate processing through `robot.control(..., true)` and uses default command filtering. The experimental README records build version 0.18.2; current simulation documentation records 0.20.5. Implementation will check versions and processing order, reuse available library functions, and record both the user-limited request and delivered torque. The run manifest will identify the version and extra processing settings. Ideal joints represent compensated internal friction in the current plant.
+## Implementation and validation after approval
 
-## Minimal change scope
+1. Add an independent case in the project package using the [existing spherical-tool model and physics clock](sphere-tool.md). Generate a dedicated long-tool model, software EE transform, and table configuration. Check clearances between the table and the sphere, stem, flange, and gripper. Identify any approximate gripper envelope in the clearance report.
+2. Implement the 020 contact search, confirmation, trajectory, controller, and runtime guards. Build and check force, Jacobian, torque, and estimator behavior at fixed states. Log physical contact and controller feedback. Use a 50 μs physics step, repeat at 25 μs, and use a 1 ms control period.
+3. Compare contact time, peak force, X error, effective angle, and joint response during the hardware window. Report the later simulation interval with its stop reason, guard values, and differences between physics steps. Preserve source configuration, log version, and contact parameters.
+4. Preserve CSVs, generated models, and validation records. Plot position, velocity, force, control inputs, joint torque, joint velocity, joint position, contact gap, and adaptive parameters. Use LaTeX labels and IEEE TCST figure formatting, and update the bilingual results documentation and README.
 
-| File or location | Planned work |
-| --- | --- |
-| New hybrid controller, plugin declaration and CMake under `src/fr3_hmfc/` | Reduced control, independent PD, contact/unload state machine, guards, tare and logging; reuse the state snapshot |
-| New `config/hybrid_parameters.*` and `launch/hybrid_sphere.launch.py` | Freeze source settings and proposed values, use experimental pose and sphere, add an independent entry |
-| Existing seven-axis contact plugin | Parameterize its fixed plane height with the current 0.200 m default; synchronize physics, logs and visual surface |
-| Launch generation and backend | Reuse tool payload, gravity, time and wrench interfaces with zero initial preload; add command processing and final hold where needed |
-| `scripts/` | Hybrid run, verification and LaTeX plots; reuse process isolation, clearance checks and figure style |
-| `results/hybrid_spherical_tool/` | CSV, generated models/configuration, version hashes and main/half-step reports |
-| `docs/`, `docs/zh-cn/` and both READMEs | Results, run instructions, language switches, source-data and script references |
-
-The case uses an independent controller and preserves the existing spherical-tool FIC1 settings. After completion, it holds the final joint positions and leaves the GUI open. Implementation stays in the project package; the experimental repository, hmfc and upstream sources remain read-only.
-
-## Completed static checks
-
-Each candidate path uses 201 points with the five held angles fixed and the sphere at the tangent-plane contact height. This checks kinematic reachability and sampled geometry; dynamics will be evaluated after approval.
-
-| Metric | 1 cm path | 20 cm path |
-| --- | ---: | ---: |
-| Endpoint X (m) | 0.562 | 0.752 |
-| Maximum joint-2 excursion (rad) | 0.0285 | 0.543 |
-| Maximum joint-4 excursion (rad) | 0.0318 | 0.724 |
-| Minimum X/Z Jacobian singular value (m/rad) | 0.231 | 0.185 |
-| Peak X reference speed (mm/s) | 0.469 | 9.38 |
-| Minimum flange clearance (mm) | 99.9 | 97.9 |
-| Minimum stem clearance (mm) | 29.5 | 27.9 |
-| Minimum link4–7 mesh clearance (mm) | 100 | 93.1 |
-
-Both paths satisfy the experimental active-joint position bounds, 0.80 rad excursion and 0.05 m/rad Jacobian threshold. Y spans approximately 3.53–4.35 mm on the 20 cm path, consistent with its geometric variation in this task. The JSON retains full calculation precision.
-
-## Verification and deliverables after approval
-
-1. Build the plugin. Check the experimental control formulas at fixed states, filtered derivative, limits, integral anti-windup and contact/unload termination. Regress the existing sphere defaults.
-2. Use the 1 cm case to check startup and seeking, then run the 2 N, 20 cm main case and half-physics-step verification. Retain experimental gains, references and guards.
-3. Enforce source operating bounds: 15 mm X error, 20 mm/s X speed, 30 mm/s Z speed, 20 mm Z travel, 12 N feedback force, 0.80/0.08 rad active/held excursion, and configured joint, Jacobian and command-torque limits.
-4. Additional quality targets: in the 40.5–41 s endpoint window, X error below 1 mm and force error below 0.1 N; over 5–41 s, main/half-step maximum sphere-position difference below 0.1 mm and estimated-force difference below 0.1 N. Report contact establishment time, full-run force peaks, limiting counts and unloading termination time.
-5. Check sphere contact, flange/stem/wrist clearance and finite surface coverage throughout the run. Dynamic clearance checks include physics-step extrema and bounds on motion between samples. Save raw data, configuration and provenance hashes.
-6. Plot position, velocity, contact force, Cartesian control inputs, seven-axis torque/velocity/position and clearance. Label Z as the force-controlled direction. Hybrid uses fixed gains; also log its PI integrals. Use LaTeX text, IEEE TCST figure dimensions and vector PDFs.
-
-The present deliverables are source extraction, geometry checks and the proposal. Simulation results follow implementation. The Chinese [plan](handoff/1123-1-fr3-experiment-alignment/PLAN.md) and [progress](handoff/1123-1-fr3-experiment-alignment/PROGRESS.md) provide the review and recovery entry.
+[Review handoff and attachment checksums](handoff/1125-2-fr3-iac1-tracking-alignment/PROGRESS.md)
