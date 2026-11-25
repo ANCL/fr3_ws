@@ -127,6 +127,11 @@ int main(int argc,char** argv) {
               "IAC1 initial effective angle at nonzero momentum");
       require((a.raw-nominal.raw-10*(std::sin(theta)*j.row(0).transpose()+
                   (1-std::cos(theta))*j.row(2).transpose())).norm()<1e-12,"IAC1 force direction");
+      const auto feedback=fr3_hmfc::seven_control(model,moving,hold,2,10,9.98,
+          normal_position,&estimator,0,false,-2);
+      require((feedback.raw-a.raw+2*(std::sin(theta)*j.row(0).transpose()-
+                  std::cos(theta)*j.row(2).transpose())).norm()<1e-12 &&
+              std::abs(feedback.force_command-8)<1e-12,"IAC1E2 direct force feedback");
       constexpr double dt=0.001, force=10;
       const double drift=a.tangent_basis.dot(a.raw-a.coriolis);
       estimator.set_drift(drift,force);

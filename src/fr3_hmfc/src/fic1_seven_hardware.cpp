@@ -26,6 +26,8 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     wrapped_ = loader_->createSharedInstance("franka_gazebo_hardware/FrankaGazeboHardwareInterface");
     initial_force_=std::stod(info.hardware_parameters.at("initial_normal_force"));
     if (!std::isfinite(initial_force_) || initial_force_<0 || initial_force_>10) return false;
+    const auto seed=info.hardware_parameters.find("seed_force_from_preload");
+    seed_force_from_preload_=seed!=info.hardware_parameters.end() && seed->second=="true";
     if (info.hardware_parameters.count("tool_tcp_z")) {
       const auto& p=info.hardware_parameters;
       tool_={std::stod(p.at("tool_tcp_z")),std::stod(p.at("tool_mass")),
@@ -132,10 +134,13 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     const auto ma=model_->mass(state);
     const auto ca=model_->coriolis(state), ga=model_->gravity(state);
     const auto ja=model_->zeroJacobian(franka::Frame::kEndEffector,state);
+    const J67 j=Eigen::Map<const J67>(ja.data());
     const V7 dq=Eigen::Map<const V7>(state.dq.data());
     const double dt=physics_time_-last_read_time_;
     V7 ddq=V7::Zero();
     if (have_velocity_ && dt>0) ddq=(dq-previous_dq_)/dt;
+    // Start from the known simulated preload so spawn timing does not set the initial force error.
+    if (!have_velocity_ && seed_force_from_preload_) filtered_external_=j.row(2).transpose()*initial_force_;
     previous_dq_=dq; last_read_time_=physics_time_; have_velocity_=true;
     V7 measured;
     for (int i=0;i<7;++i) measured[i]=measured_effort_[i].get_optional().value();
@@ -144,7 +149,6 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
     // Same 5 Hz torque filter as the pinned official backend, using the loaded model.
     const double alpha=dt>0?dt/(dt+1/(2*M_PI*5)):0;
     filtered_external_+=alpha*(residual-filtered_external_);
-    const J67 j=Eigen::Map<const J67>(ja.data());
     const Eigen::Matrix<double,6,1> wrench=j.transpose().completeOrthogonalDecomposition().solve(filtered_external_);
     state.O_T_EE=model_->pose(franka::Frame::kEndEffector,state);
     state.O_T_EE_d=state.O_T_EE_c=state.O_T_EE;
@@ -169,7 +173,7 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
   SphereTool tool_;
   V7 previous_dq_=V7::Zero(),filtered_external_=V7::Zero();
   double last_read_time_=0;
-  bool have_velocity_=false;
+  bool have_velocity_=false,seed_force_from_preload_=false;
   std::array<double,7> last_command_{};
   double initial_force_=0;
   bool effort_active_=false;

@@ -13,6 +13,7 @@ This workspace evaluates controllers from [TCST26-1104](../hmfc/docs/TCST26-1104
 | Seven-axis FIC1 | Seven active joints, five controlled posture coordinates, compliant flange contact | Same controller plugin and gravity-free torque contract for Gazebo and real-backend configuration |
 | FIC1 spherical tool | Seven active joints, rigid ball and stem, compliant sphere–plane contact | Loaded TCP control, physical contact and tool/wrist clearance |
 | IAC1 spherical tool −20° | Same seven-axis spherical tool and compliant contact as FIC1 | Online normal estimation and comparison with the MATLAB rigid ODE |
+| IAC1E2 spherical tool −20° | Seven-axis FR3 with the same preloaded sphere | Normal estimation and direct force feedback at $k_f=1$, compared with the loaded MATLAB ODE |
 
 The FIC1 and IAC1 implementations share `src/fr3_hmfc`; the five upstream repositories retain their pinned revisions. The existing visualization patch is the baseline's sole upstream modification.
 
@@ -74,6 +75,8 @@ ros2 launch fr3_hmfc iac1_sphere.launch.py gui:=true output_dir:="$PWD/results/i
 ```
 
 See the [IAC1 spherical-tool guide](docs/iac1-fr3-20deg.md) for reproduction and plotting commands.
+
+For the direct force feedback case, run `ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true`. See the [IAC1E2 guide](docs/iac1e2-fr3-20deg.md) and [Gazebo–MATLAB comparison](docs/iac1e2-gazebo-matlab.md).
 
 ## Project structure
 
@@ -187,6 +190,7 @@ The [saved visualization patch](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee
 | --- | --- | --- | --- | --- |
 | FIC2A3 spherical tool | Intrinsic position and pitch, 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --fic2a3 --output results/fic2a3_repeat` | `results/fic2a3_repeat/` | [Validation](docs/fic2a3-fr3-20deg.md#validation-and-results) |
 | IAC1 spherical tool | −20° initial error, 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --iac1 --output results/iac1_repeat` | `results/iac1_repeat/` | [ODE comparison](docs/iac1-fr3-20deg.md#validation-and-results) |
+| IAC1E2 spherical tool | −20° initial error, $k_f=1$, 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --iac1e2 --output results/iac1e2_repeat` | `results/iac1e2_repeat/` | [ODE comparison](docs/iac1e2-gazebo-matlab.md) |
 | FIC1 spherical tool | Seven active joints; 50 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [Accepted run](results/fic1_spherical_tool/final/fic1_validation.json) |
 | Seven-axis FIC1 | Seven active joints, 100 μs physics, 1 ms control, 36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [Accepted run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 main run | FR3 −20°; 100 μs physics, 1 ms control, 36 s duration | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [Accepted main run](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |

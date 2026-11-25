@@ -13,6 +13,7 @@
 | 七轴 FIC1 | 七轴活动、五个姿态坐标受控保持、柔顺法兰接触 | Gazebo 与真实后端配置采用同一插件和去重力力矩接口 |
 | FIC1 球形工具 | 七轴活动、刚性球头与连接杆、柔顺球面平面接触 | 带载 TCP 控制、物理接触及工具/腕部间隙 |
 | IAC1 球形工具 −20° | 与 FIC1 相同的七轴球头及柔顺接触 | 法向在线估计和 MATLAB 刚性 ODE 对照 |
+| IAC1E2 球形工具 −20° | 同一预载球头与七轴 FR3 | 法向估计和 $k_f=1$ 直接力反馈，与带载 MATLAB ODE 对照 |
 
 FIC1 和 IAC1 共用 `src/fr3_hmfc`，五个上游仓库保持固定版本。基础平台现有的展示补丁是唯一上游修改。
 
@@ -74,6 +75,8 @@ ros2 launch fr3_hmfc iac1_sphere.launch.py gui:=true output_dir:="$PWD/results/i
 ```
 
 复现与绘图命令见 [IAC1 球头仿真](iac1-fr3-20deg.md)。
+
+直接力反馈工况运行 `ros2 launch fr3_hmfc iac1e2_sphere.launch.py gui:=true`。[IAC1E2 运行指南](iac1e2-fr3-20deg.md) · [Gazebo 与 MATLAB 对照](iac1e2-gazebo-matlab.md)
 
 ## 项目结构
 
@@ -187,6 +190,7 @@ FIC2A3 在同一预载球头工况下加入工具俯仰跟踪。50 μs 主运行
 | --- | --- | --- | --- | --- |
 | FIC2A3 球头 | 内禀位置与俯仰，物理步长 50 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --fic2a3 --output results/fic2a3_repeat` | `results/fic2a3_repeat/` | [验收](fic2a3-fr3-20deg.md#验证与结果) |
 | IAC1 球形工具 | 初始误差 −20°，物理步长 50 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --iac1 --output results/iac1_repeat` | `results/iac1_repeat/` | [ODE 对照](iac1-fr3-20deg.md#验证与结果) |
+| IAC1E2 球形工具 | 初始误差 −20°，$k_f=1$，物理步长 50 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --iac1e2 --output results/iac1e2_repeat` | `results/iac1e2_repeat/` | [ODE 对照](iac1e2-gazebo-matlab.md) |
 | FIC1 球形工具 | 七轴活动；50 μs物理步长、1 ms控制、36 s | `python3 scripts/fic1_run.py --spherical-tool --output results/fic1_sphere_repeat` | `results/fic1_sphere_repeat/` | [验收结果](../../results/fic1_spherical_tool/final/fic1_validation.json) |
 | 七轴 FIC1 | 七轴活动、100 μs 物理步长、1 ms 控制、36 s | `python3 scripts/fic1_run.py --seven-axis --output results/fic1_preload_repeat` | `results/fic1_preload_repeat/` | [验收结果](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_preload_startup/final/fic1_validation.json) |
 | FIC1 主实验 | FR3 −20°；物理步长 100 μs，控制周期 1 ms，时长 36 s | `python3 scripts/fic1_run.py --output results/fic1_repeat` | `results/fic1_repeat/` | [已验收主实验](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json) |

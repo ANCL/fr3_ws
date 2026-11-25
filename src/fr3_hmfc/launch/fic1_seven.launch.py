@@ -69,11 +69,14 @@ def sphere_initial_pose(robot, q0, tool, config, initial_force):
 def setup(context):
     output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
     iac1 = LaunchConfiguration('iac1').perform(context).lower() == 'true'
+    kf = float(LaunchConfiguration('force_gain').perform(context))
     fic2a3 = LaunchConfiguration('fic2a3').perform(context).lower() == 'true'
     sphere = LaunchConfiguration('spherical_tool').perform(context).lower() == 'true'
     contact = LaunchConfiguration('contact').perform(context).lower() == 'true'
     backend = LaunchConfiguration('backend').perform(context)
-    prefix = 'fic2a3' if fic2a3 else 'iac1' if iac1 else 'fic1'
+    if not math.isfinite(kf) or kf < 0 or (kf > 0 and not iac1):
+        raise ValueError('A positive force_gain requires the adaptive controller')
+    prefix = 'fic2a3' if fic2a3 else 'iac1e2' if kf > 0 else 'iac1' if iac1 else 'fic1'
     if iac1 and fic2a3:
         raise ValueError('Select one controller mode')
     if (iac1 or fic2a3) and not (sphere and contact and backend == 'gazebo'):
@@ -134,6 +137,8 @@ def setup(context):
         control.find(f"joint[@name='fr3_joint{i}']/state_interface[@name='position']/param").text = str(q0[i-1])
     if backend == 'gazebo':
         ET.SubElement(control.find('hardware'), 'param', name='initial_normal_force').text = str(initial_force)
+        if kf > 0:
+            ET.SubElement(control.find('hardware'), 'param', name='seed_force_from_preload').text = 'true'
     params = {
         'controller_manager': {'ros__parameters': {'update_rate': config['control_rate'],
             controller: {'type': 'fr3_hmfc/Fic1SevenController'},
@@ -143,6 +148,8 @@ def setup(context):
     }
     if fic2a3:
         params[controller]['ros__parameters']['fic2a3'] = True
+    if kf > 0:
+        params[controller]['ros__parameters']['force_gain'] = kf
     (output / f'{prefix}_controllers.yaml').write_text(yaml.safe_dump(params))
     if backend == 'hardware':
         urdf = ET.tostring(robot, encoding='unicode')
@@ -187,7 +194,8 @@ def setup(context):
     (output / f'{prefix}_run_config.json').write_text(json.dumps({**config, 'physics_step': step, 'contact': contact,
         'startup_s': 1, 'posture_kp': 100, 'posture_kv': 20, 'initial_normal_force': initial_force,
         'spherical_tool': sphere, 'tool': tool, 'q_initial': q0,
-        **({'controller': prefix} if iac1 or fic2a3 else {})}, indent=2))
+        **({'controller': prefix} if iac1 or fic2a3 else {}),
+        **({'kf': kf} if kf > 0 else {})}, indent=2))
     os.environ['GZ_SIM_RESOURCE_PATH'] = os.path.dirname(get_package_share_directory('franka_description'))
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     gz = ExecuteProcess(cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) +
@@ -211,6 +219,7 @@ def generate_launch_description():
         DeclareLaunchArgument('backend', default_value='gazebo'),
         DeclareLaunchArgument('spherical_tool', default_value='false'),
         DeclareLaunchArgument('iac1', default_value='false'),
+        DeclareLaunchArgument('force_gain', default_value='0'),
         DeclareLaunchArgument('fic2a3', default_value='false'),
         DeclareLaunchArgument('contact', default_value='true'),
         DeclareLaunchArgument('robot_ip', default_value=''),

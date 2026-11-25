@@ -15,6 +15,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     auto_declare<double>("initial_normal_force", 0);
     auto_declare<double>("normal_position", 0.2);
     auto_declare<bool>("iac1", false);
+    auto_declare<double>("force_gain", 0);
     auto_declare<bool>("fic2a3", false);
     return controller_interface::CallbackReturn::SUCCESS;
   }
@@ -36,9 +37,12 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
     initial_force_=get_node()->get_parameter("initial_normal_force").as_double();
     normal_position_=get_node()->get_parameter("normal_position").as_double();
     iac1_=get_node()->get_parameter("iac1").as_bool();
+    kf_=get_node()->get_parameter("force_gain").as_double();
     fic2a3_=get_node()->get_parameter("fic2a3").as_bool();
     if (iac1_ && fic2a3_) return controller_interface::CallbackReturn::ERROR;
-    prefix_=fic2a3_ ? "fic2a3" : iac1_ ? "iac1" : "fic1";
+    if (!std::isfinite(kf_) || kf_<0 || (kf_>0 && !iac1_))
+      return controller_interface::CallbackReturn::ERROR;
+    prefix_=fic2a3_ ? "fic2a3" : kf_>0 ? "iac1e2" : iac1_ ? "iac1" : "fic1";
     if (!std::isfinite(normal_position_)) return controller_interface::CallbackReturn::ERROR;
     if (!std::isfinite(initial_force_) || initial_force_<0 || initial_force_>10) return controller_interface::CallbackReturn::ERROR;
     if (!std::isfinite(fd_) || fd_<0 || fd_>10) return controller_interface::CallbackReturn::ERROR;
@@ -92,8 +96,14 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
       const double age=now-state.time.toSec();
       if (mismatch>1e-9 || age< -1e-6 || age>0.0011) throw std::runtime_error("Stale Franka model/state snapshot");
       const double command_state_error=(Eigen::Map<const V7>(state.tau_J_d.data())-previous_tau_).cwiseAbs().maxCoeff();
+      double measured_force=0;
+      if (iac1_) {
+        measured_force=kf_>0 ? state.O_F_ext_hat_K[2] :
+            Eigen::Map<const Eigen::Vector3d>(state.O_F_ext_hat_K.data()).norm();
+        if (!std::isfinite(measured_force)) throw std::runtime_error("Nonfinite normal force");
+      }
       const auto o=seven_control(*snapshot_.model,state,hold_,t,fd_,initial_force_,normal_position_,
-                                  iac1_ ? &estimator_ : nullptr, dt, fic2a3_);
+                                  iac1_ ? &estimator_ : nullptr, dt, fic2a3_, kf_*(fd_-measured_force));
       if (t>1 && o.p.z()>normal_position_+0.002 && fd_>0) throw std::runtime_error("Contact lost");
       const V7 raw=o.raw+(1-smooth(t))*initial_residual_;
       V7 tau=raw; bool limited=false;
@@ -103,12 +113,9 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
         tau[i]=std::clamp(tau[i],previous_tau_[i]-change,previous_tau_[i]+change);
         limited |= std::abs(tau[i]-raw[i])>1e-10;
       }
-      double measured_force=0;
       if (iac1_) {
-        measured_force=Eigen::Map<const Eigen::Vector3d>(state.O_F_ext_hat_K.data()).norm();
         const double drift=o.tangent_basis.dot(tau-o.coriolis);
-        if (!std::isfinite(measured_force) || !std::isfinite(drift))
-          throw std::runtime_error("Nonfinite IAC1 force or momentum drift");
+        if (!std::isfinite(drift)) throw std::runtime_error("Nonfinite IAC momentum drift");
         estimator_.set_drift(drift, measured_force);
       }
       for (int i=0;i<7;++i) if (!command_interfaces_[i].set_value(tau[i]))
@@ -124,9 +131,8 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
         for(double value : {o.u[0],o.u[1],o.sigma,mismatch,age,state.O_F_ext_hat_K[0],state.O_F_ext_hat_K[1],state.O_F_ext_hat_K[2],
             std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-wall).count(),double(limited),o.force_command,command_state_error}) row[k++]=value;
         if (iac1_) {
-          const double s=smooth(t), theta=estimator_.bar_theta;
-          for (double value : {estimator_.hat_theta, estimator_.beta, theta, measured_force,
-                               s*fd_*std::sin(theta), -(1-s)*initial_force_-s*fd_*std::cos(theta)})
+          for (double value : {estimator_.hat_theta, estimator_.beta, estimator_.bar_theta,
+                               measured_force,o.force_input.x(),o.force_input.y()})
             row[k++]=value;
         }
         if (fic2a3_) {
@@ -173,7 +179,7 @@ class Fic1SevenController : public controller_interface::ControllerInterface {
   size_t written_=0; bool marker_=false, first_cycle_=true;
   std::ofstream log_; std::string output_,prefix_; rclcpp::TimerBase::SharedPtr timer_;
   bool iac1_=false, fic2a3_=false;
-  double start_=0,previous_time_=0,fd_=10,initial_force_=0,normal_position_=0.2;
+  double start_=0,previous_time_=0,fd_=10,initial_force_=0,normal_position_=0.2,kf_=0;
   const std::array<double,7> effort_{87,87,87,87,12,12,12}, speed_{2.62,2.62,2.62,2.62,5.26,4.18,5.26};
   const std::array<double,7> lower_{-2.9007,-1.8361,-2.9007,-3.077,-2.8763,0.4398,-3.0508};
   const std::array<double,7> upper_{2.9007,1.8361,2.9007,-0.1169,2.8763,4.6216,3.0508};

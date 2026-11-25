@@ -20,10 +20,12 @@ def main():
     parser.add_argument('--figures', type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--ode', type=Path, help='Plot the IAC1 run and this MATLAB reference')
+    mode.add_argument('--iac1e2-ode', type=Path, help='Plot the IAC1E2 run and its loaded MATLAB reference')
     mode.add_argument('--fic2a3', action='store_true', help='Plot FIC2A3 with tool pitch tracking')
     args = parser.parse_args()
-    ode = load(args.ode) if args.ode else None
-    prefix = 'fic2a3' if args.fic2a3 else 'iac1' if args.ode else 'fic1'
+    ode_path = args.iac1e2_ode or args.ode
+    ode = load(ode_path) if ode_path else None
+    prefix = 'fic2a3' if args.fic2a3 else 'iac1e2' if args.iac1e2_ode else 'iac1' if args.ode else 'fic1'
     case = f'{prefix}_fr3_20deg' if prefix != 'fic1' else 'fic1_spherical_tool'
     args.figures = args.figures or Path('docs/figures') / case
     args.figures.mkdir(parents=True, exist_ok=True)
@@ -57,11 +59,11 @@ def main():
             ax.plot(t, (g[col]-offset)*scale, label=r'$\mathrm{Gazebo}$')
             ax.plot(t, (g[ref]-offset)*scale, '--', label=r'$\mathrm{Reference}$')
             if ode is not None:
-                height_shift = radius if col == 'pz_m' else 0
+                height_shift = radius if args.ode and col == 'pz_m' else 0
                 ax.plot(ode['time_s'], (ode[col]+height_shift-offset)*scale, ':',
                         label=r'$\mathrm{MATLAB}$', zorder=4)
             axis(ax, label)
-        axes[0].legend(frameon=False, ncol=3 if args.ode else 2); save(fig, name)
+        axes[0].legend(frameon=False, ncol=3 if ode is not None else 2); save(fig, name)
     if args.fic2a3:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
         for ax, actual, reference, label in [
@@ -85,14 +87,14 @@ def main():
         ax.axhline(10, color='k', linestyle=':', label=r'$f_d$')
         axis(ax, r'$f\;[\mathrm{N}]$')
     axes[0].set(title=r'$0\leq t\leq36\,\mathrm{s}$')
-    if args.fic2a3:
+    if args.fic2a3 or args.iac1e2_ode:
         axes[0].set_ylim(min(9.5, float(c['force_min_N'].min())-0.05),
                         max(10.5, float(c['force_max_N'].max())+0.05))
     elif ode is None:
         axes[0].set_ylim(9.5, 10.5)
     else:
         axes[0].set_ylim(min(9.5, float(force.min())-0.05), max(10.5, float(ode['force_N'].max())+0.05))
-    axes[0].legend(frameon=False, ncol=3, fontsize=6 if args.ode else None)
+    axes[0].legend(frameon=False, ncol=3, fontsize=6 if ode is not None else None)
     axes[1].set(xlim=(0, 2), title=r'$0\leq t\leq2\,\mathrm{s}$'); save(fig, 'contact_force')
     channels = [('upx', r'$u_x\;[\mathrm{m/s^2}]$'), ('upz', r'$u_z\;[\mathrm{m/s^2}]$')]
     if args.fic2a3:
@@ -102,8 +104,12 @@ def main():
                      ('force_z_command_N', r'$F_{c,z}\;[\mathrm{N}]$')]
     fig, axes = plt.subplots(len(channels), 1, figsize=(3.5, 1.4*len(channels)))
     for ax, (col, label) in zip(axes, channels):
-        ax.plot(t, g[col])
+        ax.plot(t, g[col], label=r'$\mathrm{Gazebo}$')
+        if args.iac1e2_ode:
+            ax.plot(ode['time_s'], ode[col], ':', label=r'$\mathrm{MATLAB}$', zorder=4)
         axis(ax, label)
+    if args.iac1e2_ode:
+        axes[0].legend(frameon=False, ncol=2)
     save(fig, 'control_input')
     if ode is not None:
         fig, axes = plt.subplots(2, 1, figsize=(3.5, 3.4))
@@ -124,14 +130,19 @@ def main():
         for i, ax in enumerate(axes.flat[:7], 1):
             ax.plot(t, g[f'{joint_column}{i}'], label=rf'${symbol}_{{c,{i}}}$' if joint_column=='tau' else rf'${symbol}_{i}$')
             if joint_column=='tau':
-                ax.plot(t, g[f'total{i}'], '--', label=rf'$\tau_{{\mathrm{{total}},{i}}}$'); ax.legend(frameon=False)
+                ax.plot(t, g[f'total{i}'], '--', label=rf'$\tau_{{\mathrm{{total}},{i}}}$')
+            if args.iac1e2_ode and i in (2, 4):
+                ode_col = 'total' if joint_column=='tau' else joint_column
+                ax.plot(ode['time_s'], ode[f'{ode_col}{i}'], ':', label=r'$\mathrm{MATLAB}$', zorder=4)
+            if joint_column=='tau' or (args.iac1e2_ode and i in (2, 4)):
+                ax.legend(frameon=False)
             axis(ax, rf'${symbol}_{i}\;[{unit}]$')
         axes.flat[7].set_visible(False); save(fig, name)
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
     for i in ((1, 3, 5, 7) if args.fic2a3 else (1, 3, 5, 6, 7)):
         axes[0].plot(t, 1e3*(g[f'q{i}']-g[f'q{i}'][0]), label=rf'$e_{{q,{i}}}$')
     axis(axes[0], r'$e_q\;[\mathrm{mrad}]$')
-    axes[0].legend(frameon=False, ncol=3 if args.ode else 5)
+    axes[0].legend(frameon=False, ncol=3 if ode is not None else 5)
     axes[1].plot(t, g['sigma']); axis(axes[1], r'$\sigma_{\min}(A)$'); save(fig, 'posture')
     fig, axes = plt.subplots(2, 1, figsize=(3.5, 2.8))
     axes[0].plot(t, 1e6*(target_z-g['pz_m'])); axis(axes[0], r'$\delta\;[\mathrm{\mu m}]$')

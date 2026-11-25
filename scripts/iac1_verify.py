@@ -19,7 +19,7 @@ def settling_time(t, angle):
     return float(t[outside[-1] + 1]) if outside[-1] + 1 < len(t) else None
 
 
-def compare(g, c, ode, radius):
+def compare(g, c, ode, height_offset, *, kf=0, gamma=0.2, fd=10):
     t, stamp, to = g['time_s'], g['sim_time_s'], ode['time_s']
     assert to[0] == 0 and to[-1] == 36 and np.all(np.diff(to) > 0)
     assert abs(g['bar_theta_rad'][0] - ode['bar_theta_rad'][0]) < 1e-12
@@ -27,9 +27,9 @@ def compare(g, c, ode, radius):
     for col in ('pdx_m', 'pdz_m', 'vdx_mps', 'vdz_mps'):
         # The time-grid interpolation allowance covers the 2 ms ODE export.
         assert max_abs(g[col] - np.interp(t, to, ode[col]) -
-                       (radius if col == 'pdz_m' else 0)) < 1e-7
+                       (height_offset if col == 'pdz_m' else 0)) < 1e-7
     position = np.hypot(g['px_m'] - np.interp(t, to, ode['px_m']),
-                        g['pz_m'] - radius - np.interp(t, to, ode['pz_m']))
+                        g['pz_m'] - height_offset - np.interp(t, to, ode['pz_m']))
     velocity = np.hypot(*(g[col] - np.interp(t, to, ode[col]) for col in ('vx_mps', 'vz_mps')))
     angle = np.rad2deg(g['bar_theta_rad'])
     ode_angle = np.rad2deg(ode['bar_theta_rad'])
@@ -40,11 +40,12 @@ def compare(g, c, ode, radius):
         return max(max_abs(c[col][mask] - ref) for col in ('force_min_N', 'force_max_N'))
     measured = np.interp(stamp, c['sim_time_s'], c['force_N'])
     # Compare with the effective-angle dynamics derived from the plant.
-    rate = -0.2 * measured * np.sin(g['bar_theta_rad'])
+    rate = -gamma * measured * np.sin(g['bar_theta_rad'])
     integral = np.r_[0, np.cumsum(0.5 * (rate[1:] + rate[:-1]) * np.diff(t))]
     smooth = np.clip(t, 0, 1)
     blend = smooth**3 * (10 + smooth * (-15 + 6*smooth))
     config_force = g['force_command_N'][0]
+    active_force = blend*(fd+kf*(fd-g['force_measured_N']))
     combined = {
         'all_position_difference_m': max_abs(position),
         'after_8s_position_difference_m': max_abs(position[t >= 8]),
@@ -62,9 +63,10 @@ def compare(g, c, ode, radius):
         'force_measured_after_2s_max_error_N': max_abs(g['force_measured_N'][t >= 2] - measured[t >= 2]),
     }
     assert max_abs(g['hat_theta_rad'] + g['beta_rad'] - g['bar_theta_rad']) < 1e-12
-    assert max_abs(g['force_x_command_N'] - 10*blend*np.sin(g['bar_theta_rad'])) < 1e-10
+    assert max_abs(g['force_x_command_N'] - active_force*np.sin(g['bar_theta_rad'])) < 1e-10
     assert max_abs(g['force_z_command_N'] + (1-blend)*config_force +
-                   10*blend*np.cos(g['bar_theta_rad'])) < 1e-10
+                   active_force*np.cos(g['bar_theta_rad'])) < 1e-10
+    assert max_abs(g['force_command_N'] - (1-blend)*config_force - active_force) < 1e-10
     limits = {'after_8s_position_difference_m': 0.001, 'after_8s_velocity_difference_mps': 0.005,
               'after_2s_force_difference_N': 0.5, 'after_2s_angle_difference_deg': 1,
               'angle_max_magnitude_deg': 20.5, 'final_angle_deg': 0.1,

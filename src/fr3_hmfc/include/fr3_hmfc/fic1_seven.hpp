@@ -21,7 +21,7 @@ struct SevenOutput {
   V7 tangent_basis = V7::Zero();
   V7 coriolis;
   Eigen::Vector3d p, v;
-  Eigen::Vector2d pd, vd;
+  Eigen::Vector2d pd, vd, force_input;
   M7 mass, a;
   double sigma, force_command;
   double pitch = 0, pitch_velocity = 0;
@@ -29,7 +29,8 @@ struct SevenOutput {
 inline SevenOutput seven_control(const franka_hardware::Model& model,
     const franka::RobotState& state, const V7& hold, double t, double fd = 10,
     double initial_force = 0, double normal_position = 0.2,
-    Iac1Estimator* estimator = nullptr, double dt = 0, bool fic2a3 = false) {
+    Iac1Estimator* estimator = nullptr, double dt = 0, bool fic2a3 = false,
+    double force_correction = 0) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -84,15 +85,17 @@ inline SevenOutput seven_control(const franka_hardware::Model& model,
   o.sigma = svd.singularValues()[6];
   if (o.sigma < 0.02) throw std::runtime_error("Seven-axis task mapping near singularity");
   const auto mapping = o.a.partialPivLu();
-  o.force_command = (1-startup)*initial_force + startup*fd;
-  o.raw = o.coriolis + o.mass*mapping.solve(o.u-bias) - j.row(2).transpose()*o.force_command;
+  const double active_force = startup*(fd + force_correction);
+  o.force_command = (1-startup)*initial_force + active_force;
+  o.force_input = {0, -o.force_command};
   if (estimator) {
     o.tangent_basis = mapping.solve(V7::Unit(0));
     estimator->sample(o.mass * o.tangent_basis, dq, dt);
     const double theta = estimator->bar_theta;
-    o.raw += startup*fd*(std::sin(theta)*j.row(0).transpose()
-                         + (1-std::cos(theta))*j.row(2).transpose());
+    o.force_input += active_force*Eigen::Vector2d(std::sin(theta), 1-std::cos(theta));
   }
+  o.raw = o.coriolis + o.mass*mapping.solve(o.u-bias) +
+          j.row(0).transpose()*o.force_input.x() + j.row(2).transpose()*o.force_input.y();
   if (!o.raw.allFinite()) throw std::runtime_error("Nonfinite seven-axis command");
   return o;
 }

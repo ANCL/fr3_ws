@@ -20,11 +20,12 @@ def main():
     parser.add_argument('--spherical-tool', action='store_true')
     controller = parser.add_mutually_exclusive_group()
     controller.add_argument('--iac1', action='store_true', help='Run IAC1 with the spherical tool')
+    controller.add_argument('--iac1e2', action='store_true', help='Run IAC1E2 with the spherical tool')
     controller.add_argument('--fic2a3', action='store_true', help='Run FIC2A3 with the spherical tool')
     parser.add_argument('--no-contact', action='store_true')
     args = parser.parse_args()
-    prefix = 'fic2a3' if args.fic2a3 else 'iac1' if args.iac1 else 'fic1'
-    if args.iac1 or args.fic2a3:
+    prefix = 'fic2a3' if args.fic2a3 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
+    if prefix != 'fic1':
         args.spherical_tool = True
     if args.spherical_tool:
         args.seven_axis = True
