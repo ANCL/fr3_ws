@@ -34,6 +34,7 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
     friction_mu_=sdf->Get<double>("friction_mu",0).first;
     disturbance_=sdf->Get<double>("tangent_disturbance_N",0).first;
     log_tangent_=friction_mu_>0 || disturbance_>0;
+    log_sliding_distance_=sdf->Get<bool>("log_sliding_distance",false).first;
     tangent_stiffness_ = sdf->Get<double>("tangent_stiffness", 2000).first;
     if (!std::isfinite(tangent_stiffness_) || tangent_stiffness_ <= 0)
       throw std::invalid_argument("Tangent stiffness must be finite and positive");
@@ -46,6 +47,7 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
     if(!log_) throw std::runtime_error("Cannot open contact CSV");
     log_ << std::setprecision(17) << "sim_time_s,px_m,py_m,pz_m,vx_mps,vy_mps,vz_mps,force_N,force_min_N,force_max_N,contact_z_m,flange_z_m,stem_clearance_min_m,joint_speed_l1_max_radps";
     if (log_tangent_) log_ << ",friction_x_N,friction_y_N,disturbance_x_N,friction_ratio_max,slip_time_s";
+    if (log_sliding_distance_) log_ << ",sliding_distance_m";
     log_ << '\n';
   }
   void PreUpdate(const gz::sim::UpdateInfo& info,gz::sim::EntityComponentManager& ecm) override {
@@ -90,6 +92,10 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
       elastic_slip_.setZero();
     }
     const double disturbance=disturbance_*(pulse(t-3)-pulse(t-7));
+    if (log_sliding_distance_ && f>0 && dt>0) {
+      const Eigen::Vector3d point_velocity = v + twist.tail<3>().cross(offset);
+      sliding_distance_ += dt*point_velocity.head<2>().norm();
+    }
     const Eigen::Vector3d center_force(disturbance,0,f);
     const Eigen::Vector3d tangent_force(friction.x(),friction.y(),0);
     const auto lpa=model_->pose(franka::Frame::kJoint7,state);
@@ -114,6 +120,7 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
       if (log_tangent_)
         log_ << ',' << friction.x() << ',' << friction.y() << ',' << disturbance
              << ',' << friction_ratio_ << ',' << slip_time_;
+      if (log_sliding_distance_) log_ << ',' << sliding_distance_;
       log_ << '\n';
       friction_ratio_=0; slip_time_=0;
       fmin_=1e300; fmax_=0; stem_min_=1e300; speed_max_=0; next_=t+0.001;
@@ -129,7 +136,8 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
   double tangent_stiffness_=2000;
   Eigen::Vector2d elastic_slip_=Eigen::Vector2d::Zero();
   double friction_mu_=0,disturbance_=0,friction_ratio_=0,slip_time_=0;
-  bool log_tangent_=false;
+  bool log_tangent_=false, log_sliding_distance_=false;
+  double sliding_distance_=0;
   std::unique_ptr<franka::Model> model_; gz::sim::Link link_;
   gz::sim::Entity base_; std::array<gz::sim::Entity,7> joints_;
   double stiffness_=0, damping_=0;

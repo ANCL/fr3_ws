@@ -1,0 +1,13 @@
+{
+  "setpoints_m": {
+    "nominal": 0.0,
+    "g_positive": -0.04,
+    "g_zero": -0.06164,
+    "g_negative": -0.09,
+    "lf_zero": 0.03809
+  },
+  "gains": {
+    "motion": 3.985,
+    "force": 0.1788
+  }
+}

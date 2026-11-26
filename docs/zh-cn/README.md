@@ -57,6 +57,9 @@ git submodule update --init -- src/contact-control-franka
 | FIC1 直接力反馈 | `cartesian-fic1-sphere-force-feedback.launch.py` | [配对对照](../reports/zh-cn/ac1e2-iac1e2-comparison.md) |
 | FIC2A3 | `cartesian-fic2a3-sphere.launch.py` | [内禀位置与俯仰跟踪](../reports/zh-cn/fic2a3-fr3-20deg.md) |
 | IAC1 | `cartesian-iac1-sphere.launch.py` | [−20° 初始误差下的法向估计](../reports/zh-cn/iac1-fr3-20deg.md) |
+| AC2E2 | `cartesian-ac2e2-sphere.launch.py` | [内禀参考与切向误差投影](../reports/zh-cn/ac2e2-fr3.md) |
+| IAC2E2 | `cartesian-iac2e2-sphere.launch.py` | [内禀参考与动量修正](../reports/zh-cn/iac2e2-fr3.md) |
+| FIC2 | `cartesian-fic2-sphere.launch.py` | [全信息基准与配对结果](../reports/zh-cn/ac2e2-iac2e2-comparison.md) |
 | AC1E2 | `cartesian-ac1e2-sphere.launch.py` | [0° 和 −20° 轨迹跟踪](../reports/zh-cn/ac1e2-fr3.md) |
 | IAC1E2 轨迹跟踪 | `cartesian-iac1e2-sphere.launch.py` | [0° 和 −20° 轨迹跟踪](../reports/zh-cn/iac1e2-fr3-20deg.md) |
 | IAC1E2 exp020 静止力调节 | `cartesian-iac1e2-exp020-regulation.launch.py` | [法向力调节](../reports/zh-cn/iac1e2-exp020-regulation.md) · [摩擦与扰动](../reports/zh-cn/iac1e2-exp020-friction.md) |
@@ -64,6 +67,8 @@ git submodule update --init -- src/contact-control-franka
 | exp020 场景预览与模板 | `fr3_exp020_template.launch.py` | [模型与模板复用](../reports/zh-cn/iac1-tracking-exp020-model.md) |
 
 ## 仿真结果
+
+AC2E2 和 IAC2E2 共用 FIC2 准备段和力环。15° 与 100 mm 跟踪工况记录 16 s。 [Gazebo 配对试验](../reports/zh-cn/ac2e2-iac2e2-comparison.md)
 
 各工况指南链接原始数据、验收指标、曲线和回放。对照报告给出相应参考模型的数值结果与验收阈值。 [AC1E2 与 IAC1E2 配对结果](../reports/zh-cn/ac1e2-iac1e2-comparison.md) · [IAC1E2 Gazebo 与 MATLAB 平面 ODE 对照](../reports/zh-cn/iac1e2-gazebo-matlab.md)
 
