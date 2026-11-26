@@ -10,6 +10,8 @@
 
 在工作空间根目录初始化固定版本的子模块、构建并运行默认的 FIC1 仿真。
 
+如果工作区此前用 libfranka 0.20.5 构建过，请先移走已有的 `build/` 和 `install/` 目录，再用 0.18.2 重新构建。
+
 ```bash
 git submodule update --init --recursive
 ./scripts/build.sh
@@ -55,6 +57,8 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 
 各工况指南链接原始数据、验收指标、曲线和回放。对照报告给出相应参考模型的数值结果与验收阈值。 [AC1E2 与 IAC1E2 配对结果](../reports/zh-cn/ac1e2-iac1e2-comparison.md) · [IAC1E2 Gazebo 与 MATLAB 平面 ODE 对照](../reports/zh-cn/iac1e2-gazebo-matlab.md)
 
+切换到 libfranka 0.18.2 后，FIC1 和 IAC1E2 球头工况均完成 36 s 仿真，并通过 50 µs 物理步长下的现有 Gazebo 验收。IAC1E2 也通过了与现有 MATLAB ODE 参考结果的对照。
+
 ## 项目文档
 
 - [控制器配置与开发](controllers.md)
@@ -62,9 +66,9 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 - [MATLAB 工作空间](../../../hmfc/README.md)
 - [历史双轴基准](../reports/zh-cn/fic1-fr3-20deg.md) · [历史基础平台接口](../reports/zh-cn/INTERFACES.md)
 
-已验证环境为 Ubuntu 24.04.5 LTS、ROS 2 Jazzy 和 Gazebo Harmonic 8.15.0。固定版本包括 franka_ros2 3.6.1、franka_description 2.9.0、libfranka 0.20.5、ros2_control 4.50.0 和 gz_ros2_control 1.2.20。 [源码版本](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos) · [软件包版本](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/key-packages.txt) · [APT 依赖](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/required-apt-packages.txt)
+工作区使用 Ubuntu 24.04.5 LTS、ROS 2 Jazzy、Gazebo Harmonic 8.15.0、franka_ros2 3.6.1、franka_description 2.9.0、libfranka 0.18.2、ros2_control 4.50.0 和 gz_ros2_control 1.2.20。`scripts/build.sh` 在生成的 franka_ros2 源码副本上应用兼容补丁，使 Gazebo 在 libfranka 0.18.2 下继续提供机器人模型和状态接口。此构建中的 ROS 2 实机点到点动作会在启动运动前报错，因为 libfranka 0.18.2 的动作反馈接口无法使用 ros2_control 缓存的机器人状态。 [构建脚本](../../scripts/build.sh) · [兼容补丁](../../config/franka_ros2-libfranka-0.18.2.patch)
 
-在新检出的工作区中，可从固定版本恢复历史数据、验证记录和补丁。
+历史快照保留了使用 libfranka 0.20.5 时的部署记录。 [源码版本](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos) · [软件包版本](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/key-packages.txt) · [APT 依赖](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/required-apt-packages.txt)
 
 ```bash
 git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results evidence patches

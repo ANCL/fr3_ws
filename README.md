@@ -10,6 +10,8 @@ This workspace evaluates the [TCST26-1104 controllers](../hmfc/docs/TCST26-1104.
 
 From the workspace root, initialize the pinned submodules, build and start the default FIC1 simulation.
 
+If the workspace was built with libfranka 0.20.5, move the existing `build/` and `install/` directories aside before rebuilding with 0.18.2.
+
 ```bash
 git submodule update --init --recursive
 ./scripts/build.sh
@@ -55,6 +57,8 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 
 The case guides link to run data, acceptance checks, plots and replays. The comparative reports provide the numerical results and acceptance thresholds for each reference model. [Paired AC1E2 and IAC1E2 results](docs/reports/ac1e2-iac1e2-comparison.md) · [IAC1E2 Gazebo and planar MATLAB ODE](docs/reports/iac1e2-gazebo-matlab.md)
 
+With libfranka 0.18.2, the 36 s FIC1 and IAC1E2 spherical-tool runs passed the existing Gazebo acceptance checks at a 50 µs physics step. IAC1E2 also passed the comparison with the existing MATLAB ODE reference.
+
 ## Documentation
 
 - [Controller configuration and development](docs/controllers.md)
@@ -62,9 +66,9 @@ The case guides link to run data, acceptance checks, plots and replays. The comp
 - [MATLAB workspace](../hmfc/README.md)
 - [Archived two-axis benchmark](docs/reports/fic1-fr3-20deg.md) · [Archived baseline interfaces](docs/reports/INTERFACES.md)
 
-The verified environment uses Ubuntu 24.04.5 LTS, ROS 2 Jazzy and Gazebo Harmonic 8.15.0. The pinned builds use franka_ros2 3.6.1, franka_description 2.9.0, libfranka 0.20.5, ros2_control 4.50.0 and gz_ros2_control 1.2.20. [Source revisions](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos) · [Package versions](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/key-packages.txt) · [APT dependencies](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/required-apt-packages.txt)
+The workspace uses Ubuntu 24.04.5 LTS, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, franka_ros2 3.6.1, franka_description 2.9.0, libfranka 0.18.2, ros2_control 4.50.0 and gz_ros2_control 1.2.20. `scripts/build.sh` applies a compatibility patch to a generated copy of franka_ros2 to retain the Gazebo robot model and state interfaces with libfranka 0.18.2. In this build, the ROS 2 hardware point-to-point action returns an error before starting motion because libfranka 0.18.2 cannot use the state cached by ros2_control for action feedback. [Build script](scripts/build.sh) · [Compatibility patch](config/franka_ros2-libfranka-0.18.2.patch)
 
-To retrieve archived data and evidence in a fresh checkout, use the pinned snapshot.
+The archived snapshot contains the original libfranka 0.20.5 deployment evidence. [Source revisions](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/sources.repos) · [Package versions](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/key-packages.txt) · [APT dependencies](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/evidence/required-apt-packages.txt)
 
 ```bash
 git restore --source=477cb60ae1ee4105173be87454563f52228ca5e3 --worktree -- results evidence patches

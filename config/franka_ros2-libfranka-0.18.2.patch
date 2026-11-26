@@ -1,0 +1,87 @@
+diff --git a/franka_gazebo/franka_gazebo_hardware/CMakeLists.txt b/franka_gazebo/franka_gazebo_hardware/CMakeLists.txt
+index eb23680..b08f5a0 100644
+--- a/franka_gazebo/franka_gazebo_hardware/CMakeLists.txt
++++ b/franka_gazebo/franka_gazebo_hardware/CMakeLists.txt
+@@ -14,7 +14,7 @@ endif()
+
+ find_package(ament_cmake REQUIRED)
+ find_package(ament_index_cpp REQUIRED)
+-find_package(Franka 0.19.0 REQUIRED)
++find_package(Franka 0.18.2 EXACT REQUIRED)
+ find_package(franka_hardware REQUIRED)
+ find_package(gz_ros2_control REQUIRED)
+ find_package(gz_sim_vendor REQUIRED)
+diff --git a/franka_hardware/CMakeLists.txt b/franka_hardware/CMakeLists.txt
+index a35d179..53d1b2c 100644
+--- a/franka_hardware/CMakeLists.txt
++++ b/franka_hardware/CMakeLists.txt
+@@ -19,7 +19,7 @@ find_package(rclcpp_action REQUIRED)
+ find_package(franka_msgs REQUIRED)
+ find_package(hardware_interface REQUIRED)
+ find_package(pluginlib REQUIRED)
+-find_package(Franka 0.19.0 REQUIRED)
++find_package(Franka 0.18.2 EXACT REQUIRED)
+ find_package(rclcpp_components REQUIRED)
+ find_package(realtime_tools REQUIRED)
+
+@@ -39,7 +39,7 @@ target_include_directories(
+         include
+ )
+
+-target_compile_definitions(franka_hardware PRIVATE NON_POLLING)
++target_compile_definitions(franka_hardware PRIVATE NON_POLLING FRANKA_LEGACY_PTP_FEEDBACK)
+
+ ament_target_dependencies(
+         franka_hardware
+diff --git a/franka_hardware/src/actions_helper/ptp_motion_handler.cpp b/franka_hardware/src/actions_helper/ptp_motion_handler.cpp
+index c6602c8..4d2ae10 100644
+--- a/franka_hardware/src/actions_helper/ptp_motion_handler.cpp
++++ b/franka_hardware/src/actions_helper/ptp_motion_handler.cpp
+@@ -29,6 +29,15 @@ auto PTPMotionHandler::startNewPTPMotion(
+   CommandResult command_result = CommandResult{
+       .motion_id = "", .result = std::make_shared<franka_msgs::action::PTPMotion::Result>()};
+
++#ifdef FRANKA_LEGACY_PTP_FEEDBACK
++  // In libfranka 0.18.2, polling for feedback also reads from the control connection.
++  // The ros2_control update loop already reads that connection.
++  (void)robot;
++  (void)goal;
++  command_result.result->target_status.status = franka_msgs::msg::TargetStatus::ABORTED;
++  command_result.result->error_message = "PTP motion requires libfranka feedback from cached robot state.";
++  return command_result;
++#else
+   // Don't construct a new position control handler if a motion is already ongoing - we will
+   // overwrite the target
+   if (position_control_handler_ == nullptr) {
+@@ -64,8 +73,10 @@ auto PTPMotionHandler::startNewPTPMotion(
+   command_result.result->target_status.status = franka_msgs::msg::TargetStatus::IDLE;
+
+   return command_result;
++#endif
+ }
+
++#ifndef FRANKA_LEGACY_PTP_FEEDBACK
+ auto PTPMotionHandler::executeMotion(const std::vector<double>& goal_joint_configuration)
+     -> std::tuple<std::string, std::optional<franka::AsyncPositionControlHandler::TargetFeedback>> {
+   if (position_control_handler_ == nullptr) {
+@@ -138,6 +149,7 @@ auto PTPMotionHandler::executeMotion(const std::vector<double>& goal_joint_confi
+
+   return {new_motion_id, target_feedback};
+ }
++#endif
+
+ auto PTPMotionHandler::cancelMotion() -> void {
+   running_ = false;
+diff --git a/franka_semantic_components/CMakeLists.txt b/franka_semantic_components/CMakeLists.txt
+index 95fd3e4..a28f205 100644
+--- a/franka_semantic_components/CMakeLists.txt
++++ b/franka_semantic_components/CMakeLists.txt
+@@ -31,7 +31,7 @@ foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
+   find_package(${Dependency} REQUIRED)
+ endforeach()
+
+-find_package(Franka 0.19.0 REQUIRED)
++find_package(Franka 0.18.2 EXACT REQUIRED)
+ find_package(Eigen3 REQUIRED)
+
+ add_library(
