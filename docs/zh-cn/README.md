@@ -49,7 +49,7 @@ git submodule update --init -- src/contact-control-franka
 
 ## 仿真文档
 
-加载工作空间环境后，使用 `ros2 launch fr3_hmfc <启动文件>` 启动。标准轨迹工况记录 36 s，exp020 力调节记录 12 s。
+加载工作空间环境后，使用 `ros2 launch fr3_hmfc <启动文件>` 启动。标准轨迹工况记录 36 s，exp020 静止调节记录 12 s，共用控制器跟踪记录寻面过程和接触确认后的 12 s。
 
 | 工况 | 启动文件 | 指南 |
 | --- | --- | --- |
@@ -60,6 +60,7 @@ git submodule update --init -- src/contact-control-franka
 | AC1E2 | `cartesian-ac1e2-sphere.launch.py` | [0° 和 −20° 轨迹跟踪](../reports/zh-cn/ac1e2-fr3.md) |
 | IAC1E2 轨迹跟踪 | `cartesian-iac1e2-sphere.launch.py` | [0° 和 −20° 轨迹跟踪](../reports/zh-cn/iac1e2-fr3-20deg.md) |
 | IAC1E2 exp020 静止力调节 | `cartesian-iac1e2-exp020-regulation.launch.py` | [法向力调节](../reports/zh-cn/iac1e2-exp020-regulation.md) · [摩擦与扰动](../reports/zh-cn/iac1e2-exp020-friction.md) |
+| IAC1E2 exp020 共用控制器跟踪 | `cartesian-iac1e2-exp020-tracking.launch.py` | [contact-control-franka 跟踪控制器](../reports/zh-cn/iac1e2-exp020-tracking.md) |
 | 标准球头预览 | `sphere_preview.launch.py` | [检查球头和连接杆](../reports/zh-cn/sphere-tool.md#运行方式与输出) |
 | exp020 场景预览与模板 | `fr3_exp020_template.launch.py` | [模型与模板复用](../reports/zh-cn/iac1-tracking-exp020-model.md) |
 

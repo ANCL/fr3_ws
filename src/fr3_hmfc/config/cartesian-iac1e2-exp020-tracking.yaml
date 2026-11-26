@@ -1,0 +1,3 @@
+stiffness: 30000.0
+damping: 800.0
+tangent_stiffness: 2000.0
