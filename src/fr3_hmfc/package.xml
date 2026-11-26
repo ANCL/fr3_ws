@@ -6,6 +6,7 @@
   <maintainer email="zichen24@ualberta.ca">Zichen</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
   <depend>controller_interface</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
