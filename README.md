@@ -116,6 +116,7 @@ evidence/                    Original platform verification and pinned source re
 - [IAC1 spherical tool −20°: contact, estimation and MATLAB comparison](docs/iac1-fr3-20deg.md)
 - [FIC1 rigid spherical tool: contact, validation and preview](docs/sphere-tool.md)
 - [IAC1 tracking 020: articulated Gazebo model and initial pose](docs/iac1-tracking-020-model.md)
+- [IAC1E2 020: vertical force regulation with zero tangential displacement](docs/iac1e2-020-regulation.md)
 - [Seven-axis FIC1 and offline FR3 hardware adaptation](docs/fic1-offline-hardware.md)
 
 - [FIC1 FR3 −20°: running, modeling, interfaces and results](docs/fic1-fr3-20deg.md)

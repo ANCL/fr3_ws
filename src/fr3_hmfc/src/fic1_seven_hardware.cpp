@@ -32,6 +32,7 @@ class Fic1SevenHardware : public gz_ros2_control::GazeboSimSystemInterface {
       const auto& p=info.hardware_parameters;
       tool_={std::stod(p.at("tool_tcp_z")),std::stod(p.at("tool_mass")),
              std::stod(p.at("tool_com_z")),std::stod(p.at("tool_ixx")),std::stod(p.at("tool_izz"))};
+      if (p.count("tool_iyy")) tool_.iyy=std::stod(p.at("tool_iyy"));
     }
     ecm_ = &ecm;
     link_ = ecm.EntityByComponents(gz::sim::components::Name("fr3_link0"), gz::sim::components::Link());

@@ -116,6 +116,7 @@ evidence/                    原基础平台验证及固定版本记录
 - [IAC1 球形工具 −20°：接触、估计和 MATLAB 对照](iac1-fr3-20deg.md)
 - [FIC1 刚性球形工具：接触、验证与预览](sphere-tool.md)
 - [IAC1 tracking 020：Gazebo 模型与初始姿态](iac1-tracking-020-model.md)
+- [IAC1E2 020：工具垂直、零切向位移的力调节](iac1e2-020-regulation.md)
 - [七轴 FIC1 与 FR3 离线实机适配](fic1-offline-hardware.md)
 
 - [FIC1 FR3 −20°：运行、建模、接口和结果](fic1-fr3-20deg.md)

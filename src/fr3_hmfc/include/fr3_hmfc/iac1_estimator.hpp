@@ -9,14 +9,16 @@ class Iac1Estimator {
   static constexpr double gamma = 0.2;
   static constexpr double initial_angle = -0.3490658503988659;
 
+  explicit Iac1Estimator(double gain = gamma) : gain_(gain) {}
+
   void sample(const JointVector& row, const JointVector& dq, double dt,
               double initial = initial_angle) {
-    beta = -gamma * row.dot(dq);
+    beta = -gain_ * row.dot(dq);
     if (dt == 0) {
       hat_theta = initial - beta;
     } else {
       // Integrate the model-only change in the momentum row at held velocity.
-      hat_theta += gamma * ((row - previous_row_).dot(previous_dq_) + dt * previous_drift_);
+      hat_theta += gain_ * ((row - previous_row_).dot(previous_dq_) + dt * previous_drift_);
     }
     bar_theta = hat_theta + beta;
     previous_row_ = row;
@@ -30,6 +32,7 @@ class Iac1Estimator {
   double hat_theta = 0, beta = 0, bar_theta = 0;
 
  private:
+  double gain_;
   JointVector previous_row_ = JointVector::Zero(), previous_dq_ = JointVector::Zero();
   double previous_drift_ = 0;
 };

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one isolated 36 s Gazebo contact experiment and stop its processes."""
+"""Run one isolated Gazebo contact experiment and stop its processes."""
 import argparse
 import json
 import math
@@ -23,6 +23,8 @@ def main():
     parser.add_argument('--spherical-tool', action='store_true')
     controller = parser.add_mutually_exclusive_group()
     controller.add_argument('--iac1', action='store_true', help='Run IAC1 with the spherical tool')
+    controller.add_argument('--iac1e2-020-regulation', action='store_true',
+                            help='Run the vertical, fixed-reference 020 force experiment')
     controller.add_argument('--iac1e2', action='store_true', help='Run IAC1E2 with the spherical tool')
     controller.add_argument('--ac1e2', action='store_true', help='Run AC1E2 with the spherical tool')
     controller.add_argument('--fic1-force-feedback', action='store_true', help='Run FIC1 with direct force feedback and the spherical tool')
@@ -32,7 +34,7 @@ def main():
     parser.add_argument('--ac1e2-gain', type=float)
     parser.add_argument('--stationary-reference', action='store_true', help='Use the initial TCP position as a fixed reference for local calibration')
     args = parser.parse_args()
-    prefix = 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
+    prefix = 'regulation' if args.iac1e2_020_regulation else 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
     if prefix != 'fic1' or args.fic1_force_feedback:
         args.spherical_tool = True
     if (args.initial_angle_deg is not None or args.stationary_reference) and not (args.ac1e2 or args.iac1e2):
@@ -49,9 +51,12 @@ def main():
         args.physics_step = 0.00005 if args.spherical_tool else 0.0001
     initial_angle = args.initial_angle_deg if args.initial_angle_deg is not None else (0 if args.ac1e2 else -20)
     case = 'fic1_fr3_0deg_force_feedback' if args.fic1_force_feedback else f'{prefix}_fr3_{abs(initial_angle):g}deg'
-    output = (args.output or Path(f'results/{case}/gazebo')).resolve()
+    default = ('results/iac1_tracking_020/regulation' if args.iac1e2_020_regulation
+               else f'results/{case}/gazebo')
+    output = (args.output or Path(default)).resolve()
     output.mkdir(parents=True, exist_ok=True)
-    if (output / f'{prefix}_controller.csv').exists():
+    csv_name = 'regulation.csv' if args.iac1e2_020_regulation else f'{prefix}_controller.csv'
+    if (output / csv_name).exists():
         parser.error('Output already contains a run; select a new --output directory')
     domain = args.ros_domain_id if args.ros_domain_id is not None else 100 + os.getpid() % 80
     env = {**os.environ, 'ROS_DOMAIN_ID': str(domain), 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'LOCALHOST',
@@ -70,6 +75,8 @@ def main():
             extra.append(f'ac1e2_gain:={args.ac1e2_gain}')
         if args.fic1_force_feedback:
             extra.append('force_gain:=1')
+        if args.iac1e2_020_regulation:
+            launch, extra = 'iac1_tracking_020.launch.py', ['regulation:=true']
         process = subprocess.Popen(['ros2', 'launch', 'fr3_hmfc', launch,
             f'output_dir:={output}', f'physics_step:={args.physics_step}',
             f'gui:={str(args.gui).lower()}', *extra], env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -84,7 +91,8 @@ def main():
                 if time.monotonic() > deadline:
                     raise TimeoutError(f'{prefix.upper()} did not finish: inspect {log_path}')
                 time.sleep(0.5)
-            print(f'Completed 36 s Gazebo run: {output}')
+            duration = 12 if args.iac1e2_020_regulation else 36
+            print(f'Completed {duration} s Gazebo run: {output}')
         finally:
             if process.poll() is None:
                 children = psutil.Process(process.pid).children(recursive=True)
