@@ -16,6 +16,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--physics-step', type=float)
+    parser.add_argument('--friction-mu', type=float, default=0)
+    parser.add_argument('--tangent-disturbance', type=float, default=0, metavar='N')
     parser.add_argument('--ros-domain-id', type=int, choices=range(100, 180), metavar='100..179',
                         help='Assign distinct domains when running experiments concurrently')
     parser.add_argument('--gui', action='store_true')
@@ -34,6 +36,10 @@ def main():
     parser.add_argument('--ac1e2-gain', type=float)
     parser.add_argument('--stationary-reference', action='store_true', help='Use the initial TCP position as a fixed reference for local calibration')
     args = parser.parse_args()
+    if any(not math.isfinite(v) or v < 0 for v in (args.friction_mu, args.tangent_disturbance)):
+        parser.error('Friction coefficient and disturbance must be finite and nonnegative')
+    if (args.friction_mu or args.tangent_disturbance) and not args.iac1e2_020_regulation:
+        parser.error('Friction and disturbance require --iac1e2-020-regulation')
     prefix = 'regulation' if args.iac1e2_020_regulation else 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
     if prefix != 'fic1' or args.fic1_force_feedback:
         args.spherical_tool = True
@@ -76,7 +82,9 @@ def main():
         if args.fic1_force_feedback:
             extra.append('force_gain:=1')
         if args.iac1e2_020_regulation:
-            launch, extra = 'iac1_tracking_020.launch.py', ['regulation:=true']
+            launch = 'iac1_tracking_020.launch.py'
+            extra = ['regulation:=true', f'friction_mu:={args.friction_mu}',
+                     f'tangent_disturbance:={args.tangent_disturbance}']
         process = subprocess.Popen(['ros2', 'launch', 'fr3_hmfc', launch,
             f'output_dir:={output}', f'physics_step:={args.physics_step}',
             f'gui:={str(args.gui).lower()}', *extra], env=env, stdout=log, stderr=subprocess.STDOUT,

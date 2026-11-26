@@ -26,9 +26,14 @@ class Fic1SevenContact : public gz::sim::System, public gz::sim::ISystemConfigur
     stem_start_=sdf->Get<double>("stem_start_z",0).first;
     stem_end_=sdf->Get<double>("stem_end_z",0.07).first;
     stem_radius_=sdf->Get<double>("stem_radius",0.008).first;
+    friction_mu_=sdf->Get<double>("friction_mu",0).first;
+    disturbance_=sdf->Get<double>("tangent_disturbance_N",0).first;
+    log_tangent_=friction_mu_>0 || disturbance_>0;
     log_.open(sdf->Get<std::string>("output_file"));
     if(!log_) throw std::runtime_error("Cannot open seven-axis contact CSV");
-    log_ << std::setprecision(17) << "sim_time_s,px_m,py_m,pz_m,vx_mps,vy_mps,vz_mps,force_N,force_min_N,force_max_N,contact_z_m,flange_z_m,stem_clearance_min_m,joint_speed_l1_max_radps\n";
+    log_ << std::setprecision(17) << "sim_time_s,px_m,py_m,pz_m,vx_mps,vy_mps,vz_mps,force_N,force_min_N,force_max_N,contact_z_m,flange_z_m,stem_clearance_min_m,joint_speed_l1_max_radps";
+    if (log_tangent_) log_ << ",friction_x_N,friction_y_N,disturbance_x_N,friction_ratio_max,slip_time_s";
+    log_ << '\n';
   }
   void PreUpdate(const gz::sim::UpdateInfo& info,gz::sim::EntityComponentManager& ecm) override {
     if(info.paused) return;
@@ -48,15 +53,38 @@ class Fic1SevenContact : public gz::sim::System, public gz::sim::ISystemConfigur
     const auto pa=model_->pose(franka::Frame::kEndEffector,state);
     const auto ja=model_->zeroJacobian(franka::Frame::kEndEffector,state);
     const Eigen::Vector3d p(pa[12],pa[13],pa[14]);
-    const Eigen::Vector3d v=Eigen::Map<const Eigen::Matrix<double,6,7>>(ja.data()).topRows<3>()*
-                            Eigen::Map<const Eigen::Matrix<double,7,1>>(state.dq.data());
+    const Eigen::Matrix<double,6,1> twist=Eigen::Map<const Eigen::Matrix<double,6,7>>(ja.data())*
+        Eigen::Map<const Eigen::Matrix<double,7,1>>(state.dq.data());
+    const Eigen::Vector3d v=twist.head<3>();
     const double depth=plane_z_+radius_-p.z();
     const double f=enabled_ && depth>0 ? std::max(0.0,1e6*depth-1e3*v.z()) : 0;
-    // Sphere normal force passes through its center; shift its wrench to link7.
+    const Eigen::Vector3d offset(0,0,-radius_);
+    const double dt=std::chrono::duration<double>(info.dt).count();
+    Eigen::Vector2d friction=Eigen::Vector2d::Zero();
+    if (f>0 && friction_mu_>0 && dt>0) {
+      const Eigen::Vector3d point_velocity=v+twist.tail<3>().cross(offset);
+      // Elastic stick, with a return to the Coulomb disk when the trial shear yields.
+      elastic_slip_+=dt*point_velocity.head<2>();
+      friction=-tangent_stiffness_*elastic_slip_;
+      const double limit=friction_mu_*f, magnitude=friction.norm();
+      if (magnitude>limit) {
+        friction*=limit/magnitude;
+        elastic_slip_=-friction/tangent_stiffness_;
+        slip_time_+=dt;
+      }
+      friction_ratio_=std::max(friction_ratio_,friction.norm()/limit);
+    } else {
+      elastic_slip_.setZero();
+    }
+    const double disturbance=disturbance_*(pulse(t-3)-pulse(t-7));
+    const Eigen::Vector3d center_force(disturbance,0,f);
+    const Eigen::Vector3d tangent_force(friction.x(),friction.y(),0);
     const auto lpa=model_->pose(franka::Frame::kJoint7,state);
     const Eigen::Vector3d arm=p-Eigen::Vector3d(lpa[12],lpa[13],lpa[14]);
-    const Eigen::Vector3d moment=arm.cross(Eigen::Vector3d(0,0,f));
-    link_.AddWorldWrench(ecm,{0,0,f},{moment.x(),moment.y(),moment.z()});
+    // Normal reaction and test disturbance act through the center. Friction acts at the surface.
+    const Eigen::Vector3d moment=arm.cross(center_force)+(arm+offset).cross(tangent_force);
+    const Eigen::Vector3d force=center_force+tangent_force;
+    link_.AddWorldWrench(ecm,{force.x(),force.y(),force.z()},{moment.x(),moment.y(),moment.z()});
     const auto flange=model_->pose(franka::Frame::kFlange,state);
     if(radius_>0) {
       const double zaxis=flange[10];
@@ -71,12 +99,26 @@ class Fic1SevenContact : public gz::sim::System, public gz::sim::ISystemConfigur
     if(t+1e-10>=next_) {
       log_ << t << ',' << p.x() << ',' << p.y() << ',' << p.z() << ','
            << v.x() << ',' << v.y() << ',' << v.z() << ',' << f << ',' << fmin_ << ',' << fmax_ << ','
-           << p.z()-radius_ << ',' << flange[14] << ',' << (radius_>0?stem_min_:0) << ',' << speed_max_ << '\n';
+           << p.z()-radius_ << ',' << flange[14] << ',' <<(radius_>0?stem_min_:0) << ',' << speed_max_;
+      if (log_tangent_)
+        log_ << ',' << friction.x() << ',' << friction.y() << ',' << disturbance
+             << ',' << friction_ratio_ << ',' << slip_time_;
+      log_ << '\n';
+      friction_ratio_=0; slip_time_=0;
       fmin_=1e300; fmax_=0; stem_min_=1e300; speed_max_=0; next_=t+0.001;
       if(++rows_%100==0) log_.flush();
     }
   }
  private:
+  static double pulse(double t) {
+    const double s=std::clamp(std::min(t,2-t)/0.25,0.0,1.0);
+    return s*s*(3-2*s);
+  }
+
+  static constexpr double tangent_stiffness_=2000;
+  Eigen::Vector2d elastic_slip_=Eigen::Vector2d::Zero();
+  double friction_mu_=0,disturbance_=0,friction_ratio_=0,slip_time_=0;
+  bool log_tangent_=false;
   std::unique_ptr<franka::Model> model_; gz::sim::Link link_;
   gz::sim::Entity base_; std::array<gz::sim::Entity,7> joints_;
   std::ofstream log_; bool enabled_=true; unsigned steps_=0,rows_=0;

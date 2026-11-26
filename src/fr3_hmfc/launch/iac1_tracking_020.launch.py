@@ -1,5 +1,6 @@
 """Articulated Gazebo model for hardware run 020 at its recorded starting pose."""
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -76,6 +77,7 @@ def setup_regulation(config, robot, gazebo, hardware, world, output, params):
         'tool_tcp_z': sphere.get('xyz').split()[2], 'sphere_radius': radius, 'plane_z': top,
         'stem_start_z': midpoint-half_length, 'stem_end_z': midpoint+half_length,
         'stem_radius': cylinder.get('radius'),
+        'friction_mu': params['friction_mu'], 'tangent_disturbance_N': params['tangent_disturbance_N'],
     }.items():
         ET.SubElement(contact, key).text = str(value)
 
@@ -103,6 +105,12 @@ def setup(context):
     gui = LaunchConfiguration('gui').perform(context).lower() == 'true'
     fixture = 'iac1e2_020_regulation.json' if regulation else 'iac1_tracking_020_initial.json'
     params = json.loads((config / fixture).read_text())
+    for argument, key in [('friction_mu', 'friction_mu'),
+                          ('tangent_disturbance', 'tangent_disturbance_N')]:
+        value = float(LaunchConfiguration(argument).perform(context))
+        if not math.isfinite(value) or value < 0 or (value > 0 and not regulation):
+            raise ValueError(f'{argument} must be nonnegative and requires regulation:=true when nonzero')
+        params[key] = value
     q_initial = params['q_initial_rad']
     step = LaunchConfiguration('physics_step').perform(context)
     if not 0 < float(step) <= 0.001:
@@ -180,6 +188,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('regulation', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('physics_step', default_value='0.00005'),
+        DeclareLaunchArgument('friction_mu', default_value='0'),
+        DeclareLaunchArgument('tangent_disturbance', default_value='0'),
         DeclareLaunchArgument('output_dir', default_value=''),
         OpaqueFunction(function=setup),
     ])

@@ -10,21 +10,30 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def check(path):
+def load_run(path, *, allow_incomplete=False):
     settings = json.loads((path / 'regulation_config.json').read_text())
-    assert (path / 'regulation_complete.txt').is_file(), path
+    if not allow_incomplete:
+        assert (path / 'regulation_complete.txt').is_file(), path
     control = np.genfromtxt(path / 'regulation.csv', names=True, delimiter=',')
     contact = np.genfromtxt(path / 'contact.csv', names=True, delimiter=',', invalid_raise=False)
     t = control['time_s']
     sim = control['sim_time_s']
-    assert len(t) > 10000 and t[0] < 0.002 and t[-1] >= settings['duration_s']
+    assert len(t) > 1 and t[0] < 0.002
+    if not allow_incomplete:
+        assert len(t) > 10000 and t[-1] >= settings['duration_s']
     assert np.all(np.diff(sim) > 0) and np.max(np.diff(sim)) < 0.0011
     assert all(np.all(np.isfinite(control[name])) for name in control.dtype.names)
     contact = contact[(contact['sim_time_s'] >= sim[0]-0.001) & np.isfinite(contact['force_N'])]
     assert contact['sim_time_s'][-1] >= sim[-1]-0.002
     force = np.interp(sim, contact['sim_time_s'], contact['force_N'])
     active_contact = (contact['sim_time_s'] >= sim[0]) & (contact['sim_time_s'] <= sim[-1])
-    contact = contact[active_contact]
+    return settings, control, contact[active_contact], force
+
+
+def check(path):
+    settings, control, contact, force = load_run(path)
+    t = control['time_s']
+    sim = control['sim_time_s']
     late = t >= t[-1]-2
     target = settings['desired_force_N']
     x, y, z = (control[key] for key in ('x_m', 'y_m', 'z_m'))
