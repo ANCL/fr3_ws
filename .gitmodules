@@ -13,3 +13,6 @@
 [submodule "src/ros2_control"]
 	path = src/ros2_control
 	url = https://github.com/ros-controls/ros2_control.git
+[submodule "src/contact-control-franka"]
+	path = src/contact-control-franka
+	url = https://github.com/zichen929/contact-control-franka.git

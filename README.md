@@ -25,12 +25,22 @@ The runner records 36 s and closes Gazebo. Choose a fresh output directory. To k
 ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD/results/fic1_sphere_gui"
 ```
 
+### Hardware compile check
+
+After building the simulation, run the optional check from the workspace root. It builds the hardware executables under `build/contact-control-franka/` against the workspace installation of libfranka 0.18.2. Use the hardware project's own build instructions on the lab machine. [Hardware build instructions](https://github.com/zichen929/contact-control-franka/blob/main/README.md#build-and-run)
+
+```bash
+git submodule update --init -- src/contact-control-franka
+./scripts/check_contact_control_franka_build.sh
+```
+
 ## Project structure
 
 | Path | Contents |
 | --- | --- |
 | [src/fr3_hmfc](src/fr3_hmfc/) | Controllers, Gazebo adapters and launch entries |
 | [src/fr3_hmfc/config](src/fr3_hmfc/config/) | Case YAML, robot descriptions and scenes |
+| [src/contact-control-franka](src/contact-control-franka) | Standalone FR3 hardware project |
 | [config](config/) | Selected build packages |
 | [scripts](scripts/) | Build, batch runs, validation and plotting |
 | [docs/reports](docs/reports/) | Bilingual simulation guides and validation reports |

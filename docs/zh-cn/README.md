@@ -25,12 +25,22 @@ python3 scripts/fic1_run.py --output results/fic1_sphere_repeat
 ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD/results/fic1_sphere_gui"
 ```
 
+### 实机项目编译检查
+
+构建仿真后，可在工作空间根目录单独运行此检查。它使用工作空间安装的 libfranka 0.18.2，将实机程序编译到 `build/contact-control-franka/`。在实验机上部署时，按实机仓库的构建说明操作。 [实机构建说明](https://github.com/zichen929/contact-control-franka/blob/main/README.md#build-and-run)
+
+```bash
+git submodule update --init -- src/contact-control-franka
+./scripts/check_contact_control_franka_build.sh
+```
+
 ## 项目结构
 
 | 路径 | 内容 |
 | --- | --- |
 | [src/fr3_hmfc](../../src/fr3_hmfc/) | 控制器、Gazebo 适配器和启动入口 |
 | [src/fr3_hmfc/config](../../src/fr3_hmfc/config/) | 工况 YAML、机器人描述和场景 |
+| [src/contact-control-franka](../../src/contact-control-franka) | 独立构建的 FR3 实机项目 |
 | [config](../../config/) | 构建选用的功能包 |
 | [scripts](../../scripts/) | 构建、批量运行、验证和绘图 |
 | [docs/reports](../reports/zh-cn/) | 中文仿真指南和验证报告 |
