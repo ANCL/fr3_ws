@@ -41,6 +41,8 @@ The geometric Jacobian is evaluated at the software EE and contact is applied at
 
 This is a stationary force regulation case based on the exp020 hardware geometry. Dedicated attitude and transverse control keep the tool vertical. The run starts from preloaded contact and uses the vertical force component for feedback. The results below describe this experiment.
 
+`held_joint` uses joint numbers 1 through 7. The controller validates the ROS integer before converting it to an internal index. The default profile holds joint 1.
+
 [Controller](../../src/fr3_hmfc/src/cartesian-iac1e2-exp020-regulation-controller.cpp) · [Launch and payload computation](../../src/fr3_hmfc/launch/cartesian-iac1e2-exp020-regulation.launch.py) · [Verification and plotting script](../../scripts/iac1e2_exp020_regulation_report.py)
 
 ## Validation and results
@@ -60,6 +62,8 @@ Both runs passed the 12 s checks. The force reference reaches 4 N at 0.5 s. From
 | Minimum stem clearance (mm) | 7.50 | 7.50 |
 
 After 2 s the peak physical force difference between steps was $4.23\times10^{-8}$ N. These errors describe a simulation with matching nominal contact and dynamics parameters. Hardware force accuracy depends on calibration of the payload, tip compliance, wrench estimate, and table normal.
+
+The default 50 µs regression passed after the joint-number validation change. The stationary run completed 12 s with a final 2 s peak reaction error of $4.15\times10^{-8}$ N. The run with a friction coefficient of 0.5 and a 1.5 N disturbance also passed. Its peak force error during the disturbance was 0.0983 N. [Stationary validation](../../results/controller_compliance_50us/regulation_nominal/regulation_validation.json) · [Friction validation](../../results/controller_compliance_50us/regulation_friction/friction_validation.json)
 
 | Files | Records |
 | --- | --- |

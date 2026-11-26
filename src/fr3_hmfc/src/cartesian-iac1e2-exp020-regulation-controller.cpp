@@ -48,11 +48,15 @@ class Iac1e2RegulationController : public controller_interface::ControllerInterf
     gamma_ = node->get_parameter("adaptation_gain").as_double();
     duration_ = node->get_parameter("duration_s").as_double();
     ramp_ = node->get_parameter("force_ramp_s").as_double();
-    held_joint_ = node->get_parameter("held_joint").as_int()-1;
+    const auto held_joint = node->get_parameter("held_joint").as_int();
+    if (held_joint < 1 || held_joint > 7) {
+      RCLCPP_ERROR(node->get_logger(), "held_joint must be in [1, 7]");
+      return Return::ERROR;
+    }
+    held_joint_ = static_cast<int>(held_joint - 1);
     if (output_.empty() || !(preload_ >= 0.5 && preload_ < desired_ && desired_ <= 10)
         || !std::isfinite(kf_) || kf_ <= 0 || !std::isfinite(gamma_) || gamma_ <= 0
-        || !(ramp_ > 0 && duration_ >= ramp_+2 && duration_ <= 30)
-        || held_joint_ < 0 || held_joint_ >= 7)
+        || !(ramp_ > 0 && duration_ >= ramp_+2 && duration_ <= 30))
       return Return::ERROR;
     try {
       motion_kp_ = positive(*node, "motion_kp");

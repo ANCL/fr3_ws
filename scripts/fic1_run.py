@@ -98,7 +98,7 @@ def main():
     extra = intrinsic_overrides
     if args.iac1e2_exp020_tracking:
         launch = 'cartesian-iac1e2-exp020-tracking'
-        default = 'results/iac1_tracking_exp020/tracking'
+        default = load_config(launch)['launch']['output_dir']
         extra.extend(f'{name}:={value}' for name, value in tracking.items() if value is not None)
     elif args.iac1e2_exp020_regulation:
         launch = 'cartesian-iac1e2-exp020-regulation'

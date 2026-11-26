@@ -33,7 +33,9 @@ python3 scripts/iac1e2_exp020_tracking_report.py "$run_root/50us" --half "$run_r
 | 工况配置 | 默认目标 4 N、零位移、10 s 运动参考、接触确认后运行 12 s，寻面力爬升 12 s，接触确认窗口 50 ms。关节 1、3、7 的保持微分增益为 20、20、0.6。随附配置的主机字段使用本机回环地址。 |
 | 时钟和限值 | 控制器以仿真机器人时钟为准，目标控制周期 1 ms，默认物理步长 50 µs。核心检查接触、关节偏移、力矩、变化率及模型条件。 |
 
-实机命令行程序和 Gazebo 插件链接同一个 C++ 目标。仿真启动时保存所用的 `.conf` 和 SHA-256，并记录初态与物理参数。通过 `tracking_config`、`dx_m`、`dz_m` 可指定其他共用配置与参考位移。 [共享控制库](../../../src/contact-control-franka/control/force_control.cpp) · [Gazebo 适配器](../../../src/contact-control-franka/adapters/ros2_control/iac1e2_tracking_controller.cpp) · [工况配置](../../../src/contact-control-franka/config/cartesian_iac1e2_exp020_tracking.conf) · [接触参数](../../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-tracking.yaml)
+实机命令行程序和 Gazebo 插件链接同一个 C++ 目标。激活时，Gazebo 适配器用同一份实测状态初始化寻面参考和测力基线。确认接触后，控制库建立跟踪参考。
+
+工况 YAML 提供初始姿态、物理和接触设置、ROS 试验参数、启动默认值及共用 `.conf` 文件名。启动时保存所选 `.conf` 的副本与 SHA-256，同时记录实际初态和物理参数。YAML 使用实机记录的接近姿态时，初态元数据包含实机日志哈希。可通过 `tracking_config`、`dx_m` 和 `dz_m` 覆盖共用配置与 X/Z 参考位移。[共享控制库](../../../src/contact-control-franka/control/force_control.cpp) · [Gazebo 适配器](../../../src/contact-control-franka/adapters/ros2_control/iac1e2_tracking_controller.cpp) · [共用配置](../../../src/contact-control-franka/config/cartesian_iac1e2_exp020_tracking.conf) · [工况 YAML](../../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-tracking.yaml)
 
 ## 验证
 
@@ -47,6 +49,8 @@ Gazebo 验收检查初始间隙、持续接触、力和 X–Z 跟踪、关节范
 | --- | --- | --- |
 | 零位移 | 0.140 | 0.0844 |
 | 正 X 向 10 mm | 0.174 | 0.0989 |
+
+寻面参考移至激活阶段后，两个参考均通过默认 50 µs 步长的回归验收。两组均在 2.75 s 确认接触，随后保持接触 12 s。[零位移验收](../../../results/controller_compliance_50us/tracking/tracking_validation.json) · [10 mm 验收](../../../results/controller_compliance_50us/tracking_10mm/tracking_validation.json)
 
 原 exp020 附件配置在仿真中触发了关节 7 行程保护。本次使用独立的跟踪配置，降低关节 1、3、7 的保持微分增益，并延长寻面爬升和接触确认。新的接触系数用于本次虚拟表面。台架验证时需根据实测工具、接触特性和力估计结果复核。
 

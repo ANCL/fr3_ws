@@ -33,7 +33,9 @@ python3 scripts/iac1e2_exp020_tracking_report.py "$run_root/50us" --half "$run_r
 | Trial profile | The controller defaults to 4 N, zero displacement, a 10 s motion reference, a 12 s post-contact run, a 12 s approach force ramp and a 50 ms contact confirmation window. The hold derivative gains for joints 1, 3 and 7 are 20, 20 and 0.6. The supplied profile uses the local loopback address for offline configuration. |
 | Time and limits | The controller targets a 1 ms cycle using the simulated robot clock. The default physics step is 50 µs. The core checks contact, joint excursions, torque, torque rate and model conditioning. |
 
-The hardware CLI and Gazebo plugin link the same C++ target. The Gazebo launch snapshots the selected `.conf` and records its SHA-256 alongside the initial pose and physics parameters. To compare another shared controller configuration or X/Z reference, pass `tracking_config`, `dx_m` and `dz_m` to the launch. [Shared library](../../src/contact-control-franka/control/force_control.cpp) · [Gazebo adapter](../../src/contact-control-franka/adapters/ros2_control/iac1e2_tracking_controller.cpp) · [Trial profile](../../src/contact-control-franka/config/cartesian_iac1e2_exp020_tracking.conf) · [Contact settings](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-tracking.yaml)
+The hardware CLI and Gazebo plugin link the same C++ target. On activation, the Gazebo adapter initializes the approach reference and wrench baseline from the same measured snapshot. The core sets the tracking reference when contact is confirmed.
+
+The case YAML supplies the initial pose, physics and contact settings, ROS trial inputs, launch defaults and the name of the shared `.conf`. The launch snapshots the selected `.conf` and records its SHA-256 alongside the actual pose and physics parameters. The pose metadata includes the hardware log hash when the YAML uses the recorded approach pose. Use `tracking_config`, `dx_m` and `dz_m` to override the shared profile and X/Z offsets. [Shared library](../../src/contact-control-franka/control/force_control.cpp) · [Gazebo adapter](../../src/contact-control-franka/adapters/ros2_control/iac1e2_tracking_controller.cpp) · [Shared profile](../../src/contact-control-franka/config/cartesian_iac1e2_exp020_tracking.conf) · [Case YAML](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-tracking.yaml)
 
 ## Verification
 
@@ -47,6 +49,8 @@ Both references passed at both physics steps. The approach clearance was 2.14 mm
 | --- | --- | --- |
 | Stationary | 0.140 | 0.0844 |
 | +10 mm X | 0.174 | 0.0989 |
+
+After moving the approach reference to activation, both references passed the default 50 µs regression. Contact was confirmed at 2.75 s and held for 12 s in both runs. [Stationary validation](../../results/controller_compliance_50us/tracking/tracking_validation.json) · [10 mm validation](../../results/controller_compliance_50us/tracking_10mm/tracking_validation.json)
 
 The original exp020 attachment triggered the joint-7 excursion guard in simulation. A separate tracking profile lowers the hold derivative gains for joints 1, 3 and 7 and uses a longer approach ramp and confirmation window. The new contact coefficients represent a provisional virtual surface. Bench validation requires the corresponding measured tool, contact and force-estimate data.
 

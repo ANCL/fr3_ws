@@ -1,3 +1,15 @@
-stiffness: 30000.0
-damping: 800.0
-tangent_stiffness: 2000.0
+launch:
+  gui: true
+  output_dir: results/iac1_tracking_exp020/tracking
+scene:
+  physics_step: 0.00005
+  # Recorded approach pose. The template keeps the source record and hash.
+  q_initial_rad: [-0.008586803451180458, 0.01233823411166668, 0.021859562024474144, -2.122425079345703, -0.03667078912258148, 2.1825196743011475, 0.8441819548606873]
+  stiffness: 30000.0
+  damping: 800.0
+  tangent_stiffness: 2000.0
+controller:
+  tracking_config: cartesian_iac1e2_exp020_tracking.conf
+  force_target_N: 4.0
+  dx_m: 0.0
+  dz_m: 0.0
