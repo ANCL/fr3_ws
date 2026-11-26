@@ -1,0 +1,40 @@
+launch:
+  output_dir: results/iac1_tracking_020/regulation
+  gui: true
+scene:
+  physics_step: 0.00005
+  friction_mu: 0.0
+  tangent_disturbance_N: 0.0
+  stiffness: 1000000.0
+  damping: 1000.0
+  tangent_stiffness: 2000.0
+  q_initial_rad: [-0.008586803451180458, 0.038544345581594176, 0.013936772560983746, -2.082819561593416, -0.000630151016620058, 2.121360079114311, 0.8162428127141633]
+controller:
+  held_joint: 1
+  desired_force_N: 4.0
+  preload_N: 1.0
+  force_gain: 0.2
+  adaptation_gain: 0.4
+  nominal_angle_rad: 0.0
+  duration_s: 12.0
+  force_ramp_s: 0.5
+  motion_kp: 100.0
+  motion_kv: 10.0
+  attitude_kp: 100.0
+  attitude_kv: 20.0
+  posture_kp: 100.0
+  posture_kv: 20.0
+  model_difference_step_s: 0.0001
+  min_task_singular_value: 0.05
+  activation_speed_rad_s: 0.01
+  activation_tilt_rad: 0.005
+  max_sample_period_s: 0.0021
+  max_measured_force_N: 12.0
+  contact_loss_N: 0.25
+  contact_loss_grace_s: 0.25
+  max_tool_tilt_rad: 0.05
+  max_normal_excursion_m: 0.02
+  max_effective_angle_deg: 25.0
+  max_force_command_N: 10.0
+  effort_limits_Nm: [12.0, 12.0, 12.0, 12.0, 5.0, 5.0, 5.0]
+  torque_rate_Nm_s: 100.0

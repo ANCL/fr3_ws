@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import xacro
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from fr3_hmfc.controller_config import load_config
 from launch.actions import ExecuteProcess, RegisterEventHandler, Shutdown
 from launch.event_handlers import OnProcessExit
 from launch_ros.actions import Node
@@ -16,7 +17,7 @@ CONTROLLER_FILE = 'iac1_tracking_020_controllers.yaml'
 
 
 def _configure_analytic_contact(robot, gazebo, hardware, world, output,
-                                preload, friction_mu, tangent_disturbance):
+                                preload, friction_mu, tangent_disturbance, contact_parameters):
     ee = robot.find("joint[@name='fr3_020_software_ee_joint']/origin")
     sphere = robot.find("joint[@name='fr3_020_sphere_center_joint']/origin")
     stem = robot.find("joint[@name='fr3_020_tool_stem_joint']/origin")
@@ -44,7 +45,7 @@ def _configure_analytic_contact(robot, gazebo, hardware, world, output,
         tensor += np.diag(diagonal) + m*(np.dot(delta, delta)*np.eye(3)-np.outer(delta, delta))
     np.testing.assert_allclose(center[:2], 0, atol=1e-12)
     np.testing.assert_allclose(tensor, np.diag(tensor.diagonal()), atol=1e-12)
-    hardware.find('plugin').text = 'fr3_hmfc/Fic1SevenHardware'
+    hardware.find('plugin').text = 'fr3_hmfc/Fic1Hardware'
     for key, value in {
         'robot_type': 'fr3', 'initial_normal_force': preload,
         'seed_force_from_preload': 'true', 'tool_tcp_z': ee.get('xyz').split()[2],
@@ -66,8 +67,8 @@ def _configure_analytic_contact(robot, gazebo, hardware, world, output,
     bare_path = output / 'regulation_bare_model.urdf'
     bare_path.write_text(bare.toxml())
     libdir = Path(get_package_prefix('fr3_hmfc')) / 'lib'
-    contact = ET.SubElement(gazebo, 'plugin', filename=str(libdir / 'libfic1_seven_contact.so'),
-                            name='fr3_hmfc::Fic1SevenContact')
+    contact = ET.SubElement(gazebo, 'plugin', filename=str(libdir / 'libfic1_contact.so'),
+                            name='fr3_hmfc::Fic1Contact')
     midpoint = float(stem.get('xyz').split()[2])
     half_length = float(cylinder.get('length'))/2
     for key, value in {
@@ -76,6 +77,7 @@ def _configure_analytic_contact(robot, gazebo, hardware, world, output,
         'stem_start_z': midpoint-half_length, 'stem_end_z': midpoint+half_length,
         'stem_radius': cylinder.get('radius'),
         'friction_mu': friction_mu, 'tangent_disturbance_N': tangent_disturbance,
+        **contact_parameters,
     }.items():
         ET.SubElement(contact, key).text = str(value)
 
@@ -83,7 +85,8 @@ def _configure_analytic_contact(robot, gazebo, hardware, world, output,
 
 
 def create_scene(*, output, gui, q_initial, step, controller_config, controllers,
-                 analytic_contact=False, preload=0.0, friction_mu=0.0, tangent_disturbance=0.0):
+                 analytic_contact=False, preload=0.0, friction_mu=0.0, tangent_disturbance=0.0,
+                 contact_parameters=None):
     """Return launch actions and model values derived from the shared scene."""
     if not 0 < float(step) <= 0.001:
         raise ValueError('physics_step must be in (0, 0.001] s')
@@ -126,8 +129,11 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
     world.write(world_path, encoding='unicode')
     contact = {}
     if analytic_contact:
+        if contact_parameters is None:
+            scene = load_config('cartesian-iac1e2-020-regulation')['scene']
+            contact_parameters = {key: scene[key] for key in ('stiffness', 'damping', 'tangent_stiffness')}
         contact = _configure_analytic_contact(robot, gazebo_config, hardware, world, output,
-                                              preload, friction_mu, tangent_disturbance)
+                                              preload, friction_mu, tangent_disturbance, contact_parameters)
     if controller_yaml.resolve() != controller_config.resolve():
         shutil.copyfile(controller_config, controller_yaml)
     ET.SubElement(plugin, 'parameters').text = str(controller_yaml)

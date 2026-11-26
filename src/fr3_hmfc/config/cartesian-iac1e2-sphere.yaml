@@ -1,0 +1,5 @@
+launch:
+  output_dir: ''
+controller:
+  iac1: true
+  force_gain: 1.0

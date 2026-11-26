@@ -41,7 +41,7 @@
 - 主实验：[fic1_validation.json](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo/fic1_validation.json)。
 - 半步长：[fic1_validation.json](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/gazebo_half_step/fic1_validation.json)。
 - 原模型核对：181 个状态点，最大绝对差 4.62e-13；见 [fic1_model_check.txt](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/reference/fic1_model_check.txt)。
-- 原来源与图表入口：[来源清单](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json)、[中文结果说明](../../zh-cn/fic1-fr3-20deg.md)。
+- 原来源与图表入口：[来源清单](https://github.com/ANCL/fr3_ws/blob/477cb60ae1ee4105173be87454563f52228ca5e3/results/fic1_fr3_20deg/fic1_provenance.json)、[中文结果说明](../../reports/zh-cn/fic1-fr3-20deg.md)。
 
 ## 关键文件与具体差距
 

@@ -1,5 +1,5 @@
 function ac1e2_ode(outputRoot, gain)
-%AC1E2_ODE Seven-axis rigid-contact reference for the paired Gazebo experiments.
+%AC1E2_ODE Loaded rigid-contact reference for the paired Gazebo experiments.
 % Add the adjacent hmfc/src and this scripts directory to the MATLAB path.
 validateattributes(gain,{'numeric'},{'scalar','real','finite','positive'});
 run = fullfile(outputRoot,'iac1e2_0deg','gazebo');

@@ -1,12 +1,11 @@
 """Static Gazebo inspection of the FR3 fixed spherical tool, before contact experiments."""
-import json
-import math
 import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import xacro
 from ament_index_python.packages import get_package_share_directory
+from fr3_hmfc.controller_config import load_config
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -21,8 +20,8 @@ def setup(context):
         mappings={'hand': 'false', 'connected_to': '',
                   'include_self_collision_geometry': 'false'}).toxml())
     (output / 'sphere_robot.urdf').write_text(ET.tostring(robot, encoding='unicode'))
-    config = json.loads((package / 'config/fic1_parameters.json').read_text())
-    q0 = [0, config['q2_initial'], 0, config['q4_initial'], 0, math.pi/2, 0]
+    config = load_config('cartesian-fic1-contact')['scene']
+    q0 = config['q_initial_rad']
     # Bake joint angles into fixed transforms, leaving the reusable model movable.
     for i, angle in enumerate(q0, start=1):
         joint = robot.find(f"joint[@name='fr3_joint{i}']")

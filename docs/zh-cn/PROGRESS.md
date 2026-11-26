@@ -4,7 +4,7 @@
 
 - 状态：已完成，单臂基础仿真阶段 A–D 验收通过。
 - 更新：2026-11-19（America/Edmonton）。
-- 入口：[README](README.md)、[接口](INTERFACES.md)、[计划](PLAN.md)。
+- 入口：[README](README.md)、[接口](../reports/zh-cn/INTERFACES.md)、[计划](PLAN.md)。
 
 ## 已完成及验证
 - A：审查 Ubuntu 24.04.5 amd64、Jazzy、Harmonic gz-sim 8.15.0、GCC 13.3.0、CMake 3.28.3、工具和软件源；ROS CLI 可用，复用已有环境，未修改全局配置或其他工作区。

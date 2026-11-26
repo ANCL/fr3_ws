@@ -2,7 +2,7 @@
 <package format="3">
   <name>fr3_hmfc</name>
   <version>0.1.0</version>
-  <description>FIC1 planar and seven-axis FR3 control with offline hardware contracts and Gazebo contact.</description>
+  <description>Cartesian FR3 motion and force control with Gazebo contact and offline hardware configuration.</description>
   <maintainer email="zichen24@ualberta.ca">Zichen</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

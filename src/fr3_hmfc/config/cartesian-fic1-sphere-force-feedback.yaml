@@ -1,0 +1,4 @@
+launch:
+  output_dir: results/fic1_fr3_0deg_force_feedback/gazebo
+controller:
+  force_gain: 1.0

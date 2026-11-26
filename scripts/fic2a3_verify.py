@@ -77,7 +77,7 @@ def main():
     paths += [p for p in Path('src/fr3_hmfc').rglob('*') if p.suffix in ('.cpp', '.hpp', '.py', '.xacro', '.json')]
     paths += [Path('scripts')/name for name in ('fic1_run.py', 'fic1_compare.py', 'sphere_tool_check.py',
               'fic1_sphere_verify.py', 'fic1_sphere_plot.py', 'fic2a3_verify.py')]
-    paths += list(Path('install/fr3_hmfc/lib').glob('libfic1_seven_*.so'))
+    paths += list(Path('install/fr3_hmfc/lib').glob('libfic1_*.so'))
     provenance = {'sha256': {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(paths)}}
     (output / 'fic2a3_provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
 

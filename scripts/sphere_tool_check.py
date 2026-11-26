@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 from ament_index_python.packages import get_package_share_directory
+from fr3_hmfc.controller_config import load_config
 
 
 def transform(xyz='0 0 0', rpy='0 0 0'):
@@ -42,8 +43,8 @@ def main():
     args = parser.parse_args()
     robot = ET.parse(args.preview / 'sphere_robot.urdf').getroot()
     frozen = ET.parse(args.preview / 'sphere_preview.urdf').getroot()
-    config = json.loads((Path(__file__).resolve().parents[1] / 'src/fr3_hmfc/config/fic1_parameters.json').read_text())
-    q0 = [0, config['q2_initial'], 0, config['q4_initial'], 0, np.pi/2, 0]
+    config = load_config('cartesian-fic1-contact')['scene']
+    q0 = config['q_initial_rad']
     assert len(robot.findall("joint[@type='revolute']")) == 7
     assert all(joint.get('type') == 'fixed' for joint in frozen.findall('joint'))
     mount = robot.find("joint[@name='fr3_tool_mount']")

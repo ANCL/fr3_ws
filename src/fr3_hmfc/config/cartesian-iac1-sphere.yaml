@@ -1,0 +1,4 @@
+launch:
+  output_dir: results/iac1_fr3_20deg/gazebo
+controller:
+  iac1: true

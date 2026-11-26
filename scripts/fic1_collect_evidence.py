@@ -41,8 +41,9 @@ def main():
     assert steps['position_max_difference_m'] < 1e-5
     (root / 'fic1_step_comparison.json').write_text(json.dumps(steps, indent=2) + '\n')
     assert '181 MATLAB/libfranka checks passed' in (root / 'reference/fic1_model_check.txt').read_text()
-    assert json.loads((workspace / 'src/fr3_hmfc/config/fic1_parameters.json').read_text()) == json.loads(
-        (root / 'reference/fic1_parameters.json').read_text())
+    fixture = json.loads((root / 'reference/fic1_parameters.json').read_text())
+    archived_config = json.loads((root / 'gazebo/fic1_run_config.json').read_text())
+    assert {key: archived_config[key] for key in fixture} == fixture
 
     figures = workspace / 'docs/figures/fic1_fr3_20deg'
     assert len(list(figures.glob('*.pdf'))) == 9
@@ -62,7 +63,7 @@ def main():
 
     manifest_path = root / 'fic1_provenance.json'
     docs = [workspace / name for name in ('README.md', 'docs/zh-cn/README.md',
-             'docs/fic1-fr3-20deg.md', 'docs/zh-cn/fic1-fr3-20deg.md')]
+             'docs/reports/fic1-fr3-20deg.md', 'docs/reports/zh-cn/fic1-fr3-20deg.md')]
     links = 0
     for doc in docs:
         content = doc.read_text()

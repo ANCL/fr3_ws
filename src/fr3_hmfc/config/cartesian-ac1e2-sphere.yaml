@@ -1,0 +1,6 @@
+launch:
+  output_dir: ''
+controller:
+  force_gain: 1.0
+  initial_angle_deg: 0.0
+  ac1e2_gain: 5.5151569595933072

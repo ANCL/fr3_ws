@@ -1,5 +1,0 @@
-<library path="fic1_seven_hardware">
-  <class name="fr3_hmfc/Fic1SevenHardware" type="fr3_hmfc::Fic1SevenHardware" base_class_type="gz_ros2_control::GazeboSimSystemInterface">
-    <description>Official Franka Gazebo backend with physical robot_time.</description>
-  </class>
-</library>

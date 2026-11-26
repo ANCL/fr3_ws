@@ -1,0 +1,4 @@
+launch:
+  output_dir: results/fic1_fr3_offline_hardware/hardware
+  robot_ip: ''
+  connect: false

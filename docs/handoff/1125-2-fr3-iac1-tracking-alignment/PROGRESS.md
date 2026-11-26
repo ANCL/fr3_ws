@@ -2,7 +2,7 @@
 
 - 日期 2026-11-25，America/Edmonton。
 - 状态为双语方案已更新，等待用户审核。审核分支为 `codex/fr3-iac1-tracking-alignment`。
-- [中文方案](../../zh-cn/experiment-alignment.md) · [英文方案](../../experiment-alignment.md)
+- [中文方案](../../reports/zh-cn/experiment-alignment.md) · [英文方案](../../reports/experiment-alignment.md)
 - 上一版 hybrid 方案与暂停记录见[历史交接](../1123-1-fr3-experiment-alignment/PROGRESS.md)。
 
 ## 已完成的核查

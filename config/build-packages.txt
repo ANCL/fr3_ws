@@ -14,6 +14,5 @@ joint_limits
 libfranka
 realtime_tools
 ros2controlcli
-franka_gazebo_bringup
 ros2_control_test_assets
 hardware_interface_testing

@@ -1,0 +1,4 @@
+launch:
+  output_dir: results/fic2a3_fr3_20deg/gazebo
+controller:
+  fic2a3: true

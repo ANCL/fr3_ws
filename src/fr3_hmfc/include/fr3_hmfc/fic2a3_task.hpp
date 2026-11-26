@@ -4,8 +4,6 @@
 #include <stdexcept>
 
 namespace fr3_hmfc {
-constexpr double fic2a3_surface_origin_x = 0.45;
-constexpr double fic2a3_pitch_reference = -1.5707963267948966;
 constexpr int fic2a3_pitch_row = 5;
 
 struct Fic2a3Pitch {

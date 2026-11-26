@@ -137,7 +137,7 @@ def main():
     paths += [p for p in Path('src/fr3_hmfc').rglob('*') if p.suffix in ('.cpp', '.hpp', '.py', '.xacro')]
     paths += list(Path('scripts').glob('*sphere*.py'))
     paths += [Path('install/fr3_hmfc/lib')/name for name in
-              ('libfic1_seven_controller.so', 'libfic1_seven_hardware.so', 'libfic1_seven_contact.so')]
+              ('libfic1_controller.so', 'libfic1_hardware.so', 'libfic1_contact.so')]
     provenance = {'sha256': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)},
                   'comparison': 'paired Gazebo physics steps', 'external_reference': None}
     (args.run.parent/'sphere_provenance.json').write_text(json.dumps(provenance, indent=2)+'\n')

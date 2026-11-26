@@ -1,0 +1,49 @@
+# Shared FR3 planar contact. Initial angles and case metadata come from MATLAB.
+launch:
+  gui: false
+  contact: true
+scene:
+  sphere_initial_x_m: 0.45
+  scenario: fr3_20deg
+  q_initial_rad: [0.0, 0.37636433053379836, 0.0, -2.1381269133226724, 0.0, 1.5707963267948966, 0.0]
+  physics_step: 0.00005
+  control_rate: 1000
+  stiffness: 1000000.0
+  damping: 1000.0
+  plane_z: 0.2
+  initial_preload: 9.98
+controller:
+  duration_s: 36.0
+  motion_kp: 25.0
+  motion_kv: 22.0
+  desired_force: 10.0
+  reference_x_m: 0.55
+  travel_m: 0.20
+  iac1: false
+  fic2a3: false
+  force_gain: 0.0
+  ac1e2_gain: 0.0
+  initial_angle_deg: -20.0
+  stationary_reference: false
+  adaptation_gain: 0.2
+  startup_s: 1.0
+  stationary_x_m: 0.45
+  calibration_perturbation_s: 2.0
+  posture_kp: 100.0
+  posture_kv: 20.0
+  min_task_singular_value: 0.02
+  activation_speed_rad_s: 0.05
+  contact_loss_clearance_m: 0.002
+  max_sample_period_s: 0.0021
+  max_snapshot_age_s: 0.0011
+  torque_rate_Nm_s: 1000.0
+  # Vectors are ordered from joint 1 to joint 7.
+  effort_limits_Nm: [87.0, 87.0, 87.0, 87.0, 12.0, 12.0, 12.0]
+  speed_limits_rad_s: [2.62, 2.62, 2.62, 2.62, 5.26, 4.18, 5.26]
+  position_lower_rad: [-2.9007, -1.8361, -2.9007, -3.077, -2.8763, 0.4398, -3.0508]
+  position_upper_rad: [2.9007, 1.8361, 2.9007, -0.1169, 2.8763, 4.6216, 3.0508]
+  surface_origin_x_m: 0.45
+  surface_reference_m: 0.10
+  pitch_reference_rad: -1.5707963267948966
+  pitch_kp: 25.0
+  pitch_kv: 22.0
