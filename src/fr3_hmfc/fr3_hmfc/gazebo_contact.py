@@ -66,7 +66,20 @@ def sphere_initial_pose(robot, q0, tool, scene, initial_force):
     raise ValueError('Spherical tool initial inverse kinematics did not converge')
 
 
+INTRINSIC_OPTIONS = {
+    'intrinsic_setpoint_m': float, 'intrinsic_kick_m': float, 'intrinsic_activation_s': float,
+    'intrinsic_initial_position_error_m': float, 'duration_s': float,
+    'intrinsic_sector_deg': float, 'ac2e2_gain': float, 'adaptation_gain': float,
+    'intrinsic_update': str,
+    'force_noise_std_N': float, 'force_delay_samples': int, 'force_noise_seed': int,
+}
+
+
 def setup(context, scene, tuning, hardware):
+    intrinsic_mode = tuning.get('intrinsic_mode')
+    if intrinsic_mode:
+        tuning = tuning | {key: convert(LaunchConfiguration(key).perform(context))
+                           for key, convert in INTRINSIC_OPTIONS.items()}
     iac1 = LaunchConfiguration('iac1').perform(context).lower() == 'true'
     kf = float(LaunchConfiguration('force_gain').perform(context))
     ac_gain_arg = LaunchConfiguration('ac1e2_gain').perform(context)
@@ -83,14 +96,14 @@ def setup(context, scene, tuning, hardware):
         raise ValueError('initial_angle_deg must be in [-20.5, 20.5]')
     if (ac_gain > 0 and (iac1 or kf == 0)) or (fic2a3 and (iac1 or kf > 0)):
         raise ValueError('Select one controller mode')
-    prefix = ('fic2a3' if fic2a3 else 'ac1e2' if ac_gain > 0 else
+    prefix = intrinsic_mode or ('fic2a3' if fic2a3 else 'ac1e2' if ac_gain > 0 else
               ('iac1e2' if kf > 0 else 'iac1') if iac1 else 'fic1')
-    if (iac1 or fic2a3 or kf > 0 or stationary) and (hardware or not contact):
+    if (intrinsic_mode or iac1 or fic2a3 or kf > 0 or stationary) and (hardware or not contact):
         raise ValueError(f'{prefix.upper()} requires spherical-tool contact in Gazebo')
     output_dir = LaunchConfiguration('output_dir').perform(context)
     case = f'{prefix}_fr3_{abs(initial_angle):g}deg'
     output = Path(output_dir or Path.cwd() / 'results' / case / 'gazebo').resolve()
-    if kf > 0 and (output / f'{prefix}_controller.csv').exists():
+    if (intrinsic_mode or kf > 0) and (output / f'{prefix}_controller.csv').exists():
         raise ValueError(f'{output} already contains a run; choose a fresh output_dir')
     controller = f'{prefix}_controller'
     output.mkdir(parents=True, exist_ok=True)
@@ -143,7 +156,7 @@ def setup(context, scene, tuning, hardware):
         for key in ('tcp_z', 'mass', 'com_z', 'ixx', 'izz'):
             ET.SubElement(interface, 'param', name=f'tool_{key}').text = str(tool[key])
         ET.SubElement(interface, 'param', name='initial_normal_force').text = str(initial_force)
-        if kf > 0:
+        if intrinsic_mode or kf > 0:
             ET.SubElement(interface, 'param', name='seed_force_from_preload').text = 'true'
 
     for i, angle in enumerate(q0, start=1):
@@ -181,6 +194,8 @@ def setup(context, scene, tuning, hardware):
     ET.SubElement(plugin, 'contact_enabled').text = str(contact).lower()
     ET.SubElement(plugin, 'tool_tcp_z').text = str(tool['tcp_z'])
     ET.SubElement(plugin, 'sphere_radius').text = str(tool['radius'])
+    if intrinsic_mode:
+        ET.SubElement(plugin, 'log_sliding_distance').text = 'true'
     for key in ('plane_z', 'stiffness', 'damping'):
         ET.SubElement(plugin, key).text = str(scene[key])
     ET.SubElement(plugin, 'output_file').text = str(output / f'{prefix}_contact.csv')
@@ -214,6 +229,9 @@ def setup(context, scene, tuning, hardware):
     if kf > 0:
         metadata.update(initial_angle_deg=initial_angle if iac1 or ac_gain > 0 else 0,
                         stationary_reference=stationary)
+    if intrinsic_mode:
+        metadata.update({key: tuning[key] for key in INTRINSIC_OPTIONS})
+        metadata.update(controller=intrinsic_mode, initial_angle_deg=initial_angle)
     if ac_gain > 0:
         metadata['ac1e2_gain'] = ac_gain
     (output / f'{prefix}_run_config.json').write_text(json.dumps(metadata, indent=2))
@@ -239,11 +257,16 @@ def launch_description(case):
     profile = load_config(case)
     hardware = case == 'cartesian-fic1-hardware'
     scene = common['scene'] | profile.get('scene', {})
-    tuning = common['controller'] | profile.get('controller', {})
+    settings = profile.get('controller', {})
+    intrinsic = (load_config('cartesian-intrinsic-sphere')['controller']
+                 if 'intrinsic_mode' in settings else {})
+    tuning = common['controller'] | intrinsic | settings
     options = common['launch'] | profile['launch'] | {
         key: tuning[key] for key in ('iac1', 'fic2a3', 'force_gain', 'ac1e2_gain',
                                      'initial_angle_deg', 'stationary_reference')
     }
+    if intrinsic:
+        options.update({key: tuning[key] for key in INTRINSIC_OPTIONS})
     if hardware:
         options.pop('gui')
     else:

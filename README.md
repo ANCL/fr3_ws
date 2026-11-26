@@ -57,6 +57,9 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | FIC1 with direct force feedback | `cartesian-fic1-sphere-force-feedback.launch.py` | [Paired experiment](docs/reports/ac1e2-iac1e2-comparison.md) |
 | FIC2A3 | `cartesian-fic2a3-sphere.launch.py` | [Intrinsic position and pitch](docs/reports/fic2a3-fr3-20deg.md) |
 | IAC1 | `cartesian-iac1-sphere.launch.py` | [Normal estimation at −20°](docs/reports/iac1-fr3-20deg.md) |
+| AC2E2 | `cartesian-ac2e2-sphere.launch.py` | [Intrinsic reference and projected motion-error update](docs/reports/ac2e2-fr3.md) |
+| IAC2E2 | `cartesian-iac2e2-sphere.launch.py` | [Intrinsic reference and momentum correction](docs/reports/iac2e2-fr3.md) |
+| FIC2 | `cartesian-fic2-sphere.launch.py` | [Full-information reference and paired results](docs/reports/ac2e2-iac2e2-comparison.md) |
 | AC1E2 | `cartesian-ac1e2-sphere.launch.py` | [Tracking at 0° and −20°](docs/reports/ac1e2-fr3.md) |
 | IAC1E2 tracking | `cartesian-iac1e2-sphere.launch.py` | [Tracking at 0° and −20°](docs/reports/iac1e2-fr3-20deg.md) |
 | IAC1E2 exp020 stationary force regulation | `cartesian-iac1e2-exp020-regulation.launch.py` | [Force regulation](docs/reports/iac1e2-exp020-regulation.md) · [Friction and disturbance](docs/reports/iac1e2-exp020-friction.md) |
@@ -65,6 +68,8 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | exp020 scene preview and template | `fr3_exp020_template.launch.py` | [Model and template reuse](docs/reports/iac1-tracking-exp020-model.md) |
 
 ## Simulation results
+
+AC2E2 and IAC2E2 use the same FIC2 preparation and force loop. The 15° and 100 mm tracking case records 16 s. [Paired Gazebo results](docs/reports/ac2e2-iac2e2-comparison.md)
 
 The case guides link to run data, acceptance checks, plots and replays. The comparative reports provide the numerical results and acceptance thresholds for each reference model. [Paired AC1E2 and IAC1E2 results](docs/reports/ac1e2-iac1e2-comparison.md) · [IAC1E2 Gazebo and planar MATLAB ODE](docs/reports/iac1e2-gazebo-matlab.md)
 

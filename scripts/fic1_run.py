@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one isolated Gazebo contact experiment and stop its processes."""
 import argparse
+import csv
 import json
 import math
 import os
@@ -10,6 +11,24 @@ import subprocess
 import time
 
 import psutil
+
+
+INITIAL_JOINT_TOLERANCE_RAD = 1e-4
+
+
+def initial_pose_error(output, prefix):
+    config = json.loads((output / f'{prefix}_run_config.json').read_text())
+    with (output / f'{prefix}_controller.csv').open() as stream:
+        first = next(csv.DictReader(stream))
+    return max(abs(float(first[f'q{i}'])-q) for i, q in enumerate(config['q_initial'], 1))
+
+
+def last_sample_time(path):
+    with path.open('rb') as stream:
+        stream.seek(max(0, stream.seek(0, os.SEEK_END)-4096))
+        data = stream.read()
+    # A contact logger can be flushing the next CSV row during this check.
+    return float(data.split(b'\n')[-2].split(b',', 1)[0])
 
 
 def main():
@@ -31,6 +50,18 @@ def main():
     controller.add_argument('--ac1e2', action='store_true', help='Run AC1E2 with the spherical tool')
     controller.add_argument('--fic1-force-feedback', action='store_true', help='Run FIC1 with direct force feedback and the spherical tool')
     controller.add_argument('--fic2a3', action='store_true', help='Run FIC2A3 with the spherical tool')
+    for mode in ('ac2e2', 'iac2e2', 'fic2'):
+        controller.add_argument(f'--{mode}', action='store_true', help=f'Run {mode.upper()} with an intrinsic reference')
+    intrinsic_options = {
+        'intrinsic_setpoint_m': float, 'intrinsic_kick_m': float, 'intrinsic_activation_s': float,
+        'intrinsic_initial_position_error_m': float, 'duration_s': float,
+        'intrinsic_sector_deg': float, 'ac2e2_gain': float, 'adaptation_gain': float,
+        'intrinsic_update': str,
+        'force_noise_std_N': float, 'force_delay_samples': int, 'force_noise_seed': int,
+    }
+    for name, convert in intrinsic_options.items():
+        parser.add_argument(f'--{name.replace("_", "-")}', type=convert)
+    parser.add_argument('--force-gain', type=float)
     parser.add_argument('--initial-angle-deg', type=float)
     parser.add_argument('--ac1e2-gain', type=float)
     parser.add_argument('--stationary-reference', action='store_true', help='Use the initial TCP position as a fixed reference for local calibration')
@@ -44,8 +75,16 @@ def main():
     if (args.friction_mu or args.tangent_disturbance) and not args.iac1e2_exp020_regulation:
         parser.error('Friction and disturbance require --iac1e2-exp020-regulation')
     prefix = 'tracking' if args.iac1e2_exp020_tracking else 'regulation' if args.iac1e2_exp020_regulation else 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
-    if (args.initial_angle_deg is not None or args.stationary_reference) and not (args.ac1e2 or args.iac1e2):
-        parser.error('Initial angle and stationary reference require AC1E2 or IAC1E2')
+    intrinsic = next((mode for mode in ('ac2e2', 'iac2e2', 'fic2') if getattr(args, mode)), None)
+    prefix = intrinsic or prefix
+    if args.initial_angle_deg is not None and not (intrinsic or args.ac1e2 or args.iac1e2):
+        parser.error('Initial angle requires an estimator case or FIC2 sensitivity probe')
+    if args.stationary_reference and not (args.ac1e2 or args.iac1e2):
+        parser.error('Stationary reference requires AC1E2 or IAC1E2')
+    intrinsic_overrides = [f'{name}:={getattr(args, name)}'
+                           for name in (*intrinsic_options, 'force_gain') if getattr(args, name) is not None]
+    if intrinsic_overrides and not intrinsic:
+        parser.error('Intrinsic settings require AC2E2, IAC2E2 or FIC2')
     if args.ac1e2_gain is not None and not args.ac1e2:
         parser.error('--ac1e2-gain requires --ac1e2')
     if args.ac1e2_gain is not None and (not math.isfinite(args.ac1e2_gain) or args.ac1e2_gain <= 0):
@@ -56,7 +95,7 @@ def main():
         parser.error('Tracking options require --iac1e2-exp020-tracking')
     from fr3_hmfc.controller_config import load_config
 
-    extra = []
+    extra = intrinsic_overrides
     if args.iac1e2_exp020_tracking:
         launch = 'cartesian-iac1e2-exp020-tracking'
         default = 'results/iac1_tracking_exp020/tracking'
@@ -83,7 +122,8 @@ def main():
         if not default:
             base = load_config('cartesian-fic1-contact')['controller']
             angle = (args.initial_angle_deg if args.initial_angle_deg is not None else
-                     profile['controller'].get('initial_angle_deg', base['initial_angle_deg']))
+                     profile['controller'].get('initial_angle_deg',
+                                               0.0 if intrinsic else base['initial_angle_deg']))
             default = f'results/{prefix}_fr3_{abs(angle):g}deg/gazebo'
 
     if args.physics_step is not None:
@@ -119,6 +159,17 @@ def main():
                 if time.monotonic() > deadline:
                     raise TimeoutError(f'{prefix.upper()} did not finish: inspect {log_path}')
                 time.sleep(0.5)
+            if intrinsic:
+                end = last_sample_time(output / f'{prefix}_controller.csv')
+                contact_log = output / f'{prefix}_contact.csv'
+                settle_deadline = time.monotonic()+15
+                while last_sample_time(contact_log) < end:
+                    if process.poll() is not None or time.monotonic() > settle_deadline:
+                        raise RuntimeError(f'Contact log does not cover the last controller sample: {output}')
+                    time.sleep(0.25)
+                error = initial_pose_error(output, prefix)
+                if error > INITIAL_JOINT_TOLERANCE_RAD:
+                    raise RuntimeError(f'Initial pose error {error:g} rad exceeds tolerance: {output}')
             print(f'Completed Gazebo run: {output}')
         finally:
             if process.poll() is None:

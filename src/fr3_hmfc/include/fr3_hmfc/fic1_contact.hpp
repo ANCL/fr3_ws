@@ -19,14 +19,21 @@ struct ContactParameters {
   double posture_kp, posture_kv, min_task_singular_value;
   double surface_origin_x, surface_reference, pitch_reference, pitch_kp, pitch_kv;
 };
+struct IntrinsicReference {
+  Eigen::Vector2d anchor;
+  CartesianReference reference;
+  Iac1Estimator* estimator = nullptr;
+};
+
 struct ContactOutput {
   V7 raw, gravity, u;
   V7 tangent_basis = V7::Zero();
-  V7 coriolis;
+  V7 coriolis, momentum_row;
   Eigen::Vector3d p, v;
   Eigen::Vector2d pd, vd, force_input;
   M7 mass, a;
   double sigma, force_command;
+  double tangent_gain = 0, force_slope = 0, bd = 0;
   double pitch = 0, pitch_velocity = 0;
 };
 inline ContactOutput contact_control(const franka_hardware::Model& model,
@@ -34,7 +41,8 @@ inline ContactOutput contact_control(const franka_hardware::Model& model,
     double initial_force = 0, double normal_position = 0.2,
     Iac1Estimator* estimator = nullptr, double dt = 0, bool fic2a3 = false,
     double force_correction = 0, double initial_angle = Iac1Estimator::initial_angle,
-    double force_angle = 0, bool stationary_reference = false) {
+    double force_angle = 0, bool stationary_reference = false,
+    const IntrinsicReference* intrinsic = nullptr) {
   const V7 q = Eigen::Map<const V7>(state.q.data());
   const V7 dq = Eigen::Map<const V7>(state.dq.data());
   if (!q.allFinite() || !dq.allFinite() || !std::isfinite(t))
@@ -92,6 +100,30 @@ inline ContactOutput contact_control(const franka_hardware::Model& model,
   o.sigma = svd.singularValues()[6];
   if (o.sigma < parameters.min_task_singular_value) throw std::runtime_error("task mapping near singularity");
   const auto mapping = o.a.partialPivLu();
+  if (intrinsic) {
+    const Eigen::Matrix<double, 2, 7> jacobian = o.a.topRows<2>();
+    const Eigen::Matrix<double, 7, 2> mobility_columns = o.mass.ldlt().solve(jacobian.transpose());
+    const Eigen::Matrix2d mobility = jacobian * mobility_columns;
+    const Eigen::Matrix2d inertia = mobility.inverse();
+    o.momentum_row = jacobian.transpose() * inertia.col(0);
+    o.tangent_basis = mobility_columns * inertia.col(0);
+    if (intrinsic->estimator) {
+      intrinsic->estimator->sample(o.momentum_row, dq, dt, force_angle);
+      force_angle = intrinsic->estimator->bar_theta;
+    }
+    const auto& command = intrinsic->reference;
+    const Eigen::Vector2d tangent(std::cos(force_angle), std::sin(force_angle));
+    o.pd = intrinsic->anchor + tangent*command.travel;
+    o.vd = tangent*command.velocity;
+    o.bd = command.acceleration + motion.kv*command.velocity + motion.kp*command.travel;
+    o.u.head<2>() = startup*(tangent*o.bd - motion.kv*Eigen::Vector2d(o.v.x(),o.v.z()) -
+        motion.kp*(Eigen::Vector2d(o.p.x(),o.p.z())-intrinsic->anchor));
+    const double coupling = tangent.dot(inertia*Eigen::Vector2d(-tangent.y(), tangent.x()));
+    const double mass = tangent.dot(inertia*tangent);
+    const double ratio = coupling/mass;
+    o.tangent_gain = fd/mass + ratio*o.bd;
+    o.force_slope = fd*ratio - o.bd*inertia.determinant()/mass;
+  }
   const double active_force = startup*(fd + force_correction);
   o.force_command = (1-startup)*initial_force + active_force;
   if (estimator) {

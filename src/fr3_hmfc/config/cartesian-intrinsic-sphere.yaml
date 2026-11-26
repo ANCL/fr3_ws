@@ -1,0 +1,17 @@
+controller:
+  duration_s: 8.0
+  motion_kp: 100.0
+  motion_kv: 22.0
+  force_gain: 2.0
+  initial_angle_deg: 0.0
+  intrinsic_setpoint_m: 0.0
+  intrinsic_activation_s: 5.0
+  intrinsic_kick_m: 0.0
+  intrinsic_initial_position_error_m: 0.0
+  intrinsic_sector_deg: 3.0
+  intrinsic_update: motion
+  ac2e2_gain: 3.985
+  adaptation_gain: 0.2
+  force_noise_std_N: 0.0
+  force_delay_samples: 0
+  force_noise_seed: 1
