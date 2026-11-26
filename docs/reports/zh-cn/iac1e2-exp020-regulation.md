@@ -41,6 +41,8 @@ python3 scripts/iac1e2_exp020_regulation_report.py "$run_root/50us" --half "$run
 
 这是 exp020 实机几何下的静止调节工况。独立的姿态与横向控制用于保持工具垂直，试验从预载接触开始，力反馈读数使用竖直分量。接触建立、力跟踪与角度轨迹的对照依据本工况的记录。
 
+`held_joint` 使用 1–7 的关节编号。控制器先按 ROS 整数类型校验编号，再转换为内部下标。默认工况保持关节 1。
+
 [控制器](../../../src/fr3_hmfc/src/cartesian-iac1e2-exp020-regulation-controller.cpp) · [启动与载荷计算](../../../src/fr3_hmfc/launch/cartesian-iac1e2-exp020-regulation.launch.py) · [核查和绘图脚本](../../../scripts/iac1e2_exp020_regulation_report.py)
 
 ## 验证结果
@@ -60,6 +62,8 @@ python3 scripts/iac1e2_exp020_regulation_report.py "$run_root/50us" --half "$run
 | 杆部最小间隙（mm） | 7.50 | 7.50 |
 
 两档在 2 s 之后的球面反力最大差为 $4.23\times10^{-8}$ N。这些误差反映采用同一标称接触与动力学参数的仿真。实机力精度取决于载荷、端头柔顺性、外力估计和台面法向的标定。
+
+修正关节编号校验后，默认 50 µs 步长回归通过。静止调节完成 12 s，末 2 s 球面反力最大误差为 $4.15\times10^{-8}$ N。摩擦系数 0.5、扰动幅值 1.5 N 的工况也通过验收，扰动窗口内最大力误差为 0.0983 N。[静止调节验收](../../../results/controller_compliance_50us/regulation_nominal/regulation_validation.json) · [摩擦扰动验收](../../../results/controller_compliance_50us/regulation_friction/friction_validation.json)
 
 | 文件 | 记录 |
 | --- | --- |

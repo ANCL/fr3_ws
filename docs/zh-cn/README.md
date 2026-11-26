@@ -49,7 +49,7 @@ git submodule update --init -- src/contact-control-franka
 
 ## 仿真文档
 
-加载工作空间环境后，使用 `ros2 launch fr3_hmfc <启动文件>` 启动。标准轨迹工况记录 36 s，exp020 静止调节记录 12 s，共用控制器跟踪记录寻面过程和接触确认后的 12 s。
+加载工作空间环境后，使用 `ros2 launch fr3_hmfc <启动文件>` 启动。FIC2、AC2E2 和 IAC2E2 的默认工况记录 8 s，其余标准轨迹工况记录 36 s。exp020 静止调节记录 12 s，共用控制器跟踪记录寻面过程和接触确认后的 12 s。
 
 | 工况 | 启动文件 | 指南 |
 | --- | --- | --- |
@@ -70,6 +70,8 @@ git submodule update --init -- src/contact-control-franka
 ## 仿真结果
 
 AC2E2 和 IAC2E2 共用 FIC2 准备段和力环。15° 与 100 mm 跟踪工况记录 16 s。 [Gazebo 配对试验](../reports/zh-cn/ac2e2-iac2e2-comparison.md)
+
+FIC2、AC2E2、IAC2E2、exp020 无摩擦调节与摩擦扰动调节，以及 exp020 的零位移与正 X 向 10 mm 跟踪，均通过默认 50 µs 步长的回归验收。[回归结果](../../results/controller_compliance_50us/)
 
 各工况指南链接原始数据、验收指标、曲线和回放。对照报告给出相应参考模型的数值结果与验收阈值。 [AC1E2 与 IAC1E2 配对结果](../reports/zh-cn/ac1e2-iac1e2-comparison.md) · [IAC1E2 Gazebo 与 MATLAB 平面 ODE 对照](../reports/zh-cn/iac1e2-gazebo-matlab.md)
 

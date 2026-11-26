@@ -49,7 +49,7 @@ git submodule update --init -- src/contact-control-franka
 
 ## Simulation guides
 
-Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the workspace. The standard tracking cases record 36 s. Exp020 regulation records 12 s, and exp020 shared tracking records the approach plus 12 s after contact confirmation.
+Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the workspace. The default FIC2, AC2E2 and IAC2E2 cases record 8 s. The other standard tracking cases record 36 s. Exp020 regulation records 12 s, and exp020 shared tracking records the approach plus 12 s after contact confirmation.
 
 | Case | Launch file | Guide |
 | --- | --- | --- |
@@ -70,6 +70,8 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 ## Simulation results
 
 AC2E2 and IAC2E2 use the same FIC2 preparation and force loop. The 15° and 100 mm tracking case records 16 s. [Paired Gazebo results](docs/reports/ac2e2-iac2e2-comparison.md)
+
+The default 50 µs regression passed for FIC2, AC2E2 and IAC2E2, for nominal and disturbed exp020 regulation, and for exp020 tracking with stationary and 10 mm X references. [Regression outputs](results/controller_compliance_50us/)
 
 The case guides link to run data, acceptance checks, plots and replays. The comparative reports provide the numerical results and acceptance thresholds for each reference model. [Paired AC1E2 and IAC1E2 results](docs/reports/ac1e2-iac1e2-comparison.md) · [IAC1E2 Gazebo and planar MATLAB ODE](docs/reports/iac1e2-gazebo-matlab.md)
 
