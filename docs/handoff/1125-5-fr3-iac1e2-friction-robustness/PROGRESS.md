@@ -5,4 +5,4 @@
 - 1.5 N 扰动下，μ = 0 触发力、姿态或状态联合保护，μ = 0.2 达到有效角限值。两组的提前停止记录保留。μ = 0.5 完成 50/25 μs 两档，法向力最大差约 (1.14\times10^{-5}) N。
 - 根据强扰动结果补跑 0.2 N。三组均完成 12 s，非零摩擦两组满足全部验收集合，无摩擦组超过姿态门限。
 - 构建、接触模型记录及报告核查通过，原零位移数据用现有报告脚本回归通过。
-- [中文报告](../../reports/zh-cn/iac1e2-020-friction.md) · [英文报告](../../reports/iac1e2-020-friction.md)。原始记录与曲线保留于 `results/iac1_tracking_020/friction/`。
+- [中文报告](../../reports/zh-cn/iac1e2-exp020-friction.md) · [英文报告](../../reports/iac1e2-exp020-friction.md)。原始记录与曲线保留于 `results/iac1_tracking_020/friction/`。

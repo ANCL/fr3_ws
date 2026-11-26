@@ -173,7 +173,7 @@ class Iac1e2RegulationController : public controller_interface::ControllerInterf
       estimator_.sample(mass*tangent,dq,first_ ? 0 : dt,nominal_angle_);
       const double theta = estimator_.bar_theta;
       if (!std::isfinite(theta) || std::abs(theta)>max_effective_angle_)
-        throw std::runtime_error("Effective angle outside the 020 limit");
+        throw std::runtime_error("Effective angle outside the exp020 limit");
       const double fd = preload_ + (desired_-preload_)*smooth(t/ramp_);
       const double uf = std::clamp(fd+kf_*(fd-fm),0.0,max_force_command_);
       const V7 raw = coriolis + mass*mapping.solve(u-bias)

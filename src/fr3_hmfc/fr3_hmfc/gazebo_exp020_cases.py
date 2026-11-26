@@ -1,10 +1,10 @@
-"""Run the recorded 020 pose or its stationary IAC1E2 regulation experiment."""
+"""Run the recorded exp020 pose or its stationary IAC1E2 regulation experiment."""
 import json
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from fr3_hmfc.controller_config import load_config, write_controller_config
-from fr3_hmfc.gazebo_020 import CONTROLLER_FILE, create_scene
+from fr3_hmfc.gazebo_exp020 import CONTROLLER_FILE, create_scene
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -14,11 +14,11 @@ def setup(context, profile):
     config = Path(get_package_share_directory('fr3_hmfc')) / 'config'
     regulation = LaunchConfiguration('regulation').perform(context) == 'true'
     default_output = (profile['launch']['output_dir'] if regulation else
-                      'results/iac1_tracking_020/model')
+                      'results/iac1_tracking_exp020/model')
     output = Path(LaunchConfiguration('output_dir').perform(context) or default_output).resolve()
     gui = LaunchConfiguration('gui').perform(context) == 'true'
     params = (profile['scene'] | profile['controller'] if regulation else
-              json.loads((config / 'iac1_tracking_020_initial.json').read_text()))
+              json.loads((config / 'iac1_tracking_exp020_initial.json').read_text()))
     for argument, key in (('friction_mu', 'friction_mu'), ('tangent_disturbance', 'tangent_disturbance_N')):
         override = LaunchConfiguration(argument).perform(context)
         params[key] = float(override) if override else params.get(key, 0.0)
@@ -53,7 +53,7 @@ def setup(context, profile):
 
 
 def launch_description(regulation_default):
-    profile = load_config('cartesian-iac1e2-020-regulation')
+    profile = load_config('cartesian-iac1e2-exp020-regulation')
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value=str(profile['launch']['gui']).lower(), choices=['true', 'false']),
         DeclareLaunchArgument('regulation', default_value=str(regulation_default).lower(), choices=['true', 'false']),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify 020 zero-displacement regulation and draw LaTeX-labeled curves."""
+"""Verify exp020 zero-displacement regulation and draw LaTeX-labeled curves."""
 import argparse
 import json
 from pathlib import Path

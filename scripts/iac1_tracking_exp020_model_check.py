@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the generated 020 Gazebo model, frames and initial clearances."""
+"""Verify the generated exp020 Gazebo model, frames and initial clearances."""
 import argparse
 import json
 from pathlib import Path
@@ -28,14 +28,14 @@ def clearance(link, pose, table_z):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', type=Path, help='output_dir from iac1_tracking_020.launch.py')
+    parser.add_argument('output', type=Path, help='output_dir from iac1_tracking_exp020.launch.py')
     args = parser.parse_args()
     output = args.output
-    robot_file = output / 'fr3_iac1_tracking_020.urdf'
+    robot_file = output / 'fr3_iac1_tracking_exp020.urdf'
     robot = ET.parse(robot_file).getroot()
-    world = ET.parse(output / 'iac1_tracking_020.world.sdf').getroot()
+    world = ET.parse(output / 'iac1_tracking_exp020.world.sdf').getroot()
     initial = json.loads((Path(__file__).resolve().parents[1] /
-                          'src/fr3_hmfc/config/iac1_tracking_020_initial.json').read_text())
+                          'src/fr3_hmfc/config/iac1_tracking_exp020_initial.json').read_text())
     names = [f'fr3_joint{i}' for i in range(1, 8)]
     assert [j.get('name') for j in robot.findall("joint[@type='revolute']")] == names
     control = robot.find('ros2_control')
@@ -45,15 +45,15 @@ def main():
     np.testing.assert_array_equal(list(angles.values()), initial['q_initial_rad'])
     frames = poses(robot, angles)
     flange = frames['fr3_link8']
-    software_ee = frames['fr3_020_software_ee']
-    ball = frames['fr3_020_sphere_center']
+    software_ee = frames['fr3_exp020_software_ee']
+    ball = frames['fr3_exp020_sphere_center']
     for target, offset in [(software_ee, 0.1034), (ball, 0.2355)]:
         np.testing.assert_allclose((np.linalg.inv(flange) @ target)[:3, 3], [0, 0, offset],
                                    atol=1e-12)
     np.testing.assert_allclose(software_ee[[0, 2], 3], [0.5530245900154114, 0.3065281510353088],
                                atol=1e-6, rtol=0)
 
-    table = world.find(".//model[@name='tracking_020_table']")
+    table = world.find(".//model[@name='tracking_exp020_table']")
     assert table.findtext('static') == 'true'
     table_pose = np.fromstring(table.findtext('pose'), sep=' ')
     np.testing.assert_array_equal(table_pose[3:], [0, 0, 0])
@@ -65,11 +65,11 @@ def main():
     assert world.findtext('world/physics/max_step_size') == '0.00005'
 
     gaps = {link.get('name'): clearance(link, frames[link.get('name')], table_z)
-            for link in robot.findall('link') if link.get('name').startswith('fr3_020_')
+            for link in robot.findall('link') if link.get('name').startswith('fr3_exp020_')
             and link.find('collision') is not None}
     for name, value in gaps.items():
         assert value > 0, (name, value)
-    gap = gaps['fr3_020_sphere_center']
+    gap = gaps['fr3_exp020_sphere_center']
     assert min(gaps.values()) == gap
     np.testing.assert_allclose(gap, 0.00213912, atol=1e-7, rtol=0)
 
@@ -80,7 +80,7 @@ def main():
     for kind in ('visual', 'collision'):
         spheres = sdf.findall(f'.//{kind}/geometry/sphere/radius')
         assert len(spheres) == 1 and float(spheres[0].text) == 0.0075
-    (output / 'fr3_iac1_tracking_020_converted.sdf').write_text(converted.stdout)
+    (output / 'fr3_iac1_tracking_exp020_converted.sdf').write_text(converted.stdout)
     report = {
         'passed': True,
         'table_z_m': table_z,

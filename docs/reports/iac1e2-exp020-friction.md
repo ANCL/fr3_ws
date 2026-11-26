@@ -1,8 +1,8 @@
-# FR3 020 IAC1E2 friction robustness at zero tangential displacement
+# FR3 exp020 IAC1E2 friction robustness at zero tangential displacement
 
-[English](iac1e2-020-friction.md) | [简体中文](zh-cn/iac1e2-020-friction.md)
+[English](iac1e2-exp020-friction.md) | [简体中文](zh-cn/iac1e2-exp020-friction.md)
 
-This study builds on [020 zero-displacement force regulation](iac1e2-020-regulation.md) and compares three friction settings under matched tangential disturbances. The software EE's X/Y reference, tool orientation reference, **4 N** normal force target, and **0°** initial effective angle are identical. The disturbance excites measurable shear so the runs can reveal how friction affects normal force and angle estimation.
+This study builds on [exp020 zero-displacement force regulation](iac1e2-exp020-regulation.md) and compares three friction settings under matched tangential disturbances. The software EE's X/Y reference, tool orientation reference, **4 N** normal force target, and **0°** initial effective angle are identical. The disturbance excites measurable shear so the runs can reveal how friction affects normal force and angle estimation.
 
 ## Quick start
 
@@ -10,7 +10,7 @@ Run from the built experiment worktree. Gazebo remains open after the 12 s recor
 
 ```bash
 source scripts/simulation_env.sh
-ros2 launch fr3_hmfc cartesian-iac1e2-020-regulation.launch.py gui:=true friction_mu:=0.5 tangent_disturbance:=1.5 output_dir:="$PWD/results/iac1_tracking_020/friction_gui_$(date +%Y%m%d_%H%M%S)"
+ros2 launch fr3_hmfc cartesian-iac1e2-exp020-regulation.launch.py gui:=true friction_mu:=0.5 tangent_disturbance:=1.5 output_dir:="$PWD/results/iac1_tracking_exp020/friction_gui_$(date +%Y%m%d_%H%M%S)"
 ```
 
 ## Headless runs and plots
@@ -18,12 +18,12 @@ ros2 launch fr3_hmfc cartesian-iac1e2-020-regulation.launch.py gui:=true frictio
 The three main runs use a 50 μs physics step and the refinement uses 25 μs. The controller and logging intervals are both 1 ms. Specify disturbance magnitude in N.
 
 ```bash
-root="$PWD/results/iac1_tracking_020/friction_repeat_$(date +%Y%m%d_%H%M%S)"
-python3 scripts/fic1_run.py --iac1e2-020-regulation --friction-mu 0   --tangent-disturbance 1.5 --output "$root/mu00"
-python3 scripts/fic1_run.py --iac1e2-020-regulation --friction-mu 0.2 --tangent-disturbance 1.5 --output "$root/mu02"
-python3 scripts/fic1_run.py --iac1e2-020-regulation --friction-mu 0.5 --tangent-disturbance 1.5 --output "$root/mu05"
-python3 scripts/fic1_run.py --iac1e2-020-regulation --friction-mu 0.5 --tangent-disturbance 1.5 --physics-step 0.000025 --output "$root/mu05_half"
-python3 scripts/iac1e2_020_friction_report.py "$root"
+root="$PWD/results/iac1_tracking_exp020/friction_repeat_$(date +%Y%m%d_%H%M%S)"
+python3 scripts/fic1_run.py --iac1e2-exp020-regulation --friction-mu 0   --tangent-disturbance 1.5 --output "$root/mu00"
+python3 scripts/fic1_run.py --iac1e2-exp020-regulation --friction-mu 0.2 --tangent-disturbance 1.5 --output "$root/mu02"
+python3 scripts/fic1_run.py --iac1e2-exp020-regulation --friction-mu 0.5 --tangent-disturbance 1.5 --output "$root/mu05"
+python3 scripts/fic1_run.py --iac1e2-exp020-regulation --friction-mu 0.5 --tangent-disturbance 1.5 --physics-step 0.000025 --output "$root/mu05_half"
+python3 scripts/iac1e2_exp020_friction_report.py "$root"
 ```
 
 ## Contact and controller
@@ -33,13 +33,13 @@ python3 scripts/iac1e2_020_friction_report.py "$root"
 - Apply a **1.5 N** peak disturbance at the sphere center along base (+X) at simulation time **3–5 s**, and along (-X) at **7–9 s**. Each pulse uses 0.25 s smooth loading and unloading. The disturbance profile is identical across cases.
 - The controller and gains come from zero-displacement regulation. The estimated signed vertical force supplies feedback. The contact plugin separately logs the normal reaction, both friction components, disturbance, peak friction utilization per log interval, and slip time. Friction coefficients **0, 0.2, and 0.5** and tangential stiffness are simulation settings. Hardware friction and payload remain to be calibrated.
 
-[Contact model](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp) · [Launch entry point](../../src/fr3_hmfc/launch/cartesian-iac1e2-020-regulation.launch.py) · [Analysis and plotting](../../scripts/iac1e2_020_friction_report.py)
+[Contact model](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp) · [Launch entry point](../../src/fr3_hmfc/launch/cartesian-iac1e2-exp020-regulation.launch.py) · [Analysis and plotting](../../scripts/iac1e2_exp020_friction_report.py)
 
 ## Validation and results
 
 The checker verifies the matched disturbance history, continuous contact, constant tangential references, and the Coulomb bound. It reports normal force errors during and after excitation, tangential drift, tool tilt, effective angle, and torque limiting. The refinement is aligned to the main run in simulation time.
 
-The limits are 0.4 N for normal force error during excitation and 0.1 N after unloading from 11 s. The run must maintain contact, stay within 5 mm of the tangential reference and 0.25° of vertical, respect the 020 effective-angle limit of 25°, and avoid torque limiting.
+The limits are 0.4 N for normal force error during excitation and 0.1 N after unloading from 11 s. The run must maintain contact, stay within 5 mm of the tangential reference and 0.25° of vertical, respect the exp020 effective-angle limit of 25°, and avoid torque limiting.
 
 ### 1.5 N disturbance
 

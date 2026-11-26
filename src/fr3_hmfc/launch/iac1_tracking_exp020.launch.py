@@ -1,4 +1,4 @@
-from fr3_hmfc.gazebo_020_cases import launch_description
+from fr3_hmfc.gazebo_exp020_cases import launch_description
 
 
 def generate_launch_description():

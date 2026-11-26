@@ -1,5 +1,5 @@
 launch:
-  output_dir: results/iac1_tracking_020/regulation
+  output_dir: results/iac1_tracking_exp020/regulation
   gui: true
 scene:
   physics_step: 0.00005

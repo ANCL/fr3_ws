@@ -1,8 +1,8 @@
-# FR3 020 IAC1E2 force regulation with zero tangential displacement
+# FR3 exp020 IAC1E2 force regulation with zero tangential displacement
 
-[English](iac1e2-020-regulation.md) | [简体中文](zh-cn/iac1e2-020-regulation.md)
+[English](iac1e2-exp020-regulation.md) | [简体中文](zh-cn/iac1e2-exp020-regulation.md)
 
-This case tests **4 N** force regulation with a tool axis perpendicular to the table and constant tangential references in the [020 Gazebo model](iac1-tracking-020-model.md). The horizontal plane's true angle and the initial effective estimate are both **0°**. Adaptation remains active. Contact compliance and force control determine the normal displacement.
+This case tests **4 N** force regulation with a tool axis perpendicular to the table and constant tangential references in the [exp020 Gazebo model](iac1-tracking-exp020-model.md). The horizontal plane's true angle and the initial effective estimate are both **0°**. Adaptation remains active. Contact compliance and force control determine the normal displacement.
 
 ## Quick start
 
@@ -10,7 +10,7 @@ Open the experiment from the built worktree. Gazebo stays open after the 12 s re
 
 ```bash
 source scripts/simulation_env.sh
-ros2 launch fr3_hmfc cartesian-iac1e2-020-regulation.launch.py gui:=true output_dir:="$PWD/results/iac1_tracking_020/gui_$(date +%Y%m%d_%H%M%S)"
+ros2 launch fr3_hmfc cartesian-iac1e2-exp020-regulation.launch.py gui:=true output_dir:="$PWD/results/iac1_tracking_exp020/gui_$(date +%Y%m%d_%H%M%S)"
 ```
 
 ## Headless runs
@@ -18,30 +18,30 @@ ros2 launch fr3_hmfc cartesian-iac1e2-020-regulation.launch.py gui:=true output_
 Use a 50 μs main physics step and a 25 μs refinement. Both cases use a 1 ms controller and logging interval. Use a fresh output directory for each run.
 
 ```bash
-run_root="$PWD/results/iac1_tracking_020/repeat_$(date +%Y%m%d_%H%M%S)"
-python3 scripts/fic1_run.py --iac1e2-020-regulation --output "$run_root/50us"
-python3 scripts/fic1_run.py --iac1e2-020-regulation --physics-step 0.000025 --output "$run_root/25us"
-python3 scripts/iac1e2_020_regulation_report.py "$run_root/50us" --half "$run_root/25us"
+run_root="$PWD/results/iac1_tracking_exp020/repeat_$(date +%Y%m%d_%H%M%S)"
+python3 scripts/fic1_run.py --iac1e2-exp020-regulation --output "$run_root/50us"
+python3 scripts/fic1_run.py --iac1e2-exp020-regulation --physics-step 0.000025 --output "$run_root/25us"
+python3 scripts/iac1e2_exp020_regulation_report.py "$run_root/50us" --half "$run_root/25us"
 ```
 
 ## Model and settings
 
 | Item | Setting |
 | --- | --- |
-| Hardware geometry | Table height 165 mm, sphere diameter 15 mm, flange to sphere center 235.5 mm, and flange to software EE 103.4 mm. The 020 tool assembly has a provisional modeled mass of 0.806 kg with approximate envelopes and inertias. |
-| Vertical initial pose | Keep the 020 initial software EE X/Y and joint 1. Solve for contact with the tool axis pointing down along the table normal, using the nearest orientation to the recorded reference about that axis. The sphere center starts at the table height plus its radius minus 1 μm. |
+| Hardware geometry | Table height 165 mm, sphere diameter 15 mm, flange to sphere center 235.5 mm, and flange to software EE 103.4 mm. The exp020 tool assembly has a provisional modeled mass of 0.806 kg with approximate envelopes and inertias. |
+| Vertical initial pose | Keep the exp020 initial software EE X/Y and joint 1. Solve for contact with the tool axis pointing down along the table normal, using the nearest orientation to the recorded reference about that axis. The sphere center starts at the table height plus its radius minus 1 μm. |
 | Contact | Frictionless unilateral spring–damper contact with provisional stiffness $10^6$ N/m and damping $10^3$ N·s/m. A 0.5 s quintic force ramp takes the reference from a 1 N preload to 4 N. |
-| Control objectives | Hold the EE X/Y and orientation along with one redundant joint coordinate. Position and velocity gains are 100 and 10 in X/Y and 100 and 20 for orientation and the redundant joint. The force gain 0.2 and adaptation gain 0.4 come from the supplied 020 configuration. |
+| Control objectives | Hold the EE X/Y and orientation along with one redundant joint coordinate. Position and velocity gains are 100 and 10 in X/Y and 100 and 20 for orientation and the redundant joint. The force gain 0.2 and adaptation gain 0.4 come from the supplied exp020 configuration. |
 
-[Geometry and base model](iac1-tracking-020-model.md) · [Experiment parameters and initial angles](../../src/fr3_hmfc/config/cartesian-iac1e2-020-regulation.yaml)
+[Geometry and base model](iac1-tracking-exp020-model.md) · [Experiment parameters and initial angles](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-regulation.yaml)
 
 ## Controller and signals
 
 The geometric Jacobian is evaluated at the software EE and contact is applied at the sphere center. Inverse dynamics in seven independent motion coordinates holds the tangential pose with zero normal motion acceleration reference. The compression command is $u_f=\operatorname{clip}(f_d+0.2(f_d-f_m),0,10)$ along the estimated normal. The feedback $f_m$ is the signed vertical external force estimate after the backend's 5 Hz filter. The contact plugin separately logs the physical reaction $f$. The controller logs the effective angle $\bar\theta$, internal angle $\hat\theta$, and momentum correction $\beta$. The estimator uses the applied joint torque in the momentum drift calculation.
 
-This is a stationary force regulation case based on the 020 hardware geometry. Dedicated attitude and transverse control keep the tool vertical. The run starts from preloaded contact and uses the vertical force component for feedback. The results below describe this experiment.
+This is a stationary force regulation case based on the exp020 hardware geometry. Dedicated attitude and transverse control keep the tool vertical. The run starts from preloaded contact and uses the vertical force component for feedback. The results below describe this experiment.
 
-[Controller](../../src/fr3_hmfc/src/cartesian-iac1e2-020-regulation-controller.cpp) · [Launch and payload computation](../../src/fr3_hmfc/launch/cartesian-iac1e2-020-regulation.launch.py) · [Verification and plotting script](../../scripts/iac1e2_020_regulation_report.py)
+[Controller](../../src/fr3_hmfc/src/cartesian-iac1e2-exp020-regulation-controller.cpp) · [Launch and payload computation](../../src/fr3_hmfc/launch/cartesian-iac1e2-exp020-regulation.launch.py) · [Verification and plotting script](../../scripts/iac1e2_exp020_regulation_report.py)
 
 ## Validation and results
 

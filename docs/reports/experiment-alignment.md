@@ -14,7 +14,7 @@ source scripts/simulation_env.sh
 ros2 launch fr3_hmfc cartesian-iac1e2-sphere.launch.py gui:=true output_dir:="$PWD/results/iac1e2_sphere_gui_manual"
 ```
 
-The [020 Gazebo model](iac1-tracking-020-model.md) is available for inspecting the software EE, sphere center, and table at the first recorded pose. The full contact-control experiment follows the implementation plan below.
+The [exp020 Gazebo model](iac1-tracking-exp020-model.md) is available for inspecting the software EE, sphere center, and table at the first recorded pose. The full contact-control experiment follows the implementation plan below.
 
 ## Robot, tool, and table
 
@@ -36,7 +36,7 @@ $$
 
 The gap $g$ is positive above the table. The contact plugin uses sphere-center position and velocity. The horizontal plane's normal force has a line of action through the sphere center. The backend transforms the physical wrench to the stiffness frame K reference point and estimates force feedback using the model with the software EE and the configured load. When available, verify the hardware `F_T_EE`, `EE_T_K`, and load fields before the comparison run.
 
-## 020 control sequence
+## exp020 control sequence
 
 | Item | Setting extracted from the attachments |
 | --- | --- |
@@ -68,7 +68,7 @@ A separate inverse-kinematics check sampled the full 100 mm software EE path at 
 ## Implementation and validation after approval
 
 1. Add an independent case in the project package using the [existing spherical-tool model and physics clock](sphere-tool.md). Generate a dedicated long-tool model, software EE transform, and table configuration. Check clearances between the table and the sphere, stem, flange, and gripper. Identify any approximate gripper envelope in the clearance report.
-2. Implement the 020 contact search, confirmation, trajectory, controller, and runtime guards. Build and check force, Jacobian, torque, and estimator behavior at fixed states. Log physical contact and controller feedback. Use a 50 μs physics step, repeat at 25 μs, and use a 1 ms control period.
+2. Implement the exp020 contact search, confirmation, trajectory, controller, and runtime guards. Build and check force, Jacobian, torque, and estimator behavior at fixed states. Log physical contact and controller feedback. Use a 50 μs physics step, repeat at 25 μs, and use a 1 ms control period.
 3. Compare contact time, peak force, X error, effective angle, and joint response during the hardware window. Report the later simulation interval with its stop reason, guard values, and differences between physics steps. Preserve source configuration, log version, and contact parameters.
 4. Preserve CSVs, generated models, and validation records. Plot position, velocity, force, control inputs, joint torque, joint velocity, joint position, contact gap, and adaptive parameters. Use LaTeX labels and IEEE TCST figure formatting, and update the bilingual results documentation and README.
 

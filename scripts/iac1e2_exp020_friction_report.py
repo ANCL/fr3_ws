@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the matched 020 friction runs and plot their disturbance responses."""
+"""Check the matched exp020 friction runs and plot their disturbance responses."""
 import argparse
 import json
 import re
@@ -10,7 +10,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-from iac1e2_020_regulation_report import load_run, plot
+from iac1e2_exp020_regulation_report import load_run, plot
 
 
 def check(path):

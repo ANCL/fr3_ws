@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_iac1_tracking_020">
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_iac1_tracking_exp020">
   <xacro:include filename="$(find franka_description)/robots/fr3/fr3.urdf.xacro"/>
 
   <!-- Flange-to-stop, sphere and EE dimensions come from the alignment plan.
@@ -41,24 +41,24 @@
     </xacro:assembly_part>
   </xacro:macro>
 
-  <xacro:assembly_cylinder name="fr3_020_adapter" start_z="0.0" length="0.023"
+  <xacro:assembly_cylinder name="fr3_exp020_adapter" start_z="0.0" length="0.023"
     radius="0.026" mass="0.04" rgba="0.58 0.62 0.68 1"/>
-  <xacro:assembly_box name="fr3_020_gripper" xyz="0 0 ${(0.023+tool_stop_z)/2}"
+  <xacro:assembly_box name="fr3_exp020_gripper" xyz="0 0 ${(0.023+tool_stop_z)/2}"
     mass="0.6544" x="0.068" y="0.09" z="${tool_stop_z-0.023}" rgba="0.88 0.9 0.92 1"/>
-  <xacro:assembly_box name="fr3_020_finger_left" xyz="0 0.014 ${tool_stop_z+0.024}"
+  <xacro:assembly_box name="fr3_exp020_finger_left" xyz="0 0.014 ${tool_stop_z+0.024}"
     mass="0.0291" x="0.024" y="0.012" z="0.048" rgba="0.13 0.17 0.21 1"/>
-  <xacro:assembly_box name="fr3_020_finger_right" xyz="0 -0.014 ${tool_stop_z+0.024}"
+  <xacro:assembly_box name="fr3_exp020_finger_right" xyz="0 -0.014 ${tool_stop_z+0.024}"
     mass="0.0291" x="0.024" y="0.012" z="0.048" rgba="0.13 0.17 0.21 1"/>
-  <xacro:assembly_cylinder name="fr3_020_tool_stem" start_z="${tool_stop_z}"
+  <xacro:assembly_cylinder name="fr3_exp020_tool_stem" start_z="${tool_stop_z}"
     length="${ball_z-tool_stop_z}" radius="0.008" mass="0.05" rgba="0.85 0.64 0.30 1"/>
   <xacro:property name="ball_inertia" value="${0.4*0.003*ball_radius**2}"/>
-  <xacro:assembly_part name="fr3_020_sphere_center" xyz="0 0 ${ball_z}" mass="0.003"
+  <xacro:assembly_part name="fr3_exp020_sphere_center" xyz="0 0 ${ball_z}" mass="0.003"
     ixx="${ball_inertia}" iyy="${ball_inertia}" izz="${ball_inertia}" rgba="0.08 0.33 0.75 1">
     <sphere radius="${ball_radius}"/>
   </xacro:assembly_part>
 
-  <link name="fr3_020_software_ee"/>
-  <joint name="fr3_020_software_ee_joint" type="fixed">
-    <parent link="fr3_link8"/><child link="fr3_020_software_ee"/><origin xyz="0 0 0.1034"/>
+  <link name="fr3_exp020_software_ee"/>
+  <joint name="fr3_exp020_software_ee_joint" type="fixed">
+    <parent link="fr3_link8"/><child link="fr3_exp020_software_ee"/><origin xyz="0 0 0.1034"/>
   </joint>
 </robot>

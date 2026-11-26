@@ -1,4 +1,4 @@
-"""Assemble the reusable 020 Gazebo scene without selecting an experiment controller."""
+"""Assemble the reusable exp020 Gazebo scene without selecting an experiment controller."""
 import math
 import os
 from pathlib import Path
@@ -13,24 +13,24 @@ from launch.actions import ExecuteProcess, RegisterEventHandler, Shutdown
 from launch.event_handlers import OnProcessExit
 from launch_ros.actions import Node
 
-CONTROLLER_FILE = 'iac1_tracking_020_controllers.yaml'
+CONTROLLER_FILE = 'iac1_tracking_exp020_controllers.yaml'
 
 
 def _configure_analytic_contact(robot, gazebo, hardware, world, output,
                                 preload, friction_mu, tangent_disturbance, contact_parameters):
-    ee = robot.find("joint[@name='fr3_020_software_ee_joint']/origin")
-    sphere = robot.find("joint[@name='fr3_020_sphere_center_joint']/origin")
-    stem = robot.find("joint[@name='fr3_020_tool_stem_joint']/origin")
-    cylinder = robot.find("link[@name='fr3_020_tool_stem']/collision/geometry/cylinder")
-    ball = robot.find("link[@name='fr3_020_sphere_center']")
-    table = world.find(".//model[@name='tracking_020_table']")
+    ee = robot.find("joint[@name='fr3_exp020_software_ee_joint']/origin")
+    sphere = robot.find("joint[@name='fr3_exp020_sphere_center_joint']/origin")
+    stem = robot.find("joint[@name='fr3_exp020_tool_stem_joint']/origin")
+    cylinder = robot.find("link[@name='fr3_exp020_tool_stem']/collision/geometry/cylinder")
+    ball = robot.find("link[@name='fr3_exp020_sphere_center']")
+    table = world.find(".//model[@name='tracking_exp020_table']")
     top = float(table.findtext('pose').split()[2]) + float(
         table.findtext('link/collision/geometry/box/size').split()[2])/2
 
     parts = []
     for joint in robot.findall("joint[@type='fixed']"):
         child = joint.find('child').get('link')
-        if joint.find('parent').get('link') != 'fr3_link8' or not child.startswith('fr3_020_'):
+        if joint.find('parent').get('link') != 'fr3_link8' or not child.startswith('fr3_exp020_'):
             continue
         inertia = robot.find(f"link[@name='{child}']/inertial")
         if inertia is not None:
@@ -103,12 +103,12 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
             raise ValueError(f'{name} must be nonnegative and requires analytic contact when nonzero')
     config = Path(get_package_share_directory('fr3_hmfc')) / 'config'
     output.mkdir(parents=True, exist_ok=True)
-    document = xacro.process_file(str(config / 'fr3_iac1_tracking_020.urdf.xacro'),
+    document = xacro.process_file(str(config / 'fr3_iac1_tracking_exp020.urdf.xacro'),
                                  mappings={'hand': 'false', 'connected_to': 'world',
                                            'include_self_collision_geometry': 'false'})
     robot = ET.fromstring(document.toxml())
 
-    control = ET.SubElement(robot, 'ros2_control', name='Tracking020Gazebo', type='system')
+    control = ET.SubElement(robot, 'ros2_control', name='TrackingExp020Gazebo', type='system')
     hardware = ET.SubElement(control, 'hardware')
     ET.SubElement(hardware, 'plugin').text = 'gz_ros2_control/GazeboSimSystem'
     for i, angle in enumerate(q_initial, start=1):
@@ -123,14 +123,14 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
                            filename='gz_ros2_control-system',
                            name='gz_ros2_control::GazeboSimROS2ControlPlugin')
     controller_yaml = output / CONTROLLER_FILE
-    world_path = output / 'iac1_tracking_020.world.sdf'
+    world_path = output / 'iac1_tracking_exp020.world.sdf'
     world = ET.parse(config / world_path.name)
     world.find('world/physics/max_step_size').text = step
     world.write(world_path, encoding='unicode')
     contact = {}
     if analytic_contact:
         if contact_parameters is None:
-            scene = load_config('cartesian-iac1e2-020-regulation')['scene']
+            scene = load_config('cartesian-iac1e2-exp020-regulation')['scene']
             contact_parameters = {key: scene[key] for key in ('stiffness', 'damping', 'tangent_stiffness')}
         contact = _configure_analytic_contact(robot, gazebo_config, hardware, world, output,
                                               preload, friction_mu, tangent_disturbance, contact_parameters)
@@ -139,7 +139,7 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
     ET.SubElement(plugin, 'parameters').text = str(controller_yaml)
     ET.SubElement(plugin, 'hold_joints').text = 'true'
     model = ET.tostring(robot, encoding='unicode')
-    model_path = output / 'fr3_iac1_tracking_020.urdf'
+    model_path = output / 'fr3_iac1_tracking_exp020.urdf'
     model_path.write_text(model)
 
     resources = [str(Path(get_package_share_directory('franka_description')).parent)]
@@ -149,7 +149,7 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
         cmd=['gz', 'sim', '-r'] + ([] if gui else ['-s']) + [str(world_path)],
         additional_env={'GZ_SIM_RESOURCE_PATH': os.pathsep.join(resources)}, output='screen')
     spawn = Node(package='ros_gz_sim', executable='create',
-                 arguments=['-world', 'iac1_tracking_020', '-name', 'fr3_tracking_020',
+                 arguments=['-world', 'iac1_tracking_exp020', '-name', 'fr3_tracking_exp020',
                             '-file', str(model_path)], output='screen')
     broadcaster = Node(package='controller_manager', executable='spawner',
                        arguments=[*controllers, '--activate-as-group', '--controller-manager-timeout', '30'],
@@ -158,7 +158,7 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
     def on_spawn_exit(event, _context):
         if event.returncode == 0:
             return [broadcaster]
-        return [Shutdown(reason='Could not spawn the FR3 tracking 020 model')]
+        return [Shutdown(reason='Could not spawn the FR3 tracking exp020 model')]
 
     actions = [
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=on_spawn_exit)),

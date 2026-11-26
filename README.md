@@ -49,7 +49,7 @@ git submodule update --init -- src/contact-control-franka
 
 ## Simulation guides
 
-Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the workspace. The standard tracking cases record 36 s. The 020 regulation case records 12 s.
+Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the workspace. The standard tracking cases record 36 s. The exp020 regulation case records 12 s.
 
 | Case | Launch file | Guide |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | IAC1 | `cartesian-iac1-sphere.launch.py` | [Normal estimation at −20°](docs/reports/iac1-fr3-20deg.md) |
 | AC1E2 | `cartesian-ac1e2-sphere.launch.py` | [Tracking at 0° and −20°](docs/reports/ac1e2-fr3.md) |
 | IAC1E2 tracking | `cartesian-iac1e2-sphere.launch.py` | [Tracking at 0° and −20°](docs/reports/iac1e2-fr3-20deg.md) |
-| IAC1E2 020 stationary force regulation | `cartesian-iac1e2-020-regulation.launch.py` | [Force regulation](docs/reports/iac1e2-020-regulation.md) · [Friction and disturbance](docs/reports/iac1e2-020-friction.md) |
+| IAC1E2 exp020 stationary force regulation | `cartesian-iac1e2-exp020-regulation.launch.py` | [Force regulation](docs/reports/iac1e2-exp020-regulation.md) · [Friction and disturbance](docs/reports/iac1e2-exp020-friction.md) |
 | Standard tool preview | `sphere_preview.launch.py` | [Inspect the sphere and stem](docs/reports/sphere-tool.md#running-and-output) |
-| 020 scene preview and template | `fr3_020_template.launch.py` | [Model and template reuse](docs/reports/iac1-tracking-020-model.md) |
+| exp020 scene preview and template | `fr3_exp020_template.launch.py` | [Model and template reuse](docs/reports/iac1-tracking-exp020-model.md) |
 
 ## Simulation results
 
