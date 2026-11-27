@@ -12,6 +12,7 @@ HFS = SceneNames(
     bare_model='fr3_hfs_bare_model',
     contact_config='gazebo-fr3-hfs/fr3_hfs_contact',
     finger_extension=0.012,
+    analytic_hardware_plugin='fr3_hmfc/HfsHardware',
 )
 
 

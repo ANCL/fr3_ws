@@ -1,0 +1,5 @@
+<library path="hfs_hardware">
+  <class name="fr3_hmfc/HfsHardware" type="fr3_hmfc::HfsHardware" base_class_type="gz_ros2_control::GazeboSimSystemInterface">
+    <description>Franka Gazebo hardware for the HFS analytic contact scene.</description>
+  </class>
+</library>

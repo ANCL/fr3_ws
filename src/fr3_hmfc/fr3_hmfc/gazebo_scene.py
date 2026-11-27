@@ -31,6 +31,7 @@ class SceneNames:
     bare_model: str
     contact_config: str
     finger_extension: float | None = None
+    analytic_hardware_plugin: str = 'fr3_hmfc/Fic1Hardware'
 
 
 def _origin_transform(element):
@@ -111,7 +112,7 @@ def _configure_analytic_contact(scene, robot, gazebo, hardware, world, output,
             frames[child] = (rotation @ orientation, xyz + rotation @ offset)
             descendants.append(child)
     mass, center, tensor = _fixed_tool_inertia(robot, frames)
-    hardware.find('plugin').text = 'fr3_hmfc/Fic1Hardware'
+    hardware.find('plugin').text = scene.analytic_hardware_plugin
     for key, value in {
         'robot_type': 'fr3', 'initial_normal_force': preload,
         'seed_force_from_preload': 'true', 'tool_tcp_z': ee_z,
