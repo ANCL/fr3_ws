@@ -1,5 +1,4 @@
-"""Launch the exp020 scene, stationary force regulation, or shared tracking."""
-import hashlib
+"""Run the recorded exp020 pose or its stationary IAC1E2 regulation experiment."""
 import json
 from pathlib import Path
 
@@ -63,56 +62,4 @@ def launch_description(regulation_default):
         DeclareLaunchArgument('tangent_disturbance', default_value='', description='Override the disturbance in N'),
         DeclareLaunchArgument('output_dir', default_value=''),
         OpaqueFunction(function=setup, kwargs={'profile': profile}),
-    ])
-
-
-def setup_tracking(context, profile):
-    config = Path(get_package_share_directory('fr3_hmfc')) / 'config'
-    output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
-    if any((output / name).exists() for name in ('tracking.csv', 'tracking_complete.txt', 'tracking_failed.txt')):
-        raise ValueError(f'{output} already contains a tracking run; specify a fresh output_dir')
-    scene = profile['scene']
-    contact_parameters = {key: scene[key] for key in ('stiffness', 'damping', 'tangent_stiffness')}
-    start = scene['q_initial_rad']
-    initial = json.loads((config / 'iac1_tracking_exp020_initial.json').read_text())
-    override = LaunchConfiguration('tracking_config').perform(context)
-    settings = Path(override).resolve() if override else config / profile['controller']['tracking_config']
-    resolved_config = settings.read_bytes()
-    output.mkdir(parents=True, exist_ok=True)
-    snapshot = output / 'tracking.conf'
-    snapshot.write_bytes(resolved_config)
-    trial = {name: float(LaunchConfiguration(name).perform(context))
-             for name in ('force_target_N', 'dx_m', 'dz_m')}
-    controller_config = output / CONTROLLER_FILE
-    name = 'iac1e2_tracking'
-    write_controller_config(controller_config, name, 'contact_control_franka/Iac1e2TrackingController',
-                            trial | {'output_dir': str(output), 'tracking_config': str(snapshot)},
-                            base=config / CONTROLLER_FILE)
-    actions, geometry = create_scene(
-        output=output, gui=LaunchConfiguration('gui').perform(context) == 'true', q_initial=start,
-        step=LaunchConfiguration('physics_step').perform(context), controller_config=controller_config,
-        controllers=['joint_state_broadcaster', name], analytic_contact=True,
-        contact_parameters=contact_parameters,
-    )
-    (output / 'tracking_config.json').write_text(json.dumps({
-        **trial, **geometry, **contact_parameters, 'q_initial_rad': start,
-        'tracking_config_sha256': hashlib.sha256(resolved_config).hexdigest(),
-        'initial_pose_source_sha256': initial['source_sha256'] if start == initial['q_initial_rad'] else None,
-        'config_file': str(settings),
-    }, indent=2) + '\n')
-    return actions
-
-
-def tracking_launch_description():
-    profile = load_config('cartesian-iac1e2-exp020-tracking')
-    defaults = profile['launch']
-    trial = profile['controller']
-    return LaunchDescription([
-        DeclareLaunchArgument('gui', default_value=str(defaults['gui']).lower(), choices=['true', 'false']),
-        DeclareLaunchArgument('physics_step', default_value=str(profile['scene']['physics_step'])),
-        DeclareLaunchArgument('output_dir', default_value=defaults['output_dir']),
-        DeclareLaunchArgument('tracking_config', default_value='',
-                              description='Override the shared .conf selected by the case YAML'),
-        *[DeclareLaunchArgument(name, default_value=str(trial[name])) for name in ('force_target_N', 'dx_m', 'dz_m')],
-        OpaqueFunction(function=setup_tracking, kwargs={'profile': profile}),
     ])

@@ -1,7 +1,0 @@
-<library path="iac1e2_tracking_controller">
-  <class name="contact_control_franka/Iac1e2TrackingController"
-         type="contact_control::Iac1e2TrackingController"
-         base_class_type="controller_interface::ControllerInterface">
-    <description>Shared IAC1E2 tracking controller for the exp020 Gazebo experiment.</description>
-  </class>
-</library>

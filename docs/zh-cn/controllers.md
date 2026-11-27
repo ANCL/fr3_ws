@@ -17,12 +17,11 @@ ros2 launch fr3_hmfc cartesian-iac1e2-sphere.launch.py gui:=true output_dir:="$P
 - `scene` 保存物理步长、初态和接触模型参数。`q_initial_rad` 按关节顺序给出七个角度。标准球头场景用该姿态作为关节 2、4 初始逆运动学的起点。工具几何由 Xacro 定义，exp020 台面几何由 SDF 定义。
 - `launch` 保存 `gui`、`output_dir` 等默认值。用 `--show-args` 查看可从命令行覆盖的参数。启动时把实际使用的 `*_controllers.yaml` 与 URDF、仿真结果一起写入运行目录。
 
-球头工况先读取 `cartesian-fic1-contact.yaml` 中的共用默认值，再应用对应工况的覆盖项。exp020 的两个工况各有独立 YAML，共用同一个场景模板。修改工况默认值时，编辑对应 YAML 后重新启动。使用 `cartesian-fic1-hardware.launch.py` 生成离线实机配置。[exp020 调节配置](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-regulation.yaml) · [exp020 跟踪配置](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-tracking.yaml) · [离线配置](fic1-offline-hardware.md)
+球头工况先读取 `cartesian-fic1-contact.yaml` 中的共用默认值，再应用对应工况的覆盖项。exp020 静止调节使用独立 YAML 和共用场景模板。修改工况默认值时，编辑对应 YAML 后重新启动。使用 `cartesian-fic1-hardware.launch.py` 生成离线实机配置。[exp020 调节配置](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-regulation.yaml) · [离线配置](fic1-offline-hardware.md)
 
 ## 复用控制器
 
 - **一个 ROS 2 插件实现多种控制律。** AC2E2、IAC2E2 和 FIC2 通过 `controller.intrinsic_mode` 选择控制律，共用 `fr3_hmfc/Fic1Controller`、插件描述和球头接触后端。每种控制律有各自同名的 launch 与 YAML，共用源码和插件描述沿用插件的主干名。[共用控制器](../../src/fr3_hmfc/src/cartesian-fic1-contact-controller.cpp)
-- **Gazebo 与实机共用控制库。** exp020 跟踪使用 `contact-control-franka` 中的 ROS 2 适配器和 `contact_control_core`。适配器源码归属实机仓库，`fr3_hmfc` 使用工况主干名注册插件描述。工况 YAML 提供 ROS 试验参数、场景和启动默认值。其 `controller.tracking_config` 指向共用的 `.conf`，由该文件提供增益、轨迹时序和限值。启动时保存所选文件的副本，并通过实际使用的 ROS 参数传入副本路径。[CMake 注册](../../src/fr3_hmfc/CMakeLists.txt) · [跟踪指南](../reports/zh-cn/iac1e2-exp020-tracking.md)
 
 ## 新增工况或控制器
 

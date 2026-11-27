@@ -44,8 +44,6 @@ def main():
     controller.add_argument('--iac1', action='store_true', help='Run IAC1 with the spherical tool')
     controller.add_argument('--iac1e2-exp020-regulation', action='store_true',
                             help='Run the vertical, fixed-reference exp020 force experiment')
-    controller.add_argument('--iac1e2-exp020-tracking', action='store_true',
-                            help='Run the shared hardware IAC1E2 controller in exp020')
     controller.add_argument('--iac1e2', action='store_true', help='Run IAC1E2 with the spherical tool')
     controller.add_argument('--ac1e2', action='store_true', help='Run AC1E2 with the spherical tool')
     controller.add_argument('--fic1-force-feedback', action='store_true', help='Run FIC1 with direct force feedback and the spherical tool')
@@ -65,16 +63,12 @@ def main():
     parser.add_argument('--initial-angle-deg', type=float)
     parser.add_argument('--ac1e2-gain', type=float)
     parser.add_argument('--stationary-reference', action='store_true', help='Use the initial TCP position as a fixed reference for local calibration')
-    parser.add_argument('--tracking-config', type=Path)
-    parser.add_argument('--tracking-force', type=float)
-    parser.add_argument('--tracking-dx', type=float)
-    parser.add_argument('--tracking-dz', type=float)
     args = parser.parse_args()
     if any(not math.isfinite(v) or v < 0 for v in (args.friction_mu, args.tangent_disturbance) if v is not None):
         parser.error('Friction coefficient and disturbance must be finite and nonnegative')
     if (args.friction_mu or args.tangent_disturbance) and not args.iac1e2_exp020_regulation:
         parser.error('Friction and disturbance require --iac1e2-exp020-regulation')
-    prefix = 'tracking' if args.iac1e2_exp020_tracking else 'regulation' if args.iac1e2_exp020_regulation else 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
+    prefix = 'regulation' if args.iac1e2_exp020_regulation else 'fic2a3' if args.fic2a3 else 'ac1e2' if args.ac1e2 else 'iac1e2' if args.iac1e2 else 'iac1' if args.iac1 else 'fic1'
     intrinsic = next((mode for mode in ('ac2e2', 'iac2e2', 'fic2') if getattr(args, mode)), None)
     prefix = intrinsic or prefix
     if args.initial_angle_deg is not None and not (intrinsic or args.ac1e2 or args.iac1e2):
@@ -89,18 +83,10 @@ def main():
         parser.error('--ac1e2-gain requires --ac1e2')
     if args.ac1e2_gain is not None and (not math.isfinite(args.ac1e2_gain) or args.ac1e2_gain <= 0):
         parser.error('--ac1e2-gain must be finite and positive')
-    tracking = {'tracking_config': args.tracking_config, 'force_target_N': args.tracking_force,
-                'dx_m': args.tracking_dx, 'dz_m': args.tracking_dz}
-    if any(value is not None for value in tracking.values()) and not args.iac1e2_exp020_tracking:
-        parser.error('Tracking options require --iac1e2-exp020-tracking')
     from fr3_hmfc.controller_config import load_config
 
     extra = intrinsic_overrides
-    if args.iac1e2_exp020_tracking:
-        launch = 'cartesian-iac1e2-exp020-tracking'
-        default = load_config(launch)['launch']['output_dir']
-        extra.extend(f'{name}:={value}' for name, value in tracking.items() if value is not None)
-    elif args.iac1e2_exp020_regulation:
+    if args.iac1e2_exp020_regulation:
         launch = 'cartesian-iac1e2-exp020-regulation'
         default = load_config(launch)['launch']['output_dir']
         for name in ('friction_mu', 'tangent_disturbance'):
@@ -130,8 +116,7 @@ def main():
         extra.append(f'physics_step:={args.physics_step}')
     output = (args.output or Path(default)).resolve()
     output.mkdir(parents=True, exist_ok=True)
-    exp020 = args.iac1e2_exp020_tracking or args.iac1e2_exp020_regulation
-    csv_name = f'{prefix}.csv' if exp020 else f'{prefix}_controller.csv'
+    csv_name = 'regulation.csv' if args.iac1e2_exp020_regulation else f'{prefix}_controller.csv'
     if (output / csv_name).exists():
         parser.error('Output already contains a run; select a new --output directory')
     domain = args.ros_domain_id if args.ros_domain_id is not None else 100 + os.getpid() % 80
@@ -149,9 +134,6 @@ def main():
         try:
             deadline = time.monotonic() + 1800
             while not (output / f'{prefix}_complete.txt').exists():
-                failure = output / f'{prefix}_failed.txt'
-                if failure.exists():
-                    raise RuntimeError(f'{prefix.upper()} stopped: {failure.read_text().strip()}')
                 if process.poll() is not None:
                     raise RuntimeError(f'Launch exited: inspect {log_path}')
                 if '[ERROR]' in log_path.read_text():
