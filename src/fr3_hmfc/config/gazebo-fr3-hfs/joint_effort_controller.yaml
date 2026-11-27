@@ -4,4 +4,4 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
     joint_effort_controller:
-      type: fr3_joint_controller/JointEffortController
+      type: fr3_contact_controller/JointController

@@ -26,7 +26,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analyt
 | --- | --- |
 | Robot and initial pose | Official seven-joint FR3 with Franka Hand. The base is fixed at the world origin. The fingers are fixed **12 mm** out from their closed positions on each side. The HFS JSON specifies the seven starting angles from a hardware log. |
 | Tool | The cylindrical shaft is attached at the outer housing plane, **66 mm** along flange +Z. The outer plane to the farthest point of the fixed **25 mm** sphere measures **125 mm**. The shaft has an **8 mm** radius. The modeled hand and tool weigh **0.759 kg** using the original nominal shaft and sphere densities. |
-| Table | The horizontal surface sits at approximately **219 mm** in world Z. Its modeled footprint is **0.50 m × 0.45 m**. |
+| Table | The horizontal surface sits at approximately **214 mm** in world Z. Its modeled footprint is **0.60 m × 0.55 m**. |
 | Tool frames | `fr3_hfs_tool_mount` is at the outer housing plane. `fr3_hfs_software_ee` and `fr3_hfs_sphere_center` lie along flange +Z at approximately **103 mm** and **179 mm**, respectively. |
 | Timing | The Gazebo physics step is **50 µs**. The default controller-manager configuration is **5 kHz** (period **0.2 ms**). |
 

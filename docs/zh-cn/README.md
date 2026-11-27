@@ -55,7 +55,7 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 | exp020 场景预览与模板 | `fr3_exp020_template.launch.py` | [模型与模板复用](../reports/zh-cn/iac1-tracking-exp020-model.md) |
 | gazebo-fr3-hfs 场景模板 | `gazebo-fr3-hfs.launch.py` | [官方 Franka Hand、25 mm 球头与独立 HFS 硬件后端](../models/zh-cn/gazebo-fr3-hfs.md) |
 | gazebo-fr3-hfs 关节力矩控制 | `gazebo-fr3-hfs.launch.py` | [原 15 mm 球头的第 2 关节跟踪与接触结果](../reports/zh-cn/gazebo-fr3-hfs-joint-effort.md) |
-| gazebo-fr3-hfs 笛卡尔力控制 | `cartesian-force-hfs.launch.py` | [0.100 mm 初始间隙的 5 kHz 力控](../reports/zh-cn/gazebo-fr3-hfs-cartesian-force.md) |
+| gazebo-fr3-hfs 笛卡尔力控制 | `cartesian-force-hfs.launch.py` | [Run 12 起始姿态、2 N 基线和 10 N 实机对照](../reports/zh-cn/gazebo-fr3-hfs-cartesian-force.md) |
 
 ## 仿真结果
 

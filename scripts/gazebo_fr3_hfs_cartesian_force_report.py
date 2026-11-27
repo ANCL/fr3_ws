@@ -65,7 +65,7 @@ def chart(output, name, panels):
 
 def analyze(run, figures):
     controllers = (run / 'list_controllers.txt').read_text()
-    assert re.search(rf'^{CONTROLLER}\s+fr3_joint_controller/CartesianForceController\s+active$',
+    assert re.search(rf'^{CONTROLLER}\s+fr3_(joint|contact)_controller/CartesianForceController\s+active$',
                      controllers, re.MULTILINE)
     interfaces = (run / 'list_hardware_interfaces.txt').read_text()
     assert all(f'{joint}/effort [available] [claimed]' in interfaces for joint in JOINTS)

@@ -2,7 +2,7 @@
 
 [English](gazebo-fr3-hfs-cartesian-force.md) | [简体中文](zh-cn/gazebo-fr3-hfs-cartesian-force.md)
 
-With a 0.100 mm initial sphere clearance, two of three 5 kHz HFS runs completed the full 2 s hold at 2 N and then unloaded. With the original contact parameters, their first impact peaks were 2.94–2.95 N and the sphere briefly reopened the gap by up to 18.1 µm before regaining sustained contact. The third run stopped at the force limit after contact during simulator startup.
+HFS starts from the hardware Run 12 pose with 0.100 mm sphere clearance and the original 20 mm Cartesian workspace limit. The 60 mm run is retained as a comparison trial.
 
 ## Quick start
 
@@ -15,7 +15,14 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
   output_dir:="$PWD/results/gazebo-fr3-hfs-cartesian-force-gui"
 ```
 
-[Launch file](../../src/fr3_hmfc/launch/cartesian-force-hfs.launch.py) · [Controller settings](../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
+Use `case:=run12` for the 10 N hardware comparison.
+
+```bash
+ros2 launch fr3_hmfc cartesian-force-hfs.launch.py case:=run12 gui:=true \
+  output_dir:="$PWD/results/gazebo-fr3-hfs-cartesian-force-run12-gui"
+```
+
+[Launch file](../../src/fr3_hmfc/launch/cartesian-force-hfs.launch.py) · [Default controller settings](../../src/fr3_hmfc/config/cartesian-force-hfs.yaml) · [Run 12 force reference](../../src/fr3_hmfc/config/cartesian-force-hfs-run12.yaml)
 
 ## Model and contact
 
@@ -23,7 +30,7 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
 | --- | --- |
 | Runtime | ROS 2 Jazzy, Gazebo Harmonic 8.15.0, and Pinocchio 4.1.0. |
 | Robot and tool | Seven-axis FR3, official Franka Hand with fixed fingers, and a rigid spherical tip of diameter 25 mm. The software end effector is 103 mm along flange +Z, and the sphere center is 179 mm along the same axis. |
-| Table and initial state | Horizontal table at approximately 219 mm in world Z. The current sphere clearance is 0.100 mm at zero preload. Historical runs used 0.200 mm and 2.05 mm. |
+| Table and initial state | Both current cases use the Run 12 initial joint angles and a 0.60 m × 0.55 m horizontal table at approximately 214 mm in world Z. The initial sphere clearance is 0.100 mm with zero preload. Historical runs used other initial poses and clearances. |
 | Contact law | With penetration $\delta>0$, Gazebo applies an upward normal reaction $F_n=\max(0,k\delta-cv_z)$ through the sphere center. The stiffness is $10^6$ N/m and the damping is $10^3$ N·s/m. The tangential disturbance and friction coefficient are zero. |
 | Timing | Gazebo physics step of 50 µs, controller manager configured at 5 kHz (1 kHz for the earlier baseline), contact CSV logged at about 1 kHz, and controller telemetry recorded at a median interval of 20 ms. |
 
@@ -31,7 +38,7 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
 
 ## Interfaces and control
 
-The experiment loads `fr3_joint_controller/CartesianForceController` from `contact-control-franka-ros2` at commit `ff2153e`. It captures the seven joint angles on activation and uses joint PD to hold them during taring. The controller requires 250 ms of continuous stationary samples within a 2 s timeout. It then enters `force_control`, blending joints 2 and 4 from their last hold effort to Cartesian force control over 150 ms. The other five joints keep the activation angles. Contact confirmation takes 30 ms above the 0.5 N threshold. The integrator starts after confirmation and the transition. The HFS profile retains its 2 N target, 2 s rise, 2 s hold, 2 s unload, gains of 0.2 and 0.5, and 20 mm/s vertical-speed guard. The HFS profile supplies both tool transforms explicitly. [Controller source](../../src/fr3_joint_controller/src/cartesian_force_control.cpp) · [HFS parameters](../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
+The current launch loads `fr3_contact_controller/CartesianForceController` from `contact-control-franka-ros2` at `24c5091`. The archived 2 N runs used `fr3_joint_controller/CartesianForceController` at `ff2153e`. The controller captures the seven joint angles on activation and uses joint PD to hold them during taring. It requires 250 ms of continuous stationary samples within a 2 s timeout. It then enters `force_control`, blending joints 2 and 4 from their last hold effort to Cartesian force control over 150 ms. The other five joints keep their activation angles. Contact confirmation takes 30 ms above the 0.5 N threshold. The integrator starts after confirmation and the transition closes. Both HFS cases use gains of 0.2 and 0.5, a 20 mm/s vertical-speed guard, and explicitly specified tool transforms. [Controller source](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp) · [HFS parameters](../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
 
 The HFS launch selects `fr3_hmfc/HfsHardware`. Its dynamics and gravity compensation include the fixed assembly. Its residual-based wrench estimate uses a 5 Hz filter. The `fr3_tcp` export converts that estimate to Franka’s robot-on-environment sign convention in stiffness frame axes. The controller transforms it to the base frame, reverses the Z sign, and subtracts its tare offset to obtain positive compression $\hat F$. The analytic reaction $F_n$ is logged separately at the sphere and provides a direct comparison with the filtered estimate. [HFS hardware backend](../../src/fr3_hmfc/src/gazebo-fr3-hfs-hardware.cpp)
 
@@ -80,9 +87,55 @@ python3 scripts/gazebo_fr3_hfs_cartesian_force_report.py "$out"
 
 [Analysis and plotting script](../../scripts/gazebo_fr3_hfs_cartesian_force_report.py)
 
+For Run 12, add `case:=run12` to the launch command and use the same `out` in all three terminals. The comparison script reads the supplied `force_tracking_run_12_0.mcap` and the simulation CSV generated by the preceding analysis command.
+
+```bash
+python3 scripts/gazebo_fr3_hfs_run12_comparison.py "$out" \
+  /home/zichen24/Downloads/force_tracking_run_12_0.mcap
+```
+
 ## Validation and results
 
-### Current 5 kHz runs with 0.100 mm clearance
+### Run 12 pose and the restored 20 mm workspace limit
+
+The default 2 N case and the 10 N Run 12 case now share the initial joint angles obtained from the hardware bag. The new table height preserves the 0.100 mm sphere clearance confirmed by the native geometry check and both contact logs. The Gazebo table visual and collision footprint grew from 0.50 m × 0.45 m to 0.60 m × 0.55 m, retaining the edge nearest the base. The analytic contact law still uses a horizontal plane at the table height. [Initial state](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_initial.json) · [Geometry check](../../results/gazebo-fr3-hfs-run12-pose-model-check/model_validation.json)
+
+The active configuration uses the controller's original fixed 20 mm guard. The HFS YAML no longer contains the trial override. [Controller guard](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp#L43) · [HFS parameters](../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
+
+After rebuilding, the 10 N retest triggered `workspace_limit` at 20.0 mm of X displacement, after 3.83 s on the force plateau. The measured initial sphere clearance was 0.100 mm. [Verification metrics](../../results/gazebo-fr3-hfs-cartesian-force-run12-restored-20mm/run12_comparison.json) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-run12-restored-20mm/bag/metadata.yaml)
+
+### Earlier 60 mm workspace trial
+
+This trial used a temporary 60 mm HFS override. The 10 N run held the reference for 4.85 s. At 5.20 s after activation, joint 4 reached its 0.100 rad excursion limit and stopped the experiment with `joint_limit`. The end effector had moved +32.8 mm in X at termination. The first analytic impact peaked at 16.1 N, and the sphere remained in contact through the upward rebound. [Trial parameters](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/fr3_hfs_controllers.yaml) · [Live parameter query](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/max_tool_travel.txt) · [10 N metrics](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/run12_comparison.json) · [10 N joint and phase metrics](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/validation.json)
+
+The default 2 N retest completed its full hold and planned unload. The analytic reaction stayed within 5.02 mN of 2 N throughout the hold. [2 N hold validation](../../results/gazebo-fr3-hfs-cartesian-force-default-run12-pose/hold_validation.json) · [2 N bag](../../results/gazebo-fr3-hfs-cartesian-force-default-run12-pose/bag/metadata.yaml) · [10 N bag](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/bag/metadata.yaml) · [10 N force and motion plots](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/figures/run12_comparison.pdf) · [10 N joint motion](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/figures/motion.pdf) · [10 N joint effort](../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/figures/effort.pdf)
+
+### Run 12 hardware comparison with the 20 mm workspace limit
+
+The initial joint angles are the median of six hardware samples from the last 0.200 s before activation. The table height was calibrated from the sphere geometry at that pose. Both HFS recordings used `HfsHardware`, a 5 kHz controller update rate, 50 µs physics steps and 0.100 mm initial clearance. Stiffness, damping, friction, tool transforms and the HFS guards match the 2 N setup. The programmed reference was 10 N with 0.10 s rise and unload ramps and a 5.80 s plateau. [Initial pose and source checksum](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_initial.json) · [Comparison script](../../scripts/gazebo_fr3_hfs_run12_comparison.py)
+
+| Metric | FR3 Run 12 force estimate | HFS force estimate | HFS analytic reaction |
+| --- | ---: | ---: | ---: |
+| Peak during force control | 11.5 N | 9.94 N | 16.1 N |
+| Overshoot above the 10 N target | 14.7% | 0% | 61.0% |
+| Mean signed error in the common 2 s window | +0.586 N | −0.0817 N | −0.0795 N |
+| RMSE in the common 2 s window | 0.595 N | 0.0818 N | 0.0796 N |
+
+The steady comparison window is 1.90–3.90 s after each controller enters `force_control`. Both HFS runs produced the same values to the precision shown. The HFS compression command was at its 10 N ceiling in all plateau telemetry samples. The real and HFS estimates can be compared directly as controller signals. Only HFS provides the independent reaction used to measure the 16.1 N impact.
+
+The simulated sphere first touched at 0.312 s after activation. It compressed the contact by 14.5 µm, then moved upward at up to 3.36 mm/s. At the top of that motion the signed gap was still −1.14 µm. After the initial contact interval the reaction remained positive until the controller stopped, with an interval minimum of 0.557–0.559 N. The sphere rebounded within contact. In the hardware data, the tool point moved upward by about 12.3 µm between two samples as the force estimate rose from 5.35 N to 8.42 N. The roughly 48 Hz force telemetry and 30 Hz joint recording establish no observed loss of contact. Resolving brief hardware separation requires a direct contact measurement at finer time resolution.
+
+Both HFS runs held the 10 N reference for 3.83 s. At 4.18 s after activation the software end effector had moved by +20.0 mm along X and −0.173 mm along Z, crossing the 20 mm Cartesian displacement guard and triggering `workspace_limit` before the scheduled unload. The controller regulates Z force in this case and the simulated contact has zero tangential friction. The hardware reference went through its full plateau and unload ramps, and the controller reached `complete`. [Workspace guard](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp#L423) · [First run metrics](../../results/gazebo-fr3-hfs-cartesian-force-run12/run12_comparison.json) · [Repeat metrics](../../results/gazebo-fr3-hfs-cartesian-force-run12-repeat/run12_comparison.json)
+
+The plots use time since force control began. The X displacement is relative to each run's first controller sample.
+
+![Run 12 force, compression command, and X displacement](../figures/gazebo-fr3-hfs-cartesian-force/run12_comparison.png)
+
+![Run 12 first contact, simulated sphere gap, and vertical velocities](../figures/gazebo-fr3-hfs-cartesian-force/run12_impact.png)
+
+[Comparison PDF](../figures/gazebo-fr3-hfs-cartesian-force/run12_comparison.pdf) · [First contact PDF](../figures/gazebo-fr3-hfs-cartesian-force/run12_impact.pdf) · [Joint motion](../../results/gazebo-fr3-hfs-cartesian-force-run12/figures/motion.pdf) · [Joint effort](../../results/gazebo-fr3-hfs-cartesian-force-run12/figures/effort.pdf) · [First ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-run12/bag/metadata.yaml) · [Repeat ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-run12-repeat/bag/metadata.yaml) · [Analytic contact CSV](../../results/gazebo-fr3-hfs-cartesian-force-run12/contact.csv)
+
+### 2 N baseline at 5 kHz with 0.100 mm clearance
 
 The table was raised by another 0.100 mm. The generated model used `HfsHardware` and the same initial pose, controller parameters, contact stiffness and damping as the 0.200 mm trial. The geometry check gave 0.100 mm clearance and the recorded normal reaction was zero throughout taring. [Table configuration](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) · [Geometry check](../../results/gazebo-fr3-hfs-gap-100um-model-check/model_validation.json)
 
@@ -163,7 +216,7 @@ Both runs used the formal HFS launch entry point, loaded `fr3_hmfc/HfsHardware`,
 | Peak analytic contact force before termination | 0 N | 0 N |
 | Final commands on all seven axes | 0 N·m | 0 N·m |
 
-The controller restarts the stationary window whenever a joint speed exceeds 0.02 rad/s or its position deviates by more than 0.02 rad from the activation pose. Reconstructing the window from the sampled joint states gives 14.0 ms in both runs, below the required 250 ms. Joint 7 dominates these violations. The end-effector Z speed stayed within the separate 20 mm/s guard. The runs stopped before the hold-to-force transition and the 2 N reference. [Tare checks in the controller](../../src/fr3_joint_controller/src/cartesian_force_control.cpp) · [Run 1 validation](../../results/gazebo-fr3-hfs-cartesian-force-ff2153e/validation.json) · [Run 2 validation](../../results/gazebo-fr3-hfs-cartesian-force-ff2153e-repeat/validation.json)
+The controller restarts the stationary window whenever a joint speed exceeds 0.02 rad/s or its position deviates by more than 0.02 rad from the activation pose. Reconstructing the window from the sampled joint states gives 14.0 ms in both runs, below the required 250 ms. Joint 7 dominates these violations. The end-effector Z speed stayed within the separate 20 mm/s guard. The runs stopped before the hold-to-force transition and the 2 N reference. [Tare checks in the controller](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp#L437) · [Run 1 validation](../../results/gazebo-fr3-hfs-cartesian-force-ff2153e/validation.json) · [Run 2 validation](../../results/gazebo-fr3-hfs-cartesian-force-ff2153e-repeat/validation.json)
 
 With the previous controller revision `85b3147` and `HfsHardware`, taring did not apply joint PD effort. That run reached the table at 0.518 s after tare, recorded a 25.1 N impact peak, then ended with `contact_lost` at 0.578 s after tare. Both controller revisions stopped before reaching the 2 N hold. [Previous HfsHardware run](../../results/gazebo-fr3-hfs-cartesian-force-hfs-hardware/validation.json) · [Earlier force-sign check](../../results/gazebo-fr3-hfs-cartesian-force-trial/validation.json) · [Earlier contact-loss threshold trial](../../results/gazebo-fr3-hfs-cartesian-force-threshold-repeat/validation.json)
 

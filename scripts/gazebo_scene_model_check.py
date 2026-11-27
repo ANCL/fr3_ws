@@ -26,7 +26,8 @@ def clearance(link, pose, table_z):
 
 
 def main(*, model, world_name, tool, table_name, initial_file, ball_offset=0.2355,
-         ball_radius=0.0075, table_height=0.165, initial_gap=0.00213912, check_tool=None):
+         ball_radius=0.0075, table_height=0.165, initial_gap=0.00213912,
+         software_ee_xz=(0.5530245900154114, 0.3065281510353088), check_tool=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='output_dir from the scene launch')
     args = parser.parse_args()
@@ -50,7 +51,7 @@ def main(*, model, world_name, tool, table_name, initial_file, ball_offset=0.235
     for target, offset in [(software_ee, 0.1034), (ball, ball_offset)]:
         np.testing.assert_allclose((np.linalg.inv(flange) @ target)[:3, 3], [0, 0, offset],
                                    atol=1e-12)
-    np.testing.assert_allclose(software_ee[[0, 2], 3], [0.5530245900154114, 0.3065281510353088],
+    np.testing.assert_allclose(software_ee[[0, 2], 3], software_ee_xz,
                                atol=1e-6, rtol=0)
 
     table = world.find(f".//model[@name='{table_name}']")

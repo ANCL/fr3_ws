@@ -1,7 +1,7 @@
 controller_interface
 controller_manager
 controller_manager_msgs
-fr3_joint_controller
+fr3_contact_controller
 franka_description
 franka_example_controllers
 franka_gazebo_hardware

@@ -2,7 +2,7 @@
 
 [English](../gazebo-fr3-hfs-cartesian-force.md) | [简体中文](gazebo-fr3-hfs-cartesian-force.md)
 
-初始球底间隙缩小到 0.100 mm 后，5 kHz HFS 工况三次运行中有两次连续保持 2 N 达 2 s，并完成卸载。采用原接触参数，两次首次碰撞的峰值为 2.94–2.95 N。球头短暂回弹，最大再分离间隙为 18.1 µm，随后恢复连续接触。另一次在仿真启动时提前接触，随后触发力超限。
+HFS 现以实机 Run 12 姿态起步，初始球底间隙为 0.100 mm，笛卡尔工作空间上限恢复为原有的 20 mm。60 mm 试验保留为对照。
 
 ## 快速开始
 
@@ -15,7 +15,14 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
   output_dir:="$PWD/results/gazebo-fr3-hfs-cartesian-force-gui"
 ```
 
-[启动文件](../../../src/fr3_hmfc/launch/cartesian-force-hfs.launch.py) · [控制器配置](../../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
+使用 `case:=run12` 启动 10 N 实机对照。
+
+```bash
+ros2 launch fr3_hmfc cartesian-force-hfs.launch.py case:=run12 gui:=true \
+  output_dir:="$PWD/results/gazebo-fr3-hfs-cartesian-force-run12-gui"
+```
+
+[启动文件](../../../src/fr3_hmfc/launch/cartesian-force-hfs.launch.py) · [默认控制器配置](../../../src/fr3_hmfc/config/cartesian-force-hfs.yaml) · [Run 12 力参考](../../../src/fr3_hmfc/config/cartesian-force-hfs-run12.yaml)
 
 ## 模型与接触
 
@@ -23,7 +30,7 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
 | --- | --- |
 | 运行环境 | ROS 2 Jazzy、Gazebo Harmonic 8.15.0 和 Pinocchio 4.1.0。 |
 | 机械臂与工具 | 七轴 FR3、手指固定的官方 Franka Hand、直径 25 mm 的刚性球头。软件末端点和球心分别位于法兰 +Z 方向约 103 mm 和 179 mm 处。 |
-| 台面与初态 | 世界坐标系下台面水平，高度约 219 mm。当前初始球底间隙为 0.100 mm，预载为零。此前工况的间隙为 0.200 mm 和 2.05 mm。 |
+| 台面与初态 | 当前两个工况均使用 Run 12 起始关节角。水平台面约高 214 mm，范围为 0.60 m × 0.55 m。初始球底间隙为 0.100 mm，预载为零。此前工况使用不同的姿态和间隙。 |
 | 接触力 | 当压入深度 $\delta>0$ 时，Gazebo 沿竖直向上通过球心施加法向反力 $F_n=\max(0,k\delta-cv_z)$。刚度为 $10^6$ N/m，阻尼为 $10^3$ N·s/m。切向扰动和摩擦系数均为零。 |
 | 时间设置 | 物理步长为 50 µs，控制器管理器现为 5 kHz（此前基线为 1 kHz），接触 CSV 约以 1 kHz 记录，实测控制器遥测间隔中位数为 20 ms。 |
 
@@ -31,7 +38,7 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
 
 ## 接口与控制
 
-仿真加载 `contact-control-franka-ros2` 在 `ff2153e` 的 `fr3_joint_controller/CartesianForceController`。激活时采集七轴角度，去皮期间由关节 PD 保持，要求在 2 s 内取得连续 250 ms 的静止样本。随后进入 `force_control`，第 2、4 轴从最后一次保持力矩平滑过渡到力控力矩，过渡时间为 150 ms。其余五轴继续保持激活时的角度。估计力连续 30 ms 达到 0.5 N 后确认接触，积分在接触确认且过渡结束后启用。HFS 沿用 2 N 目标、各 2 s 的上升、保持和卸载段，比例与积分增益分别为 0.2 和 0.5，末端竖直速度保护阈值为 20 mm/s。HFS 配置显式提供两组工具变换。 [控制器源码](../../../src/fr3_joint_controller/src/cartesian_force_control.cpp) · [HFS 工况参数](../../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
+当前启动入口加载 `contact-control-franka-ros2` 在 `24c5091` 的 `fr3_contact_controller/CartesianForceController`。此前的 2 N 录包使用 `ff2153e` 的 `fr3_joint_controller/CartesianForceController`。激活时采集七轴角度，去皮期间由关节 PD 保持，在 2 s 内取得连续 250 ms 的静止样本后进入 `force_control`。第 2、4 轴用 150 ms 从最后一次保持力矩过渡到力控力矩，其余五轴继续保持激活时的角度。估计力连续 30 ms 达到 0.5 N 后确认接触，积分在接触确认且过渡结束后启用。两种 HFS 工况均使用 0.2 和 0.5 的比例与积分增益、20 mm/s 的末端竖直速度保护阈值，以及显式给出的两组工具变换。 [控制器源码](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp) · [HFS 工况参数](../../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
 
 HFS 启动入口选择 `fr3_hmfc/HfsHardware`。该插件在动力学与重力补偿中计入固定工具总成，并通过 5 Hz 滤波的动力学残差估计外力。导出的 `fr3_tcp` 接口按 Franka 约定，在刚度坐标系下表达机器人对环境的力。控制器将力转换到基座系、对 Z 分量取反，再减去零点偏置，得到正的压紧力估计 $\hat F$。接触模块独立记录施加于球头的解析反力 $F_n$，可与滤波后的力估计对照。 [HFS 仿真硬件后端](../../../src/fr3_hmfc/src/gazebo-fr3-hfs-hardware.cpp)
 
@@ -80,9 +87,55 @@ python3 scripts/gazebo_fr3_hfs_cartesian_force_report.py "$out"
 
 [分析与绘图脚本](../../../scripts/gazebo_fr3_hfs_cartesian_force_report.py)
 
+录制 Run 12 时，在启动命令中加上 `case:=run12`，并在三个终端使用同一个 `out`。先用上述分析命令生成仿真 CSV，再将用户提供的 `force_tracking_run_12_0.mcap` 传给对照脚本。
+
+```bash
+python3 scripts/gazebo_fr3_hfs_run12_comparison.py "$out" \
+  /home/zichen24/Downloads/force_tracking_run_12_0.mcap
+```
+
 ## 验证与结果
 
-### 当前 0.100 mm 间隙的 5 kHz 验证
+### Run 12 默认姿态与恢复后的 20 mm 工作空间上限
+
+默认 2 N 工况和 Run 12 的 10 N 工况现共用实机录包提取的起始关节角。台高随姿态重算，原生模型检查和两轮解析接触日志均核实了 0.100 mm 球底间隙。Gazebo 台面的可视与碰撞几何从 0.50 m × 0.45 m 扩大到 0.60 m × 0.55 m，靠机械臂底座的一侧边界保持在原位置。解析接触仍使用与台面同高的水平平面。 [初始姿态](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_initial.json) · [几何检查](../../../results/gazebo-fr3-hfs-run12-pose-model-check/model_validation.json)
+
+当前配置已恢复控制器原有的固定 20 mm 保护，HFS 配置中的试验覆盖值已撤销。 [控制器保护常量](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp#L43) · [HFS 参数](../../../src/fr3_hmfc/config/cartesian-force-hfs.yaml)
+
+重新构建后的 10 N 复测在平台保持 3.83 s，末端 X 向位移达到 20.0 mm 时触发 `workspace_limit`。录包核实初始球底间隙为 0.100 mm。 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-force-run12-restored-20mm/run12_comparison.json) · [ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-run12-restored-20mm/bag/metadata.yaml)
+
+### 此前的 60 mm 工作空间试验
+
+这轮试验曾将 HFS 工作空间上限设为 60 mm。10 N 保持 4.85 s 后终止。激活后 5.20 s，第 4 轴达到相对起始角的 0.100 rad 行程上限，触发 `joint_limit`。终止时末端 X 向位移为 +32.8 mm。首次碰撞的解析反力峰值为 16.1 N，球头向上回弹期间保持接触。 [试验参数](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/fr3_hfs_controllers.yaml) · [运行时参数读取](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/max_tool_travel.txt) · [10 N 对照指标](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/run12_comparison.json) · [10 N 关节与阶段指标](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/validation.json)
+
+默认 2 N 复测完成了完整保持和计划卸载。保持段的解析反力与 2 N 相差不超过 5.02 mN。 [2 N 保持验证](../../../results/gazebo-fr3-hfs-cartesian-force-default-run12-pose/hold_validation.json) · [2 N 录包](../../../results/gazebo-fr3-hfs-cartesian-force-default-run12-pose/bag/metadata.yaml) · [10 N 录包](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/bag/metadata.yaml) · [10 N 力与位移](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/figures/run12_comparison.pdf) · [10 N 关节运动](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/figures/motion.pdf) · [10 N 关节力矩](../../../results/gazebo-fr3-hfs-cartesian-force-run12-workspace-60mm/figures/effort.pdf)
+
+### Run 12 实机对照，工作空间上限 20 mm
+
+初始关节角取实机激活前 0.200 s 内六帧关节状态的中位数。按该姿态下的球头几何位置校准台高。两次仿真均使用 `HfsHardware`、5 kHz 控制器管理器和 50 µs 物理步长，初始球底间隙为 0.100 mm。接触刚度、阻尼、摩擦、工具变换和 HFS 保护阈值沿用 2 N 工况。参考力为 10 N，上升和卸载各 0.10 s，计划保持 5.80 s。 [初始姿态和源包校验和](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_initial.json) · [对照脚本](../../../scripts/gazebo_fr3_hfs_run12_comparison.py)
+
+| 指标 | FR3 Run 12 力估计 | HFS 力估计 | HFS 解析反力 |
+| --- | ---: | ---: | ---: |
+| 力控期间峰值 | 11.5 N | 9.94 N | 16.1 N |
+| 相对 10 N 目标的超调 | 14.7% | 0% | 61.0% |
+| 共同 2 s 窗口的平均有符号误差 | +0.586 N | −0.0817 N | −0.0795 N |
+| 共同 2 s 窗口的均方根误差 | 0.595 N | 0.0818 N | 0.0796 N |
+
+稳态对照窗口为各自进入 `force_control` 后的 1.90–3.90 s，两次 HFS 结果在表中精度下相同。HFS 在 10 N 平台采到的压紧指令始终处于 10 N 上限。两边的力估计可直接按控制器遥测对照。16.1 N 的碰撞峰来自仿真独立记录的解析反力。
+
+仿真球头在激活后 0.312 s 首次接触，最大压入量为 14.5 µm，随后以最高 3.36 mm/s 向上回弹。回弹顶点的带符号间隙仍为 −1.14 µm。首次接触区间过后，反力持续为正，直至控制器停止。两轮的反力区间最小值为 0.557–0.559 N，因此可以确认球头在接触内回弹，球底未离台。实机工具点有一次约 12.3 µm 的上移，同期力估计由 5.35 N 升至 8.42 N。约 48 Hz 力遥测和 30 Hz 关节状态中没有观察到失联。要分辨实机更短暂的离台，需要时间分辨率更高的直接接触测量。
+
+两次 HFS 仿真均在 10 N 平台保持 3.83 s。激活后 4.18 s，软件末端点沿 X 移动 +20.0 mm、沿 Z 移动 −0.173 mm，触发 20 mm 笛卡尔位移保护，以 `workspace_limit` 结束。此工况的控制器调节 Z 向力，仿真接触的切向摩擦为零。实机参考力完整走过保持段和卸载段，控制器以 `complete` 结束。 [工作空间保护逻辑](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp#L423) · [首轮指标](../../../results/gazebo-fr3-hfs-cartesian-force-run12/run12_comparison.json) · [复测指标](../../../results/gazebo-fr3-hfs-cartesian-force-run12-repeat/run12_comparison.json)
+
+曲线以进入力控为时间零点，X 向位移以各自首帧控制器遥测的位置为基准。
+
+![Run 12 力跟踪、压紧指令与 X 向位移](../../figures/gazebo-fr3-hfs-cartesian-force/run12_comparison.png)
+
+![Run 12 首次接触、仿真球底间隙和竖直速度](../../figures/gazebo-fr3-hfs-cartesian-force/run12_impact.png)
+
+[对照 PDF](../../figures/gazebo-fr3-hfs-cartesian-force/run12_comparison.pdf) · [首次接触 PDF](../../figures/gazebo-fr3-hfs-cartesian-force/run12_impact.pdf) · [关节运动](../../../results/gazebo-fr3-hfs-cartesian-force-run12/figures/motion.pdf) · [关节力矩](../../../results/gazebo-fr3-hfs-cartesian-force-run12/figures/effort.pdf) · [首轮 ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-run12/bag/metadata.yaml) · [复测 ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-run12-repeat/bag/metadata.yaml) · [解析接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-force-run12/contact.csv)
+
+### 0.100 mm 间隙的 5 kHz、2 N 基线
 
 台面再抬高 0.100 mm。本次仿真使用 `HfsHardware`，起始姿态、控制器参数、接触刚度和阻尼均与 0.200 mm 工况相同。几何检查确认初始间隙为 0.100 mm，去皮期间记录的法向反力始终为零。 [台面配置](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) · [几何检查](../../../results/gazebo-fr3-hfs-gap-100um-model-check/model_validation.json)
 
@@ -163,7 +216,7 @@ python3 scripts/gazebo_fr3_hfs_cartesian_force_report.py "$out"
 | 终止前解析接触反力峰值 | 0 N | 0 N |
 | 七轴最终力矩指令 | 0 N·m | 0 N·m |
 
-任一关节速度超过 0.02 rad/s，或偏离激活角度超过 0.02 rad，控制器都会重新开始累积静止样本。根据关节状态重建，两组最长连续静止区间都只有 14.0 ms，低于所需的 250 ms，越限主要集中在第 7 轴。两组末端 Z 向速度均低于另设的 20 mm/s 阈值。实验在过渡到力控和启动 2 N 参考力曲线前结束。 [去皮判据源码](../../../src/fr3_joint_controller/src/cartesian_force_control.cpp) · [第一次验证数据](../../../results/gazebo-fr3-hfs-cartesian-force-ff2153e/validation.json) · [第二次验证数据](../../../results/gazebo-fr3-hfs-cartesian-force-ff2153e-repeat/validation.json)
+任一关节速度超过 0.02 rad/s，或偏离激活角度超过 0.02 rad，控制器都会重新开始累积静止样本。根据关节状态重建，两组最长连续静止区间都只有 14.0 ms，低于所需的 250 ms，越限主要集中在第 7 轴。两组末端 Z 向速度均低于另设的 20 mm/s 阈值。实验在过渡到力控和启动 2 N 参考力曲线前结束。 [去皮判据源码](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp#L437) · [第一次验证数据](../../../results/gazebo-fr3-hfs-cartesian-force-ff2153e/validation.json) · [第二次验证数据](../../../results/gazebo-fr3-hfs-cartesian-force-ff2153e-repeat/validation.json)
 
 上一版 `85b3147` 与 `HfsHardware` 配合时，去皮阶段的关节 PD 力矩为零。该版在去皮结束后 0.518 s 触碰台面，碰撞力峰值 25.1 N，并在去皮结束后 0.578 s 触发 `contact_lost`。两个版本均在进入 2 N 保持阶段前结束。 [上一版 HfsHardware 复测](../../../results/gazebo-fr3-hfs-cartesian-force-hfs-hardware/validation.json) · [早期力符号检查](../../../results/gazebo-fr3-hfs-cartesian-force-trial/validation.json) · [早期失联阈值对照](../../../results/gazebo-fr3-hfs-cartesian-force-threshold-repeat/validation.json)
 

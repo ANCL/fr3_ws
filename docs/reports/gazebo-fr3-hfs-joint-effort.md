@@ -26,7 +26,7 @@ The contact system computes penetration from the sphere's lowest point. During p
 
 ## Interfaces and control
 
-The controller reads the seven joint positions and velocities and claims their seven effort command interfaces. It captures the current position on activation. Over the first 6 s the joint-2 reference is $q_{2,d}(t)=q_{2,0}+A\sin^4(\pi t/6)$ with $A=2^\circ$. The joint-2 acceleration command combines reference acceleration with position and velocity error using gains 10 and 2. Pinocchio inverse dynamics converts that command to joint effort with gravity set to zero in the controller model. The remaining six joints use position-hold feedback with gains 10 and 2. [Controller source](../../src/fr3_joint_controller/src/joint_effort_controller.cpp)
+The controller reads the seven joint positions and velocities and claims their seven effort command interfaces. It captures the current position on activation. Over the first 6 s the joint-2 reference is $q_{2,d}(t)=q_{2,0}+A\sin^4(\pi t/6)$ with $A=2^\circ$. The joint-2 acceleration command combines reference acceleration with position and velocity error using gains 10 and 2. Pinocchio inverse dynamics converts that command to joint effort with gravity set to zero in the controller model. The remaining six joints use position-hold feedback with gains 10 and 2. [Controller source](../../src/fr3_joint_controller/src/joint_controller.cpp)
 
 | Signal | Use |
 | --- | --- |
@@ -36,7 +36,7 @@ The controller reads the seven joint positions and velocities and claims their s
 
 ## Build and record
 
-Run `git submodule update --init --recursive` and `./scripts/build.sh` before the first run. The launch uses the existing HFS scene and a separate YAML to register the controller at 1 kHz. The physics step is 50 µs. The run measured a median control period of 1 ms and a median joint-2 telemetry interval of 20 ms. The trajectory amplitude and duration are defined in the controller source and take effect after rebuilding `fr3_joint_controller`.
+Run `git submodule update --init --recursive` and `./scripts/build.sh` before the first run. The launch uses the existing HFS scene and a separate YAML to register the controller at 1 kHz. The physics step is 50 µs. The run measured a median control period of 1 ms and a median joint-2 telemetry interval of 20 ms. The trajectory amplitude and duration are defined in the controller source and take effect after rebuilding `fr3_contact_controller`.
 
 To record a new result, pick a fresh output directory and start the recorder **before** launching Gazebo. Use the same `out` value in both terminals. Set `gui:=false` in the launch command for a headless run.
 

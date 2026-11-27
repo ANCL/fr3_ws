@@ -42,7 +42,9 @@ def read_bag(path):
 def check(run):
     active = (run / 'list_controllers.txt').read_text()
     interfaces = (run / 'list_hardware_interfaces.txt').read_text()
-    assert re.search(r'^joint_effort_controller\s+fr3_joint_controller/JointEffortController\s+active$',
+    assert re.search(r'^joint_effort_controller\s+'
+                     r'(fr3_joint_controller/JointEffortController|fr3_contact_controller/JointController)'
+                     r'\s+active$',
                      active, re.MULTILINE)
     assert all(f'{name}/effort [available] [claimed]' in interfaces for name in JOINTS)
 

@@ -26,7 +26,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true contact_backend:=analyti
 
 ## 接口与控制
 
-控制器读取七个关节的位置与速度，占用七个力矩命令接口，并在激活时记录当前关节位置。前 6 s 内，第 2 关节跟踪 $q_{2,d}(t)=q_{2,0}+A\sin^4(\pi t/6)$，其中 $A=2^\circ$。第 2 关节将参考加速度与位置、速度误差反馈相加，反馈增益分别为 10 和 2。其加速度指令通过 Pinocchio 逆动力学换算为力矩，控制器内的动力学模型将重力设为零。其余六轴使用增益为 10 和 2 的反馈保持激活位置。[控制器源码](../../../src/fr3_joint_controller/src/joint_effort_controller.cpp)
+控制器读取七个关节的位置与速度，占用七个力矩命令接口，并在激活时记录当前关节位置。前 6 s 内，第 2 关节跟踪 $q_{2,d}(t)=q_{2,0}+A\sin^4(\pi t/6)$，其中 $A=2^\circ$。第 2 关节将参考加速度与位置、速度误差反馈相加，反馈增益分别为 10 和 2。其加速度指令通过 Pinocchio 逆动力学换算为力矩，控制器内的动力学模型将重力设为零。其余六轴使用增益为 10 和 2 的反馈保持激活位置。[控制器源码](../../../src/fr3_joint_controller/src/joint_controller.cpp)
 
 | 信号 | 用途 |
 | --- | --- |
@@ -36,7 +36,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true contact_backend:=analyti
 
 ## 构建与记录
 
-首次运行前执行 `git submodule update --init --recursive` 和 `./scripts/build.sh`。启动入口沿用 HFS 模型，通过独立 YAML 注册控制器，更新率为 1 kHz。物理步长为 50 µs。本次控制器更新周期中位数为 1 ms，第 2 关节遥测间隔中位数为 20 ms。轨迹幅值和时长由控制器源码定义，修改后需重新编译 `fr3_joint_controller`。
+首次运行前执行 `git submodule update --init --recursive` 和 `./scripts/build.sh`。启动入口沿用 HFS 模型，通过独立 YAML 注册控制器，更新率为 1 kHz。物理步长为 50 µs。本次控制器更新周期中位数为 1 ms，第 2 关节遥测间隔中位数为 20 ms。轨迹幅值和时长由控制器源码定义，修改后需重新编译 `fr3_contact_controller`。
 
 记录新试验时，选择新的输出目录，并在启动 Gazebo **之前**打开记录器。两个终端使用相同的 `out`。将启动命令中的 `gui:=true` 改为 `gui:=false` 可无界面运行。
 

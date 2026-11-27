@@ -14,14 +14,22 @@ from launch.substitutions import LaunchConfiguration
 def _setup(context):
     share = Path(get_package_share_directory('fr3_hmfc'))
     hfs = share / 'config' / 'gazebo-fr3-hfs'
-    output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
+    case = LaunchConfiguration('case').perform(context)
+    output_dir = LaunchConfiguration('output_dir').perform(context)
+    output_name = 'gazebo-fr3-hfs-cartesian-force'
+    if case == 'run12':
+        output_name += '-run12'
+    output = Path(output_dir or Path.cwd() / 'results' / output_name).resolve()
     output.mkdir(parents=True, exist_ok=True)
     initial_state = hfs / 'fr3_hfs_initial.json'
     parameters = load_config('cartesian-force-hfs')['controller']
-    parameters['contact_pose'] = json.loads(initial_state.read_text())['q_initial_rad']
+    if case == 'run12':
+        parameters.update(load_config('cartesian-force-hfs-run12')['controller'])
+    initial = json.loads(initial_state.read_text())
+    parameters['contact_pose'] = initial['q_initial_rad']
     config = output / 'fr3_hfs_controllers.yaml'
     write_controller_config(
-        config, 'cartesian_force_controller', 'fr3_joint_controller/CartesianForceController',
+        config, 'cartesian_force_controller', 'fr3_contact_controller/CartesianForceController',
         parameters, base=hfs / 'fr3_hfs_controllers.yaml')
     controllers = 'joint_state_broadcaster'
     if LaunchConfiguration('auto_activate').perform(context) == 'true':
@@ -41,8 +49,9 @@ def _setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
-        DeclareLaunchArgument('output_dir', default_value=str(
-            Path.cwd() / 'results' / 'gazebo-fr3-hfs-cartesian-force')),
+        DeclareLaunchArgument('case', default_value='default', choices=['default', 'run12']),
+        DeclareLaunchArgument('output_dir', default_value='',
+                              description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
                               description='Activate with the broadcaster; disable for bag setup'),
         OpaqueFunction(function=_setup),
