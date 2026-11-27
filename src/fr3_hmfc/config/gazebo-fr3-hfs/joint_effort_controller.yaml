@@ -1,0 +1,7 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    joint_effort_controller:
+      type: fr3_joint_controller/JointEffortController

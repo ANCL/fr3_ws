@@ -54,6 +54,7 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 | 标准球头预览 | `sphere_preview.launch.py` | [检查球头和连接杆](../reports/zh-cn/sphere-tool.md#运行方式与输出) |
 | exp020 场景预览与模板 | `fr3_exp020_template.launch.py` | [模型与模板复用](../reports/zh-cn/iac1-tracking-exp020-model.md) |
 | gazebo-fr3-hfs 场景模板 | `gazebo-fr3-hfs.launch.py` | [启动、配置与验证](../models/zh-cn/gazebo-fr3-hfs.md) |
+| gazebo-fr3-hfs 关节力矩控制 | `gazebo-fr3-hfs.launch.py` | [第 2 关节跟踪与球头接触](../reports/zh-cn/gazebo-fr3-hfs-joint-effort.md) |
 
 ## 仿真结果
 
