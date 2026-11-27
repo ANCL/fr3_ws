@@ -1,0 +1,68 @@
+# gazebo-fr3-hfs scene template
+
+[English](gazebo-fr3-hfs.md) | [简体中文](zh-cn/gazebo-fr3-hfs.md)
+
+`gazebo-fr3-hfs` is a reusable FR3 spherical-tool contact scene in `fr3_hmfc`. It starts from the exp020 model and keeps its own tool, table, initial pose, and controller configuration. [exp020 model](../reports/iac1-tracking-exp020-model.md)
+
+## Quick start
+
+Run from the root of the built workspace. Gazebo opens with the arm at the initial pose and continues running until you close the window or press Ctrl+C. [Launch file](../../src/fr3_hmfc/launch/gazebo-fr3-hfs.launch.py)
+
+```bash
+source scripts/simulation_env.sh
+ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true output_dir:="$PWD/results/gazebo-fr3-hfs"
+```
+
+The default output directory is `results/gazebo-fr3-hfs/` relative to the launch working directory. It contains the generated URDF, world SDF, and controller YAML. Set `gui:=false` for headless operation:
+
+```bash
+ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analytic \
+  output_dir:="$PWD/results/gazebo-fr3-hfs-analytic"
+```
+
+## Model and contact
+
+| Item | Default |
+| --- | --- |
+| Robot and initial pose | Official seven-joint FR3 description, with the base fixed at the world origin. The HFS JSON stores the seven joint angles from the first sample of the hardware log `020.csv`. The launch reads that JSON directly. |
+| Tool | Rigid adapter, gripper, fingers, stem, and **15 mm** diameter sphere. The modeled tool assembly has a mass of **0.806 kg**. Its gripper and stem geometry and inertias are approximate. |
+| Table | The horizontal surface sits at world Z **165 mm**. Its modeled footprint is **0.50 m × 0.45 m**. |
+| Tool frames | `fr3_exp020_software_ee` and `fr3_exp020_sphere_center` lie along flange +Z at approximately **103 mm** and **236 mm**, respectively. |
+| Timing | The Gazebo physics step is **50 µs**. The controller manager updates every **1 ms**. |
+
+The default `native` backend uses Gazebo collision contact with the friction fields in the table SDF set to zero. The `analytic` backend applies the spherical-tool contact law through `Fic1Contact`, replacing the sphere collision while retaining the other collision shapes. It writes `contact.csv` with simulation time, ball-center kinematics, and normal contact force. The default pose leaves the sphere clear of the table, so the force trace starts at zero. [Contact plugin](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp)
+
+## ROS 2 interfaces and control
+
+Gazebo spawns the robot before the controller manager activates the selected controllers. Both backends provide seven joint effort commands and position, velocity, and effort states. The default launch activates `joint_state_broadcaster` and holds the starting pose. Read joint states from `/joint_states` and the two tool frames through TF. The Gazebo bridge publishes simulation time on `/clock`. The analytic backend also exposes `fr3/robot_time`, `fr3/robot_model`, and `fr3/robot_state` through ros2_control. [Scene assembly](../../src/fr3_hmfc/fr3_hmfc/gazebo_exp020.py)
+
+## Edit and build
+
+Edit the HFS copies under `src/fr3_hmfc/config/gazebo-fr3-hfs/`:
+
+| File | What to edit |
+| --- | --- |
+| [Tool Xacro](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_iac1_tracking_exp020.urdf.xacro) | Sphere radius and offset, tool geometry, inertias, and software EE. |
+| [World SDF](../../src/fr3_hmfc/config/gazebo-fr3-hfs/iac1_tracking_exp020.world.sdf) | Table pose and visual and collision dimensions. The analytic backend takes the plane height from the table pose and collision box. Use a horizontal table with this backend. |
+| [Initial-state JSON](../../src/fr3_hmfc/config/gazebo-fr3-hfs/iac1_tracking_exp020_initial.json) | Seven `q_initial_rad` angles in joint order, in radians. |
+| [Controller YAML](../../src/fr3_hmfc/config/gazebo-fr3-hfs/iac1_tracking_exp020_controllers.yaml) | Update rate and controller types under `controller_manager.ros__parameters`. |
+
+Relaunch after editing the configuration. For a new installation, build the workspace using its ROS 2 Jazzy and Gazebo Harmonic setup. The project README lists the verified dependency versions. [Build instructions](../../README.md#quick-start)
+
+| Launch arguments | Usage |
+| --- | --- |
+| `initial_state_file` | Use another initial-state JSON. |
+| `controller_config`, `controllers` | Supply a controller YAML and a space-separated list of controllers to activate. |
+| `contact_backend` | Select `native` or `analytic`. |
+| `preload`, `friction_mu`, `tangent_disturbance` | Analytic-contact settings, all zero by default. For nonzero preload, use an initial pose with the corresponding sphere penetration. |
+| `gui`, `physics_step`, `output_dir` | Set GUI visibility, the physics step in seconds, and the output directory. |
+
+## Validation
+
+Both backends published all seven joints in headless launch checks, and the analytic backend produced contact samples. A separate check changed the sphere radius, table height, and first joint angle in a temporary copy of the HFS configuration and confirmed those values in the generated model.
+
+For the default native scene, check the seven joints, the two tool-frame offsets, and the initial sphere-to-table clearance. The clearance is approximately **2.14 mm**. The check writes `model_validation.json` in the run directory and uses the original exp020 geometry and pose as its baseline. [Model check script](../../scripts/iac1_tracking_exp020_model_check.py)
+
+```bash
+python3 scripts/iac1_tracking_exp020_model_check.py results/gazebo-fr3-hfs
+```

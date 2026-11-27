@@ -53,7 +53,7 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 | IAC1E2 exp020 静止力调节 | `cartesian-iac1e2-exp020-regulation.launch.py` | [法向力调节](../reports/zh-cn/iac1e2-exp020-regulation.md) · [摩擦与扰动](../reports/zh-cn/iac1e2-exp020-friction.md) |
 | 标准球头预览 | `sphere_preview.launch.py` | [检查球头和连接杆](../reports/zh-cn/sphere-tool.md#运行方式与输出) |
 | exp020 场景预览与模板 | `fr3_exp020_template.launch.py` | [模型与模板复用](../reports/zh-cn/iac1-tracking-exp020-model.md) |
-| gazebo-fr3-hfs 场景模板 | `gazebo-fr3-hfs.launch.py` | [从 exp020 复制的可编辑场景文件](../../src/fr3_hmfc/config/gazebo-fr3-hfs/) |
+| gazebo-fr3-hfs 场景模板 | `gazebo-fr3-hfs.launch.py` | [启动、配置与验证](../models/zh-cn/gazebo-fr3-hfs.md) |
 
 ## 仿真结果
 
