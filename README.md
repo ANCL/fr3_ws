@@ -53,8 +53,8 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | IAC1E2 exp020 stationary force regulation | `cartesian-iac1e2-exp020-regulation.launch.py` | [Force regulation](docs/reports/iac1e2-exp020-regulation.md) · [Friction and disturbance](docs/reports/iac1e2-exp020-friction.md) |
 | Standard tool preview | `sphere_preview.launch.py` | [Inspect the sphere and stem](docs/reports/sphere-tool.md#running-and-output) |
 | exp020 scene preview and template | `fr3_exp020_template.launch.py` | [Model and template reuse](docs/reports/iac1-tracking-exp020-model.md) |
-| gazebo-fr3-hfs scene template | `gazebo-fr3-hfs.launch.py` | [Scene files, contact parameters, and validation](docs/models/gazebo-fr3-hfs.md) |
-| gazebo-fr3-hfs joint effort | `gazebo-fr3-hfs.launch.py` | [Joint-2 tracking and sphere contact](docs/reports/gazebo-fr3-hfs-joint-effort.md) |
+| gazebo-fr3-hfs scene template | `gazebo-fr3-hfs.launch.py` | [Official Franka Hand, 25 mm sphere, and scene validation](docs/models/gazebo-fr3-hfs.md) |
+| gazebo-fr3-hfs joint effort | `gazebo-fr3-hfs.launch.py` | [Joint-2 tracking and sphere contact with the original 15 mm sphere](docs/reports/gazebo-fr3-hfs-joint-effort.md) |
 
 ## Simulation results
 

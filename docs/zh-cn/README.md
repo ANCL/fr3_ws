@@ -53,8 +53,8 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 | IAC1E2 exp020 静止力调节 | `cartesian-iac1e2-exp020-regulation.launch.py` | [法向力调节](../reports/zh-cn/iac1e2-exp020-regulation.md) · [摩擦与扰动](../reports/zh-cn/iac1e2-exp020-friction.md) |
 | 标准球头预览 | `sphere_preview.launch.py` | [检查球头和连接杆](../reports/zh-cn/sphere-tool.md#运行方式与输出) |
 | exp020 场景预览与模板 | `fr3_exp020_template.launch.py` | [模型与模板复用](../reports/zh-cn/iac1-tracking-exp020-model.md) |
-| gazebo-fr3-hfs 场景模板 | `gazebo-fr3-hfs.launch.py` | [场景文件、接触参数与验证](../models/zh-cn/gazebo-fr3-hfs.md) |
-| gazebo-fr3-hfs 关节力矩控制 | `gazebo-fr3-hfs.launch.py` | [第 2 关节跟踪与球头接触](../reports/zh-cn/gazebo-fr3-hfs-joint-effort.md) |
+| gazebo-fr3-hfs 场景模板 | `gazebo-fr3-hfs.launch.py` | [官方 Franka Hand、25 mm 球头与场景验证](../models/zh-cn/gazebo-fr3-hfs.md) |
+| gazebo-fr3-hfs 关节力矩控制 | `gazebo-fr3-hfs.launch.py` | [原 15 mm 球头的第 2 关节跟踪与接触结果](../reports/zh-cn/gazebo-fr3-hfs-joint-effort.md) |
 
 ## 仿真结果
 

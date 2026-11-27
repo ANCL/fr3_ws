@@ -2,11 +2,20 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fr3_hfs">
   <xacro:include filename="$(find franka_description)/robots/fr3/fr3.urdf.xacro"/>
 
-  <!-- Flange-to-stop, sphere and EE dimensions come from the alignment plan.
-       Other dimensions and masses describe the provisional rigid assembly. -->
-  <xacro:property name="tool_stop_z" value="0.063"/>
-  <xacro:property name="ball_z" value="0.2355"/>
-  <xacro:property name="ball_radius" value="0.0075"/>
+  <!-- The hand collision mesh ends at about 66 mm along the tool axis. -->
+  <xacro:property name="mount_z" value="0.066"/>
+  <xacro:property name="tool_length" value="0.125"/>
+  <xacro:property name="ball_radius" value="0.0125"/>
+  <xacro:property name="stem_length" value="${tool_length-ball_radius}"/>
+  <!-- Retain the previous model's nominal shaft and sphere densities. -->
+  <xacro:property name="stem_mass" value="${0.05*stem_length/0.1725}"/>
+  <xacro:property name="ball_mass" value="${0.003*(ball_radius/0.0075)**3}"/>
+
+  <link name="fr3_hfs_tool_mount"/>
+  <joint name="fr3_hfs_tool_mount_joint" type="fixed">
+    <parent link="fr3_hand"/><child link="fr3_hfs_tool_mount"/>
+    <origin xyz="0 0 ${mount_z}"/>
+  </joint>
 
   <xacro:macro name="assembly_part" params="name xyz mass ixx iyy izz rgba *shape">
     <link name="${name}">
@@ -21,38 +30,19 @@
       <collision><geometry><xacro:insert_block name="shape"/></geometry></collision>
     </link>
     <joint name="${name}_joint" type="fixed">
-      <parent link="fr3_link8"/><child link="${name}"/><origin xyz="${xyz}"/>
+      <parent link="fr3_hfs_tool_mount"/><child link="${name}"/><origin xyz="${xyz}"/>
     </joint>
   </xacro:macro>
 
-  <xacro:macro name="assembly_box" params="name xyz mass x y z rgba">
-    <xacro:assembly_part name="${name}" xyz="${xyz}" mass="${mass}"
-      ixx="${mass*(y*y+z*z)/12}" iyy="${mass*(x*x+z*z)/12}"
-      izz="${mass*(x*x+y*y)/12}" rgba="${rgba}">
-      <box size="${x} ${y} ${z}"/>
-    </xacro:assembly_part>
-  </xacro:macro>
-
-  <xacro:macro name="assembly_cylinder" params="name start_z length radius mass rgba">
-    <xacro:property name="transverse" value="${mass*(3*radius**2+length**2)/12}"/>
-    <xacro:assembly_part name="${name}" xyz="0 0 ${start_z+length/2}" mass="${mass}"
-      ixx="${transverse}" iyy="${transverse}" izz="${mass*radius**2/2}" rgba="${rgba}">
-      <cylinder radius="${radius}" length="${length}"/>
-    </xacro:assembly_part>
-  </xacro:macro>
-
-  <xacro:assembly_cylinder name="fr3_hfs_adapter" start_z="0.0" length="0.023"
-    radius="0.026" mass="0.04" rgba="0.58 0.62 0.68 1"/>
-  <xacro:assembly_box name="fr3_hfs_gripper" xyz="0 0 ${(0.023+tool_stop_z)/2}"
-    mass="0.6544" x="0.068" y="0.09" z="${tool_stop_z-0.023}" rgba="0.88 0.9 0.92 1"/>
-  <xacro:assembly_box name="fr3_hfs_finger_left" xyz="0 0.014 ${tool_stop_z+0.024}"
-    mass="0.0291" x="0.024" y="0.012" z="0.048" rgba="0.13 0.17 0.21 1"/>
-  <xacro:assembly_box name="fr3_hfs_finger_right" xyz="0 -0.014 ${tool_stop_z+0.024}"
-    mass="0.0291" x="0.024" y="0.012" z="0.048" rgba="0.13 0.17 0.21 1"/>
-  <xacro:assembly_cylinder name="fr3_hfs_tool_stem" start_z="${tool_stop_z}"
-    length="${ball_z-tool_stop_z}" radius="0.008" mass="0.05" rgba="0.85 0.64 0.30 1"/>
-  <xacro:property name="ball_inertia" value="${0.4*0.003*ball_radius**2}"/>
-  <xacro:assembly_part name="fr3_hfs_sphere_center" xyz="0 0 ${ball_z}" mass="0.003"
+  <xacro:property name="stem_radius" value="0.008"/>
+  <xacro:property name="stem_transverse" value="${stem_mass*(3*stem_radius**2+stem_length**2)/12}"/>
+  <xacro:assembly_part name="fr3_hfs_tool_stem" xyz="0 0 ${stem_length/2}" mass="${stem_mass}"
+    ixx="${stem_transverse}" iyy="${stem_transverse}" izz="${stem_mass*stem_radius**2/2}"
+    rgba="0.85 0.64 0.30 1">
+    <cylinder radius="${stem_radius}" length="${stem_length}"/>
+  </xacro:assembly_part>
+  <xacro:property name="ball_inertia" value="${0.4*ball_mass*ball_radius**2}"/>
+  <xacro:assembly_part name="fr3_hfs_sphere_center" xyz="0 0 ${stem_length}" mass="${ball_mass}"
     ixx="${ball_inertia}" iyy="${ball_inertia}" izz="${ball_inertia}" rgba="0.08 0.33 0.75 1">
     <sphere radius="${ball_radius}"/>
   </xacro:assembly_part>

@@ -2,11 +2,11 @@
 
 [English](../gazebo-fr3-hfs-joint-effort.md) | [简体中文](gazebo-fr3-hfs-joint-effort.md)
 
-在球头 FR3 模型中以无界面方式激活 `JointEffortController`，记录了 8.62 s 仿真运动。第 2 关节的参考行程为 2°，实际最大位移为 1.23°。球头在往返过程中接触台面，法向反力峰值为 10.3 N。
+本报告的无界面试验使用原 HFS 几何，球头直径 15 mm，台面高度 165 mm。激活 `JointEffortController` 后记录了 8.62 s 仿真运动。第 2 关节的参考行程为 2°，实际最大位移为 1.23°。球头在往返过程中接触台面，法向反力峰值为 10.3 N。[当前 HFS 场景](../../models/zh-cn/gazebo-fr3-hfs.md)
 
 ## 快速开始
 
-从已构建的工作空间根目录执行下列命令。参考轨迹在 6 s 仿真时间后回到起点，Gazebo 窗口保持打开，控制器继续保持激活时的姿态。
+从已构建的工作空间根目录执行下列命令，在当前安装的 HFS 场景中运行关节力矩控制器。参考轨迹在 6 s 仿真时间后回到起点，Gazebo 窗口保持打开，控制器继续保持激活时的姿态。
 
 ```bash
 source scripts/simulation_env.sh
@@ -38,7 +38,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true contact_backend:=analyti
 
 首次运行前执行 `git submodule update --init --recursive` 和 `./scripts/build.sh`。启动入口沿用 HFS 模型，通过独立 YAML 注册控制器，更新率为 1 kHz。物理步长为 50 µs。本次控制器更新周期中位数为 1 ms，第 2 关节遥测间隔中位数为 20 ms。轨迹幅值和时长由控制器源码定义，修改后需重新编译 `fr3_joint_controller`。
 
-复现实验时，选择新的输出目录，并在启动 Gazebo **之前**打开记录器。两个终端使用相同的 `out`。将启动命令中的 `gui:=true` 改为 `gui:=false` 可复现无界面运行。
+记录新试验时，选择新的输出目录，并在启动 Gazebo **之前**打开记录器。两个终端使用相同的 `out`。将启动命令中的 `gui:=true` 改为 `gui:=false` 可无界面运行。
 
 ```bash
 source scripts/simulation_env.sh

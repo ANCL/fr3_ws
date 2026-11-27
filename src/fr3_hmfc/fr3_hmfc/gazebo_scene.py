@@ -30,43 +30,95 @@ class SceneNames:
     table: str
     bare_model: str
     contact_config: str
+    finger_extension: float | None = None
+
+
+def _origin_transform(element):
+    origin = element.find('origin')
+    if origin is None:
+        return np.eye(3), np.zeros(3)
+    xyz = np.fromstring(origin.get('xyz', '0 0 0'), sep=' ')
+    angles = np.fromstring(origin.get('rpy', '0 0 0'), sep=' ')
+    cr, cp, cy = np.cos(angles)
+    sr, sp, sy = np.sin(angles)
+    rotation = np.array([
+        [cy*cp, cy*sp*sr-sy*cr, cy*sp*cr+sy*sr],
+        [sy*cp, sy*sp*sr+cy*cr, sy*sp*cr-cy*sr],
+        [-sp, cp*sr, cp*cr],
+    ])
+    return rotation, xyz
+
+
+def _fix_fingers(robot, extension):
+    for name in ('fr3_finger_joint1', 'fr3_finger_joint2'):
+        joint = robot.find(f"joint[@name='{name}']")
+        rotation, xyz = _origin_transform(joint)
+        axis = np.fromstring(joint.find('axis').get('xyz'), sep=' ')
+        xyz += extension * (rotation @ axis)
+        joint.find('origin').set('xyz', ' '.join(map(str, xyz)))
+        joint.set('type', 'fixed')
+        for tag in ('axis', 'limit', 'mimic', 'dynamics'):
+            element = joint.find(tag)
+            if element is not None:
+                joint.remove(element)
+
+
+def _fixed_tool_inertia(robot, frames):
+    parts = []
+    for name, (rotation, xyz) in frames.items():
+        if name == 'fr3_link8':
+            continue
+        inertial = robot.find(f"link[@name='{name}']/inertial")
+        if inertial is None:
+            continue
+        orientation, offset = _origin_transform(inertial)
+        axes = rotation @ orientation
+        inertia = inertial.find('inertia')
+        ixx, ixy, ixz, iyy, iyz, izz = (
+            float(inertia.get(key)) for key in ('ixx', 'ixy', 'ixz', 'iyy', 'iyz', 'izz'))
+        tensor = [[ixx, ixy, ixz], [ixy, iyy, iyz], [ixz, iyz, izz]]
+        parts.append((float(inertial.find('mass').get('value')),
+                      xyz + rotation @ offset, axes @ tensor @ axes.T))
+    mass = sum(m for m, _, _ in parts)
+    center = sum(m*r for m, r, _ in parts)/mass
+    tensor = np.zeros((3, 3))
+    for m, r, inertia in parts:
+        delta = r-center
+        tensor += inertia + m*(np.dot(delta, delta)*np.eye(3)-np.outer(delta, delta))
+    return mass, center, tensor
 
 
 def _configure_analytic_contact(scene, robot, gazebo, hardware, world, output,
                                 preload, friction_mu, tangent_disturbance, contact_parameters):
-    ee = robot.find(f"joint[@name='{scene.tool}_software_ee_joint']/origin")
-    sphere = robot.find(f"joint[@name='{scene.tool}_sphere_center_joint']/origin")
-    stem = robot.find(f"joint[@name='{scene.tool}_tool_stem_joint']/origin")
+    ee_z = robot.find(f"joint[@name='{scene.tool}_software_ee_joint']/origin").get('xyz').split()[2]
     cylinder = robot.find(f"link[@name='{scene.tool}_tool_stem']/collision/geometry/cylinder")
     ball = robot.find(f"link[@name='{scene.tool}_sphere_center']")
     table = world.find(f".//model[@name='{scene.table}']")
     top = float(table.findtext('pose').split()[2]) + float(
         table.findtext('link/collision/geometry/box/size').split()[2])/2
 
-    parts = []
+    fixed_children = {}
     for joint in robot.findall("joint[@type='fixed']"):
-        child = joint.find('child').get('link')
-        if joint.find('parent').get('link') != 'fr3_link8' or not child.startswith(f'{scene.tool}_'):
-            continue
-        inertia = robot.find(f"link[@name='{child}']/inertial")
-        if inertia is not None:
-            center = np.fromstring(joint.find('origin').get('xyz'), sep=' ')
-            tensor = [float(inertia.find('inertia').get(key)) for key in ('ixx', 'iyy', 'izz')]
-            parts.append((float(inertia.find('mass').get('value')), center, tensor))
-    mass = sum(m for m, _, _ in parts)
-    center = sum(m*r for m, r, _ in parts)/mass
-    tensor = np.zeros((3, 3))
-    for m, r, diagonal in parts:
-        delta = r-center
-        tensor += np.diag(diagonal) + m*(np.dot(delta, delta)*np.eye(3)-np.outer(delta, delta))
-    np.testing.assert_allclose(center[:2], 0, atol=1e-12)
-    np.testing.assert_allclose(tensor, np.diag(tensor.diagonal()), atol=1e-12)
+        fixed_children.setdefault(joint.find('parent').get('link'), []).append(joint)
+    frames = {'fr3_link8': (np.eye(3), np.zeros(3))}
+    descendants = ['fr3_link8']
+    while descendants:
+        parent = descendants.pop()
+        rotation, xyz = frames[parent]
+        for joint in fixed_children.get(parent, ()):
+            child = joint.find('child').get('link')
+            orientation, offset = _origin_transform(joint)
+            frames[child] = (rotation @ orientation, xyz + rotation @ offset)
+            descendants.append(child)
+    mass, center, tensor = _fixed_tool_inertia(robot, frames)
     hardware.find('plugin').text = 'fr3_hmfc/Fic1Hardware'
     for key, value in {
         'robot_type': 'fr3', 'initial_normal_force': preload,
-        'seed_force_from_preload': 'true', 'tool_tcp_z': ee.get('xyz').split()[2],
+        'seed_force_from_preload': 'true', 'tool_tcp_z': ee_z,
         'tool_mass': mass, 'tool_com_z': center[2], 'tool_ixx': tensor[0, 0],
         'tool_iyy': tensor[1, 1], 'tool_izz': tensor[2, 2],
+        'tool_com_x': center[0], 'tool_com_y': center[1],
+        'tool_ixy': tensor[0, 1], 'tool_ixz': tensor[0, 2], 'tool_iyz': tensor[1, 2],
     }.items():
         ET.SubElement(hardware, 'param', name=key).text = str(value)
 
@@ -85,11 +137,12 @@ def _configure_analytic_contact(scene, robot, gazebo, hardware, world, output,
     libdir = Path(get_package_prefix('fr3_hmfc')) / 'lib'
     contact = ET.SubElement(gazebo, 'plugin', filename=str(libdir / 'libfic1_contact.so'),
                             name='fr3_hmfc::Fic1Contact')
-    midpoint = float(stem.get('xyz').split()[2])
+    midpoint = frames[f'{scene.tool}_tool_stem'][1][2]
     half_length = float(cylinder.get('length'))/2
     for key, value in {
         'model_urdf': bare_path, 'contact_enabled': 'true', 'output_file': output / 'contact.csv',
-        'tool_tcp_z': sphere.get('xyz').split()[2], 'sphere_radius': radius, 'plane_z': top,
+        'tool_tcp_z': frames[f'{scene.tool}_sphere_center'][1][2],
+        'sphere_radius': radius, 'plane_z': top,
         'stem_start_z': midpoint-half_length, 'stem_end_z': midpoint+half_length,
         'stem_radius': cylinder.get('radius'),
         'friction_mu': friction_mu, 'tangent_disturbance_N': tangent_disturbance,
@@ -119,9 +172,12 @@ def create_scene(*, scene, config, output, gui, q_initial, step, controller_conf
             raise ValueError(f'{name} must be nonnegative and requires analytic contact when nonzero')
     output.mkdir(parents=True, exist_ok=True)
     document = xacro.process_file(str(config / f'{scene.model}.urdf.xacro'),
-                                 mappings={'hand': 'false', 'connected_to': 'world',
+                                 mappings={'hand': str(scene.finger_extension is not None).lower(),
+                                           'connected_to': 'world',
                                            'include_self_collision_geometry': 'false'})
     robot = ET.fromstring(document.toxml())
+    if scene.finger_extension is not None:
+        _fix_fingers(robot, scene.finger_extension)
 
     control = ET.SubElement(robot, 'ros2_control', name=scene.hardware, type='system')
     hardware = ET.SubElement(control, 'hardware')

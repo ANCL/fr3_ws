@@ -15,8 +15,8 @@
     </light>
     <model name="fr3_hfs_table">
       <static>true</static>
-      <!-- Center at 145 mm plus half the 40 mm thickness gives a 165 mm top. -->
-      <pose>0.65 0 0.145 0 0 0</pose>
+      <!-- Center at 197 mm plus half the 40 mm thickness gives a 217 mm top. -->
+      <pose>0.65 0 0.197 0 0 0</pose>
       <link name="surface">
         <visual name="surface_visual">
           <geometry><box><size>0.50 0.45 0.04</size></box></geometry>

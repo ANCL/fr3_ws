@@ -24,17 +24,17 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analyt
 
 | 项目 | 默认设置 |
 | --- | --- |
-| 机器人与初态 | 采用官方七关节 FR3 描述，基座固定在世界原点。HFS 的初态 JSON 保存实机记录首帧的七个关节角，启动时直接读取该 JSON。 |
-| 工具 | 刚性装配由法兰连接件、夹爪、手指、工具杆和直径 **15 mm** 的球头组成。总成模型质量为 **0.806 kg**，夹爪与工具杆的几何和惯量采用近似值。 |
-| 台面 | 水平上表面位于世界坐标系 Z **165 mm**，建模范围为 **0.50 m × 0.45 m**。 |
-| 工具坐标系 | `fr3_hfs_software_ee` 和 `fr3_hfs_sphere_center` 分别位于法兰 +Z 方向约 **103 mm** 和 **236 mm** 处。 |
+| 机器人与初态 | 采用官方七关节 FR3 和 Franka Hand，基座固定在世界原点。两侧手指各从闭合位置外移 **12 mm** 后固定。HFS 初态 JSON 保存实机记录首帧的七个关节角。 |
+| 工具 | 工具轴连接到沿法兰 +Z **66 mm** 处的壳体外安装面。从安装面到直径 **25 mm** 的固定球头最远端为 **125 mm**。工具轴半径为 **8 mm**。沿用原工具轴和球头的标称密度，夹爪与工具总成的模型质量为 **0.759 kg**。 |
+| 台面 | 水平上表面位于世界坐标系 Z **217 mm**，建模范围为 **0.50 m × 0.45 m**。 |
+| 工具坐标系 | `fr3_hfs_tool_mount` 位于壳体外安装面。`fr3_hfs_software_ee` 和 `fr3_hfs_sphere_center` 分别位于法兰 +Z 方向约 **103 mm** 和 **179 mm** 处。 |
 | 时间设置 | Gazebo 物理步长 **50 µs**，控制器管理器更新周期 **1 ms**。 |
 
-默认的 `native` 后端使用 Gazebo 碰撞，台面 SDF 的摩擦字段设为零。`analytic` 后端由 `Fic1Contact` 计算球面接触力，替代球头的碰撞接触，并保留其余碰撞几何。它生成 `fr3_hfs_bare_model.urdf` 作为接触插件使用的裸臂模型，并将仿真时间、球心运动和法向接触力写入 `contact.csv`。默认姿态下球头与台面有间隙，法向力记录从零开始。[接触插件](../../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp)
+默认的 `native` 后端使用 Gazebo 碰撞，台面 SDF 的摩擦字段设为零。`analytic` 后端由 `Fic1Contact` 计算球面接触力，替代球头的碰撞接触，并保留其余碰撞几何。硬件接口使用固定总成的质量、质心和完整惯量张量。启动时生成接触插件所需的裸臂模型 `fr3_hfs_bare_model.urdf`，并将仿真时间、球心运动和法向接触力写入 `contact.csv`。默认姿态下球头与台面有间隙，法向力记录从零开始。[接触插件](../../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp)
 
 ## ROS 2 接口与控制
 
-Gazebo 生成机器人后，控制器管理器激活所选控制器。两种后端都提供七个关节力矩指令接口，以及关节位置、速度和力矩状态接口。默认启动 `joint_state_broadcaster` 并保持初始姿态。通过 `/joint_states` 读取关节状态，通过 TF 读取两个工具坐标系。Gazebo 桥接节点在 `/clock` 发布仿真时钟。解析接触后端还通过 ros2_control 提供 `fr3/robot_time`、`fr3/robot_model` 和 `fr3/robot_state`。[场景装配代码](../../../src/fr3_hmfc/fr3_hmfc/gazebo_scene.py)
+Gazebo 生成机器人后，控制器管理器激活所选控制器。两种后端都提供七个关节力矩指令接口，以及关节位置、速度和力矩状态接口。默认启动 `joint_state_broadcaster` 并保持初始姿态。通过 `/joint_states` 读取关节状态，通过 TF 读取工具坐标系。Gazebo 桥接节点在 `/clock` 发布仿真时钟。解析接触后端还通过 ros2_control 提供 `fr3/robot_time`、`fr3/robot_model` 和 `fr3/robot_state`。[场景装配代码](../../../src/fr3_hmfc/fr3_hmfc/gazebo_scene.py)
 
 ## 配置与构建
 
@@ -42,7 +42,8 @@ Gazebo 生成机器人后，控制器管理器激活所选控制器。两种后�
 
 | 文件 | 可修改内容 |
 | --- | --- |
-| [工具 Xacro](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.urdf.xacro) | 球头半径和偏置、工具几何、惯量及软件 EE。 |
+| [工具 Xacro](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.urdf.xacro) | 壳体安装面、工具总长、球头半径、惯量及软件 EE。 |
+| [HFS 启动文件](../../../src/fr3_hmfc/launch/gazebo-fr3-hfs.launch.py) | 两侧手指固定位置相对闭合位置的偏移量。 |
 | [世界 SDF](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) | 台面位姿、显示尺寸与碰撞尺寸。解析接触从台面位姿和碰撞盒计算平面高度，使用该后端时将台面设为水平。 |
 | [初态 JSON](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_initial.json) | 按关节顺序填写七个 `q_initial_rad` 角度，单位为弧度。 |
 | [控制器 YAML](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_controllers.yaml) | 在 `controller_manager.ros__parameters` 下设置更新频率和控制器类型。 |
@@ -60,9 +61,7 @@ Gazebo 生成机器人后，控制器管理器激活所选控制器。两种后�
 
 ## 验证
 
-两种后端均通过无界面启动检查，并发布了七个关节的状态。解析接触还生成了接触采样。另在临时 HFS 配置中修改球头半径、台面高度和第一个关节角，确认生成模型采用了修改后的数值。
-
-默认原生场景可检查七个关节、两个工具坐标系的偏置以及球底初始间隙。间隙约为 **2.14 mm**。脚本使用 HFS 默认几何和初态配置作为基准，并将 `model_validation.json` 写入运行目录。[模型检查脚本](../../../scripts/gazebo_fr3_hfs_model_check.py)
+原生场景已在 Gazebo 打开并发布七轴关节状态。解析接触后端通过无界面启动检查，记录到起始姿态的法向力为零。默认模型检查覆盖固定手指、工具尺寸与坐标变换、Gazebo 球头碰撞体和初始间隙。球底与台面相距 **2.05 mm**，工具轴与每侧手指碰撞体的最小横向间隙为 **3.98 mm**。脚本将 `model_validation.json` 写入运行目录。[模型检查脚本](../../../scripts/gazebo_fr3_hfs_model_check.py)
 
 ```bash
 python3 scripts/gazebo_fr3_hfs_model_check.py results/gazebo-fr3-hfs

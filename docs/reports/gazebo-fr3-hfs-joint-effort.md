@@ -2,11 +2,11 @@
 
 [English](gazebo-fr3-hfs-joint-effort.md) | [简体中文](zh-cn/gazebo-fr3-hfs-joint-effort.md)
 
-The headless run activated `JointEffortController` on the spherical-tool FR3 and recorded 8.62 s of simulated motion. Joint 2 reached 1.23° of the 2° reference excursion. The sphere touched the table during the sweep and the normal reaction peaked at 10.3 N.
+The headless run used the original HFS geometry with a 15 mm sphere and a 165 mm table. It activated `JointEffortController` and recorded 8.62 s of simulated motion. Joint 2 reached 1.23° of the 2° reference excursion. The sphere touched the table during the sweep and the normal reaction peaked at 10.3 N. [Current HFS geometry](../models/gazebo-fr3-hfs.md)
 
 ## Quick start
 
-From the built workspace root, launch the case with the GUI. The joint-2 reference returns to its starting value after 6 s of simulation. Gazebo stays open and the controller continues holding the activation pose.
+From the built workspace root, run the joint-effort controller with the currently installed HFS scene. The joint-2 reference returns to its starting value after 6 s of simulation. Gazebo stays open and the controller continues holding the activation pose.
 
 ```bash
 source scripts/simulation_env.sh
@@ -38,7 +38,7 @@ The controller reads the seven joint positions and velocities and claims their s
 
 Run `git submodule update --init --recursive` and `./scripts/build.sh` before the first run. The launch uses the existing HFS scene and a separate YAML to register the controller at 1 kHz. The physics step is 50 µs. The run measured a median control period of 1 ms and a median joint-2 telemetry interval of 20 ms. The trajectory amplitude and duration are defined in the controller source and take effect after rebuilding `fr3_joint_controller`.
 
-To record a new result, pick a fresh output directory and start the recorder **before** launching Gazebo. Use the same `out` value in both terminals. Set `gui:=false` in the launch command to reproduce the headless run.
+To record a new result, pick a fresh output directory and start the recorder **before** launching Gazebo. Use the same `out` value in both terminals. Set `gui:=false` in the launch command for a headless run.
 
 ```bash
 source scripts/simulation_env.sh

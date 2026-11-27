@@ -33,6 +33,11 @@ class Fic1Hardware : public gz_ros2_control::GazeboSimSystemInterface {
            std::stod(p.at("tool_com_z")),std::stod(p.at("tool_ixx")),std::stod(p.at("tool_izz"))};
     if (!std::isfinite(tool_.mass) || tool_.mass<=0) return false;
     if (p.count("tool_iyy")) tool_.iyy=std::stod(p.at("tool_iyy"));
+    if (p.count("tool_com_x")) tool_.com_x=std::stod(p.at("tool_com_x"));
+    if (p.count("tool_com_y")) tool_.com_y=std::stod(p.at("tool_com_y"));
+    if (p.count("tool_ixy")) tool_.ixy=std::stod(p.at("tool_ixy"));
+    if (p.count("tool_ixz")) tool_.ixz=std::stod(p.at("tool_ixz"));
+    if (p.count("tool_iyz")) tool_.iyz=std::stod(p.at("tool_iyz"));
     ecm_ = &ecm;
     link_ = ecm.EntityByComponents(gz::sim::components::Name("fr3_link0"), gz::sim::components::Link());
     if (link_ == gz::sim::kNullEntity) return false;
