@@ -40,5 +40,5 @@ def check_hand_tool(robot, frames, ball_radius):
 if __name__ == '__main__':
     main(model='fr3_hfs', world_name='fr3_hfs', tool='fr3_hfs',
          table_name='fr3_hfs_table', initial_file='gazebo-fr3-hfs/fr3_hfs_initial.json',
-         ball_offset=0.1785, ball_radius=0.0125, table_height=0.217,
-         initial_gap=0.00204808, check_tool=check_hand_tool)
+         ball_offset=0.1785, ball_radius=0.0125, table_height=0.218948,
+         initial_gap=0.00010008, check_tool=check_hand_tool)

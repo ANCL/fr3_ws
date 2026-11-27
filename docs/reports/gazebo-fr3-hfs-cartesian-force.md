@@ -2,7 +2,7 @@
 
 [English](gazebo-fr3-hfs-cartesian-force.md) | [简体中文](zh-cn/gazebo-fr3-hfs-cartesian-force.md)
 
-At 5 kHz, controller revision `ff2153e` completed taring and entered force control in two HFS runs. Both ended with `contact_lost` after the first rebound, before reaching the 2 N hold. Reducing only the analytic contact stiffness lowered the first impact peak from 25.2 N to 15.5 N.
+With a 0.100 mm initial sphere clearance, two of three 5 kHz HFS runs completed the full 2 s hold at 2 N and then unloaded. With the original contact parameters, their first impact peaks were 2.94–2.95 N and the sphere briefly reopened the gap by up to 18.1 µm before regaining sustained contact. The third run stopped at the force limit after contact during simulator startup.
 
 ## Quick start
 
@@ -23,7 +23,7 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
 | --- | --- |
 | Runtime | ROS 2 Jazzy, Gazebo Harmonic 8.15.0, and Pinocchio 4.1.0. |
 | Robot and tool | Seven-axis FR3, official Franka Hand with fixed fingers, and a rigid spherical tip of diameter 25 mm. The software end effector is 103 mm along flange +Z, and the sphere center is 179 mm along the same axis. |
-| Table and initial state | Horizontal table at world $z=217$ mm. The sphere starts with approximately 2.05 mm clearance and zero preload. |
+| Table and initial state | Horizontal table at approximately 219 mm in world Z. The current sphere clearance is 0.100 mm at zero preload. Historical runs used 0.200 mm and 2.05 mm. |
 | Contact law | With penetration $\delta>0$, Gazebo applies an upward normal reaction $F_n=\max(0,k\delta-cv_z)$ through the sphere center. The stiffness is $10^6$ N/m and the damping is $10^3$ N·s/m. The tangential disturbance and friction coefficient are zero. |
 | Timing | Gazebo physics step of 50 µs, controller manager configured at 5 kHz (1 kHz for the earlier baseline), contact CSV logged at about 1 kHz, and controller telemetry recorded at a median interval of 20 ms. |
 
@@ -82,9 +82,53 @@ python3 scripts/gazebo_fr3_hfs_cartesian_force_report.py "$out"
 
 ## Validation and results
 
-### 5 kHz runs
+### Current 5 kHz runs with 0.100 mm clearance
 
-Both runs used `HfsHardware`, a 50 µs physics step, and the original 2 N controller profile and tare thresholds. The first run used the original analytic stiffness. A temporary [comparison launch](../../results/gazebo-fr3-hfs-cartesian-force-5khz-soft/comparison.launch.py) lowered stiffness for the second run. The generated controller YAML was identical in both runs. Contact damping remained at $10^3\,\mathrm{N\,s/m}$. The scene configuration uses 5 kHz with the original contact stiffness.
+The table was raised by another 0.100 mm. The generated model used `HfsHardware` and the same initial pose, controller parameters, contact stiffness and damping as the 0.200 mm trial. The geometry check gave 0.100 mm clearance and the recorded normal reaction was zero throughout taring. [Table configuration](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) · [Geometry check](../../results/gazebo-fr3-hfs-gap-100um-model-check/model_validation.json)
+
+| Metric | 0.100 mm clearance | 0.200 mm baseline |
+| --- | ---: | ---: |
+| First impact peak | 2.94–2.95 N | 4.83 N |
+| Largest reopening after first contact, before unloading | 18.1 µm | 38.8 µm |
+| Maximum analytic force error over the full 2 s hold | 3.82 mN | 3.86 mN |
+
+In both completed runs, the hold lasted from 2.25 to 4.25 s after activation. The analytic reaction stayed positive and within 2.0 ± 0.2 N over all 2,001 contact intervals per run. All 99 samples of the controller's force estimate per run were also inside that band. The controller entered the planned unload and reached `complete` at 5.62 s. All seven effort commands reached zero. [First hold validation](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/hold_validation.json) · [Confirmation hold validation](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-confirmation/hold_validation.json) · [First rebound metrics](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/rebound_validation.json) · [Confirmation rebound metrics](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-confirmation/rebound_validation.json) · [0.200 mm rebound metrics](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/rebound_validation.json)
+
+In one repeat, the sphere contacted the table within the first 5.20 ms of simulated time, before controller activation. The analytic reaction reached 75.7 N immediately before activation and the controller entered `force_limit` on its first update, before taring. This startup trial was excluded from the impact and hold comparison. [Startup metrics](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-repeat/startup_validation.json) · [Startup ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-repeat/bag/metadata.yaml)
+
+![HFS force tracking and clearance with a 0.100 mm initial gap](../figures/gazebo-fr3-hfs-cartesian-force/gap-100um-force.png)
+
+[Force and clearance PDF](../figures/gazebo-fr3-hfs-cartesian-force/gap-100um-force.pdf) · [Joint motion](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/figures/motion.pdf) · [Joint effort](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/figures/effort.pdf) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/bag/metadata.yaml) · [Analytic contact](../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/contact.csv)
+
+### Earlier 5 kHz runs with 0.200 mm clearance
+
+The table was raised by 1.85 mm from the earlier large-gap case. The generated controller YAML matched the earlier 5 kHz run, and the contact settings differed only in the plane height. The runs used the original stiffness, damping, zero preload and force guards. The native model check verified the initial clearance and the analytic log recorded zero normal force during taring. [Table configuration](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) · [Geometry check](../../results/gazebo-fr3-hfs-close-gap-model-check/model_validation.json)
+
+| Measurement | First run | Repeat |
+| --- | ---: | ---: |
+| Initial sphere clearance | 0.200 mm | 0.200 mm |
+| Peak downward approach speed before contact | 2.85 mm/s | 2.85 mm/s |
+| Peak analytic reaction during the run | 4.83 N | 4.83 N |
+| 2 N hold window after activation | 2.25–4.25 s | 2.25–4.25 s |
+| Controller force RMSE over the hold | 2.17 mN | 2.17 mN |
+| Analytic force RMSE over the hold | 2.22 mN | 2.22 mN |
+| Maximum analytic force error over the hold | 3.85 mN | 3.86 mN |
+| Termination | `complete` at 5.62 s | `complete` at 5.62 s |
+
+The two hold boundaries were reconstructed from the known cubic unload reference and the controller elapsed time. Each hold window contains 99 force-feedback samples and 2,001 analytic contact intervals that cover the full 2 s. Both recorded force signals stayed inside 2.0 ± 0.2 N, and the analytic reaction remained positive throughout the window. Both runs entered the planned unload, reached `complete`, and ramped every effort command to zero. The original stiffness passed both runs. [First hold validation](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/hold_validation.json) · [Repeat hold validation](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/hold_validation.json)
+
+After a brief initial rebound, the sphere re-established contact and remained on the table through the hold. The plot shows taring, contact, the full hold and unloading. [PDF](../figures/gazebo-fr3-hfs-cartesian-force/close-gap-force.pdf)
+
+![HFS small-gap force tracking and clearance](../figures/gazebo-fr3-hfs-cartesian-force/close-gap-force.png)
+
+| Run | Recordings | Figures |
+| --- | --- | --- |
+| First | [ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/bag/metadata.yaml) · [Force telemetry](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/force_tracking.csv) · [Joint states](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/joint_states.csv) · [Analytic contact](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/contact.csv) | [Joint motion](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/figures/motion.pdf) · [Joint effort](../../results/gazebo-fr3-hfs-cartesian-force-close-gap/figures/effort.pdf) |
+| Repeat | [ROS bag](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/bag/metadata.yaml) · [Force telemetry](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/force_tracking.csv) · [Joint states](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/joint_states.csv) · [Analytic contact](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/contact.csv) | [Force and clearance](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/figures/force.pdf) · [Joint motion](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/figures/motion.pdf) · [Joint effort](../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/figures/effort.pdf) |
+
+### Earlier 5 kHz runs with 2.05 mm clearance
+
+Both runs used `HfsHardware`, a 50 µs physics step, and the original 2 N controller profile and tare thresholds. The first run used the original analytic stiffness. A temporary [comparison launch](../../results/gazebo-fr3-hfs-cartesian-force-5khz-soft/comparison.launch.py) lowered stiffness for the second run. The generated controller YAML was identical in both runs. Contact damping remained at $10^3\,\mathrm{N\,s/m}$. The small-gap configuration retains 5 kHz and the original contact stiffness.
 
 | Measurement | Original stiffness | Reduced stiffness |
 | --- | ---: | ---: |

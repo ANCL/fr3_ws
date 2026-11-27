@@ -26,7 +26,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analyt
 | --- | --- |
 | 机器人与初态 | 采用官方七关节 FR3 和 Franka Hand，基座固定在世界原点。两侧手指各从闭合位置外移 **12 mm** 后固定。HFS 初态 JSON 保存实机记录首帧的七个关节角。 |
 | 工具 | 工具轴连接到沿法兰 +Z **66 mm** 处的壳体外安装面。从安装面到直径 **25 mm** 的固定球头最远端为 **125 mm**。工具轴半径为 **8 mm**。沿用原工具轴和球头的标称密度，夹爪与工具总成的模型质量为 **0.759 kg**。 |
-| 台面 | 水平上表面位于世界坐标系 Z **217 mm**，建模范围为 **0.50 m × 0.45 m**。 |
+| 台面 | 水平上表面位于世界坐标系 Z 约 **219 mm**，建模范围为 **0.50 m × 0.45 m**。 |
 | 工具坐标系 | `fr3_hfs_tool_mount` 位于壳体外安装面。`fr3_hfs_software_ee` 和 `fr3_hfs_sphere_center` 分别位于法兰 +Z 方向约 **103 mm** 和 **179 mm** 处。 |
 | 时间设置 | Gazebo 物理步长 **50 µs**，默认控制器管理器配置为 **5 kHz**（周期 **0.2 ms**）。 |
 
@@ -61,7 +61,7 @@ Gazebo 生成机器人后，控制器管理器激活所选控制器。两种后�
 
 ## 验证
 
-原生场景已在 Gazebo 打开并发布七轴关节状态。解析接触后端通过无界面启动检查，记录到起始姿态的法向力为零。默认模型检查覆盖固定手指、工具尺寸与坐标变换、Gazebo 球头碰撞体和初始间隙。球底与台面相距 **2.05 mm**，工具轴与每侧手指碰撞体的最小横向间隙为 **3.98 mm**。脚本将 `model_validation.json` 写入运行目录。[模型检查脚本](../../../scripts/gazebo_fr3_hfs_model_check.py)
+小间隙解析接触工况通过无界面运行检查，去皮阶段的法向力为零。默认原生模型检查覆盖固定手指、工具尺寸与坐标变换、Gazebo 球头碰撞体和初始间隙。球底与台面相距 **0.100 mm**，工具轴与每侧手指碰撞体的最小横向间隙为 **3.98 mm**。脚本将 `model_validation.json` 写入运行目录。[模型检查脚本](../../../scripts/gazebo_fr3_hfs_model_check.py)
 
 ```bash
 python3 scripts/gazebo_fr3_hfs_model_check.py results/gazebo-fr3-hfs

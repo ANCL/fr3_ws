@@ -2,7 +2,7 @@
 
 [English](../gazebo-fr3-hfs-cartesian-force.md) | [简体中文](gazebo-fr3-hfs-cartesian-force.md)
 
-控制器版本 `ff2153e` 在 5 kHz 下两次通过去皮并进入力控。两组均在首次回弹后触发 `contact_lost`，尚未达到 2 N 保持段。仅降低解析接触刚度后，首次碰撞反力峰值由 25.2 N 降至 15.5 N。
+初始球底间隙缩小到 0.100 mm 后，5 kHz HFS 工况三次运行中有两次连续保持 2 N 达 2 s，并完成卸载。采用原接触参数，两次首次碰撞的峰值为 2.94–2.95 N。球头短暂回弹，最大再分离间隙为 18.1 µm，随后恢复连续接触。另一次在仿真启动时提前接触，随后触发力超限。
 
 ## 快速开始
 
@@ -23,7 +23,7 @@ ros2 launch fr3_hmfc cartesian-force-hfs.launch.py gui:=true \
 | --- | --- |
 | 运行环境 | ROS 2 Jazzy、Gazebo Harmonic 8.15.0 和 Pinocchio 4.1.0。 |
 | 机械臂与工具 | 七轴 FR3、手指固定的官方 Franka Hand、直径 25 mm 的刚性球头。软件末端点和球心分别位于法兰 +Z 方向约 103 mm 和 179 mm 处。 |
-| 台面与初态 | 世界坐标系下台面水平，高度 217 mm。初始球底间隙约 2.05 mm，初始预载为零。 |
+| 台面与初态 | 世界坐标系下台面水平，高度约 219 mm。当前初始球底间隙为 0.100 mm，预载为零。此前工况的间隙为 0.200 mm 和 2.05 mm。 |
 | 接触力 | 当压入深度 $\delta>0$ 时，Gazebo 沿竖直向上通过球心施加法向反力 $F_n=\max(0,k\delta-cv_z)$。刚度为 $10^6$ N/m，阻尼为 $10^3$ N·s/m。切向扰动和摩擦系数均为零。 |
 | 时间设置 | 物理步长为 50 µs，控制器管理器现为 5 kHz（此前基线为 1 kHz），接触 CSV 约以 1 kHz 记录，实测控制器遥测间隔中位数为 20 ms。 |
 
@@ -82,9 +82,53 @@ python3 scripts/gazebo_fr3_hfs_cartesian_force_report.py "$out"
 
 ## 验证与结果
 
-### 5 kHz 复测
+### 当前 0.100 mm 间隙的 5 kHz 验证
 
-两组均使用 `HfsHardware`、50 µs 物理步长及原有 2 N 力控参数和去皮判据。第一组沿用原接触刚度，第二组通过临时[对照启动入口](../../../results/gazebo-fr3-hfs-cartesian-force-5khz-soft/comparison.launch.py)降低刚度。两组生成的控制器 YAML 完全一致，接触阻尼均为 $10^3\,\mathrm{N\,s/m}$。当前场景默认采用 5 kHz 和原接触刚度。
+台面再抬高 0.100 mm。本次仿真使用 `HfsHardware`，起始姿态、控制器参数、接触刚度和阻尼均与 0.200 mm 工况相同。几何检查确认初始间隙为 0.100 mm，去皮期间记录的法向反力始终为零。 [台面配置](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) · [几何检查](../../../results/gazebo-fr3-hfs-gap-100um-model-check/model_validation.json)
+
+| 指标 | 0.100 mm 间隙 | 0.200 mm 基线 |
+| --- | ---: | ---: |
+| 首次碰撞峰值 | 2.94–2.95 N | 4.83 N |
+| 首次接触后至卸载前的最大再分离间隙 | 18.1 µm | 38.8 µm |
+| 完整 2 s 保持段的解析反力最大误差 | 3.82 mN | 3.86 mN |
+
+两次完成的运行均在激活后 2.25–4.25 s 保持 2 N。每轮的 2,001 个接触记录区间内，解析反力始终为正，且处于 2.0 ± 0.2 N 范围。每轮 99 个力估计样本也均在该范围内。控制器进入计划卸载，在 5.62 s 进入 `complete`，七轴力矩指令随后归零。 [首轮保持验证](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/hold_validation.json) · [确认轮保持验证](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-confirmation/hold_validation.json) · [首轮回弹指标](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/rebound_validation.json) · [确认轮回弹指标](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-confirmation/rebound_validation.json) · [0.200 mm 回弹指标](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/rebound_validation.json)
+
+其中一次复测在仿真开始后的 5.20 ms 内就发生了接触，早于控制器激活。激活前的解析反力为 75.7 N，控制器在第一次更新时进入 `force_limit`，去皮尚未开始。这一轮单独记录为启动异常。 [启动指标](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-repeat/startup_validation.json) · [启动 ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um-repeat/bag/metadata.yaml)
+
+![初始间隙为 0.100 mm 时 HFS 的力跟踪和球底间隙](../../figures/gazebo-fr3-hfs-cartesian-force/gap-100um-force.png)
+
+[力和间隙 PDF](../../figures/gazebo-fr3-hfs-cartesian-force/gap-100um-force.pdf) · [关节运动](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/figures/motion.pdf) · [关节力矩](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/figures/effort.pdf) · [ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/bag/metadata.yaml) · [解析接触](../../../results/gazebo-fr3-hfs-cartesian-force-gap-100um/contact.csv)
+
+### 此前 0.200 mm 间隙的 5 kHz 复测
+
+相对此前的大间隙工况，台面抬高了 1.85 mm。两次的控制器 YAML 与此前 5 kHz 记录一致，接触配置中只有平面高度改变。两次均使用原刚度、阻尼、零初始预载及力控保护阈值。原生模型检查核实了初始间隙，解析接触日志记录到去皮期间法向力为零。 [台面配置](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) · [几何检查](../../../results/gazebo-fr3-hfs-close-gap-model-check/model_validation.json)
+
+| 测量项 | 首轮 | 复测 |
+| --- | ---: | ---: |
+| 初始球底间隙 | 0.200 mm | 0.200 mm |
+| 碰撞前球心最大下行速度 | 2.85 mm/s | 2.85 mm/s |
+| 全程解析反力峰值 | 4.83 N | 4.83 N |
+| 2 N 保持段，激活后计时 | 2.25–4.25 s | 2.25–4.25 s |
+| 估计力保持段均方根误差 | 2.17 mN | 2.17 mN |
+| 解析反力保持段均方根误差 | 2.22 mN | 2.22 mN |
+| 解析反力保持段最大偏差 | 3.85 mN | 3.86 mN |
+| 终止状态 | 5.62 s，`complete` | 5.62 s，`complete` |
+
+用已知的三次卸载参考曲线和控制器计时反推保持段边界。每次保持段有 99 个力估计样本，解析反力的 2,001 个记录区间覆盖完整的 2 s。所记录的两种力均处于 2.0 ± 0.2 N 内，且解析反力始终为正。两次均进入计划卸载、以 `complete` 结束，七轴力矩指令最终归零。原刚度的两次运行均通过验收。 [首轮保持验证](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/hold_validation.json) · [第二轮保持验证](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/hold_validation.json)
+
+首次接触后仍有短暂回弹，球头随后重新触碰台面并持续接触至保持段结束。力曲线展示了去皮、接触、完整保持段和卸载。 [PDF](../../figures/gazebo-fr3-hfs-cartesian-force/close-gap-force.pdf)
+
+![HFS 小间隙工况力跟踪和球底间隙](../../figures/gazebo-fr3-hfs-cartesian-force/close-gap-force.png)
+
+| 工况 | 录包与数据 | 结果图 |
+| --- | --- | --- |
+| 首轮 | [ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/bag/metadata.yaml) · [力控遥测](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/force_tracking.csv) · [关节状态](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/joint_states.csv) · [解析接触](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/contact.csv) | [关节运动](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/figures/motion.pdf) · [关节力矩](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap/figures/effort.pdf) |
+| 复测 | [ROS 包](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/bag/metadata.yaml) · [力控遥测](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/force_tracking.csv) · [关节状态](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/joint_states.csv) · [解析接触](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/contact.csv) | [力和间隙](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/figures/force.pdf) · [关节运动](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/figures/motion.pdf) · [关节力矩](../../../results/gazebo-fr3-hfs-cartesian-force-close-gap-repeat/figures/effort.pdf) |
+
+### 此前 2.05 mm 间隙的 5 kHz 复测
+
+两组均使用 `HfsHardware`、50 µs 物理步长及原有 2 N 力控参数和去皮判据。第一组沿用原接触刚度，第二组通过临时[对照启动入口](../../../results/gazebo-fr3-hfs-cartesian-force-5khz-soft/comparison.launch.py)降低刚度。两组生成的控制器 YAML 完全一致，接触阻尼均为 $10^3\,\mathrm{N\,s/m}$。小间隙配置延续 5 kHz 和原接触刚度。
 
 | 测量项 | 原刚度组 | 降刚度组 |
 | --- | ---: | ---: |
