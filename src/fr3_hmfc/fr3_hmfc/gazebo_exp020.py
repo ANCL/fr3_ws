@@ -1,4 +1,5 @@
-"""Assemble the reusable exp020 Gazebo scene without selecting an experiment controller."""
+"""Assemble and launch Gazebo scenes based on the exp020 model."""
+import json
 import math
 import os
 from pathlib import Path
@@ -9,8 +10,12 @@ import numpy as np
 import xacro
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from fr3_hmfc.controller_config import load_config
-from launch.actions import ExecuteProcess, RegisterEventHandler, Shutdown
+from launch import LaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, RegisterEventHandler, Shutdown,
+)
 from launch.event_handlers import OnProcessExit
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 CONTROLLER_FILE = 'iac1_tracking_exp020_controllers.yaml'
@@ -86,7 +91,7 @@ def _configure_analytic_contact(robot, gazebo, hardware, world, output,
 
 def create_scene(*, output, gui, q_initial, step, controller_config, controllers,
                  analytic_contact=False, preload=0.0, friction_mu=0.0, tangent_disturbance=0.0,
-                 contact_parameters=None):
+                 contact_parameters=None, scene_config=None):
     """Return launch actions and model values derived from the shared scene."""
     if not 0 < float(step) <= 0.001:
         raise ValueError('physics_step must be in (0, 0.001] s')
@@ -101,7 +106,7 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
                         ('tangent_disturbance', tangent_disturbance)]:
         if not math.isfinite(value) or value < 0 or (value > 0 and not analytic_contact):
             raise ValueError(f'{name} must be nonnegative and requires analytic contact when nonzero')
-    config = Path(get_package_share_directory('fr3_hmfc')) / 'config'
+    config = scene_config or Path(get_package_share_directory('fr3_hmfc')) / 'config'
     output.mkdir(parents=True, exist_ok=True)
     document = xacro.process_file(str(config / 'fr3_iac1_tracking_exp020.urdf.xacro'),
                                  mappings={'hand': 'false', 'connected_to': 'world',
@@ -172,3 +177,48 @@ def create_scene(*, output, gui, q_initial, step, controller_config, controllers
         spawn,
     ]
     return actions, {**contact, 'physics_step_s': float(step)}
+
+
+def _setup_template(context, config):
+    def arg(name):
+        return LaunchConfiguration(name).perform(context)
+
+    initial_state = Path(arg('initial_state_file') or config / 'iac1_tracking_exp020_initial.json')
+    actions, _ = create_scene(
+        output=Path(arg('output_dir')).resolve(),
+        gui=arg('gui') == 'true',
+        q_initial=json.loads(initial_state.read_text())['q_initial_rad'],
+        step=arg('physics_step'),
+        controller_config=Path(arg('controller_config') or config / CONTROLLER_FILE),
+        controllers=arg('controllers').split(),
+        analytic_contact=arg('contact_backend') == 'analytic',
+        preload=float(arg('preload')),
+        friction_mu=float(arg('friction_mu')),
+        tangent_disturbance=float(arg('tangent_disturbance')),
+        scene_config=config,
+    )
+    return actions
+
+
+def template_launch_description(scene_name=''):
+    config = Path(get_package_share_directory('fr3_hmfc')) / 'config' / scene_name
+    output = Path.cwd() / 'results' / (scene_name or 'fr3_exp020_template')
+    return LaunchDescription([
+        DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('output_dir', default_value=str(output)),
+        DeclareLaunchArgument('physics_step', default_value='0.00005',
+                              description='Gazebo physics step in seconds'),
+        DeclareLaunchArgument('initial_state_file', default_value='',
+                              description='JSON with seven q_initial_rad values, defaults to the scene pose'),
+        DeclareLaunchArgument('controller_config', default_value='',
+                              description='ROS 2 controller YAML, defaults to joint-state broadcasting'),
+        DeclareLaunchArgument('controllers', default_value='joint_state_broadcaster',
+                              description='Space-separated controller names to activate'),
+        DeclareLaunchArgument('contact_backend', default_value='native', choices=['native', 'analytic']),
+        DeclareLaunchArgument('preload', default_value='0',
+                              description='Initial normal preload in N for the analytic backend'),
+        DeclareLaunchArgument('friction_mu', default_value='0'),
+        DeclareLaunchArgument('tangent_disturbance', default_value='0',
+                              description='Analytic contact-test disturbance amplitude in N'),
+        OpaqueFunction(function=_setup_template, kwargs={'config': config}),
+    ])

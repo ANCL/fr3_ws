@@ -53,6 +53,7 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | IAC1E2 exp020 stationary force regulation | `cartesian-iac1e2-exp020-regulation.launch.py` | [Force regulation](docs/reports/iac1e2-exp020-regulation.md) · [Friction and disturbance](docs/reports/iac1e2-exp020-friction.md) |
 | Standard tool preview | `sphere_preview.launch.py` | [Inspect the sphere and stem](docs/reports/sphere-tool.md#running-and-output) |
 | exp020 scene preview and template | `fr3_exp020_template.launch.py` | [Model and template reuse](docs/reports/iac1-tracking-exp020-model.md) |
+| gazebo-fr3-hfs scene template | `gazebo-fr3-hfs.launch.py` | [Editable scene files copied from exp020](src/fr3_hmfc/config/gazebo-fr3-hfs/) |
 
 ## Simulation results
 
