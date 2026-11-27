@@ -1,7 +1,18 @@
-"""Launch or include the gazebo-fr3-hfs scene derived from exp020."""
+"""Launch or include the gazebo-fr3-hfs scene."""
 
-from fr3_hmfc.gazebo_exp020 import template_launch_description
+from fr3_hmfc.gazebo_scene import SceneNames, template_launch_description
+
+HFS = SceneNames(
+    model='fr3_hfs',
+    world='fr3_hfs',
+    entity='fr3_hfs_robot',
+    hardware='Fr3HfsGazebo',
+    tool='fr3_hfs',
+    table='fr3_hfs_table',
+    bare_model='fr3_hfs_bare_model',
+    contact_config='gazebo-fr3-hfs/fr3_hfs_contact',
+)
 
 
 def generate_launch_description():
-    return template_launch_description('gazebo-fr3-hfs')
+    return template_launch_description(HFS, 'gazebo-fr3-hfs', config_subdir='gazebo-fr3-hfs')

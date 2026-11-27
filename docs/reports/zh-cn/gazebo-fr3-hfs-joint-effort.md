@@ -2,7 +2,7 @@
 
 [English](../gazebo-fr3-hfs-joint-effort.md) | [简体中文](gazebo-fr3-hfs-joint-effort.md)
 
-在球头 FR3 模型中以无界面方式激活 `JointEffortController`，记录了 8.04 s 仿真运动。第 2 关节的参考行程为 2°，实际最大位移为 1.23°。球头在往返过程中接触台面，法向反力峰值为 10.3 N。
+在球头 FR3 模型中以无界面方式激活 `JointEffortController`，记录了 8.62 s 仿真运动。第 2 关节的参考行程为 2°，实际最大位移为 1.23°。球头在往返过程中接触台面，法向反力峰值为 10.3 N。
 
 ## 快速开始
 
@@ -20,7 +20,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true contact_backend:=analyti
 
 ## 仿真模型与接触
 
-运行环境为 ROS 2 Jazzy、Gazebo Harmonic 8.15.0 和 Pinocchio 4.1.0。沿用 HFS 的七转动关节 FR3、半径为 7.5 mm 的固定球头和世界坐标系中 $z=165$ mm 的水平台面。球头初始间隙为 2.14 mm，初始预载为零。运行使用场景的解析接触选项，摩擦系数和切向扰动均取零。[HFS 模型与初态](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/) · [接触参数](../../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-regulation.yaml)
+运行环境为 ROS 2 Jazzy、Gazebo Harmonic 8.15.0 和 Pinocchio 4.1.0。沿用 HFS 的七转动关节 FR3、半径为 7.5 mm 的固定球头和世界坐标系中 $z=165$ mm 的水平台面。球头初始间隙为 2.14 mm，初始预载为零。运行使用场景的解析接触选项，摩擦系数和切向扰动均取零。[HFS 模型与初态](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/) · [接触参数](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_contact.yaml)
 
 接触系统根据球头最低点计算压入量。有压入时，沿世界坐标系 $+Z$ 方向施加 $F_n=\max(0,k\delta-cv_z)$，其中 $\delta$ 为压入量，$v_z$ 为球心竖直速度。Gazebo 硬件接口根据包含固定工具组件的 URDF 计算重力补偿，并加到关节力矩指令上。[接触系统](../../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp) · [Gazebo 重力补偿](../../../src/franka_ros2/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp)
 
@@ -48,12 +48,16 @@ ros2 bag record -s sqlite3 -o "$out/bag" \
   --topics /joint_states /joint_effort_controller/joint2_tracking /clock
 ```
 
-仿真运行期间保存控制器和接口状态。收到至少 8 s 的仿真遥测后，停止录包并关闭 Gazebo 以写完接触日志，再在已加载环境的终端运行报告脚本。
+录包时，将启动命令中的控制器设为 `controllers:=joint_state_broadcaster`。配置关节力矩控制器后，等录包终端显示已订阅 `/joint_effort_controller/joint2_tracking`，再执行激活命令。
 
 ```bash
+ros2 run controller_manager spawner joint_effort_controller --inactive
+ros2 control set_controller_state joint_effort_controller active
 ros2 control list_controllers > "$out/list_controllers.txt"
 ros2 control list_hardware_interfaces > "$out/list_hardware_interfaces.txt"
 ```
+
+记录至少 8 s 的仿真遥测后，停止录包并关闭 Gazebo 以写完接触日志，再在已加载环境的终端运行报告脚本。
 
 ```bash
 python3 scripts/gazebo_fr3_hfs_joint_effort_report.py "$out"
@@ -63,16 +67,16 @@ python3 scripts/gazebo_fr3_hfs_joint_effort_report.py "$out"
 
 ## 验证与结果
 
-控制器进入 `active` 状态并占用七个关节的力矩接口。所记录的参考轨迹在 3 s 达到 2° 峰值，并在 6 s 后返回初始位置。分析窗口内有 402 条控制器遥测、8,040 条七轴关节状态和 8,040 条接触数据。采样得到的第 2 关节力矩指令幅值低于 2 N·m 限幅。
+控制器进入 `active` 状态并占用七个关节的力矩接口。所记录的参考轨迹在 3 s 达到 2° 峰值，并在 6 s 后返回初始位置。分析窗口内有 431 条控制器遥测、8,621 条七轴关节状态和 8,620 条接触数据。采样得到的第 2 关节力矩指令幅值低于 2 N·m 限幅。
 
 | 指标 | 结果 |
 | --- | ---: |
 | 第 2 关节实际最大位移 | 1.23° |
 | 第 2 关节 6 s 运动段位置 RMSE | 0.375° |
 | 第 2 关节最大绝对位置误差 | 0.770° |
-| 第 2 关节 6 s 运动段速度 RMSE | 0.378°/s |
-| 第 2 关节 7 s 后位置 RMSE | 0.0121° |
-| 第 2 关节控制指令 $u_2$ 的最大绝对值 | 0.223 N·m |
+| 第 2 关节 6 s 运动段速度 RMSE | 0.379°/s |
+| 第 2 关节 7 s 后位置 RMSE | 0.0114° |
+| 第 2 关节控制指令 $u_2$ 的最大绝对值 | 0.222 N·m |
 | 第 2 关节 Gazebo 力矩状态 $\tau_2$ 的最大绝对值 | 31.2 N·m |
 | 第 4 关节相对场景初态的最大位移 | 1.15° |
 | 首次与末次产生非零法向反力的记录时刻 | 1.29 s 与 4.79 s |

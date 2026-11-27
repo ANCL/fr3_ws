@@ -2,7 +2,7 @@
 
 [English](gazebo-fr3-hfs.md) | [简体中文](zh-cn/gazebo-fr3-hfs.md)
 
-`gazebo-fr3-hfs` is a reusable FR3 spherical-tool contact scene in `fr3_hmfc`. It starts from the exp020 model and keeps its own tool, table, initial pose, and controller configuration. [exp020 model](../reports/iac1-tracking-exp020-model.md)
+`gazebo-fr3-hfs` is a reusable FR3 spherical-tool contact scene in `fr3_hmfc`. It has its own tool, table, initial pose, controller configuration, and analytic contact parameters.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ source scripts/simulation_env.sh
 ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true output_dir:="$PWD/results/gazebo-fr3-hfs"
 ```
 
-The default output directory is `results/gazebo-fr3-hfs/` relative to the launch working directory. It contains the generated URDF, world SDF, and controller YAML. Set `gui:=false` for headless operation:
+The default output directory is `results/gazebo-fr3-hfs/` relative to the launch working directory. It contains the generated `fr3_hfs.urdf`, `fr3_hfs.world.sdf`, and `fr3_hfs_controllers.yaml`. Set `gui:=false` for headless operation:
 
 ```bash
 ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analytic \
@@ -24,17 +24,17 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analyt
 
 | Item | Default |
 | --- | --- |
-| Robot and initial pose | Official seven-joint FR3 description, with the base fixed at the world origin. The HFS JSON stores the seven joint angles from the first sample of the hardware log `020.csv`. The launch reads that JSON directly. |
+| Robot and initial pose | Official seven-joint FR3 description, with the base fixed at the world origin. The HFS JSON stores the seven joint angles from the first sample of a hardware log. The launch reads that JSON directly. |
 | Tool | Rigid adapter, gripper, fingers, stem, and **15 mm** diameter sphere. The modeled tool assembly has a mass of **0.806 kg**. Its gripper and stem geometry and inertias are approximate. |
 | Table | The horizontal surface sits at world Z **165 mm**. Its modeled footprint is **0.50 m × 0.45 m**. |
-| Tool frames | `fr3_exp020_software_ee` and `fr3_exp020_sphere_center` lie along flange +Z at approximately **103 mm** and **236 mm**, respectively. |
+| Tool frames | `fr3_hfs_software_ee` and `fr3_hfs_sphere_center` lie along flange +Z at approximately **103 mm** and **236 mm**, respectively. |
 | Timing | The Gazebo physics step is **50 µs**. The controller manager updates every **1 ms**. |
 
-The default `native` backend uses Gazebo collision contact with the friction fields in the table SDF set to zero. The `analytic` backend applies the spherical-tool contact law through `Fic1Contact`, replacing the sphere collision while retaining the other collision shapes. It writes `contact.csv` with simulation time, ball-center kinematics, and normal contact force. The default pose leaves the sphere clear of the table, so the force trace starts at zero. [Contact plugin](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp)
+The default `native` backend uses Gazebo collision contact with the friction fields in the table SDF set to zero. The `analytic` backend applies the spherical-tool contact law through `Fic1Contact`, replacing the sphere collision while retaining the other collision shapes. It generates `fr3_hfs_bare_model.urdf` for the contact plugin and writes `contact.csv` with simulation time, ball-center kinematics, and normal contact force. The default pose leaves the sphere clear of the table, so the force trace starts at zero. [Contact plugin](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp)
 
 ## ROS 2 interfaces and control
 
-Gazebo spawns the robot before the controller manager activates the selected controllers. Both backends provide seven joint effort commands and position, velocity, and effort states. The default launch activates `joint_state_broadcaster` and holds the starting pose. Read joint states from `/joint_states` and the two tool frames through TF. The Gazebo bridge publishes simulation time on `/clock`. The analytic backend also exposes `fr3/robot_time`, `fr3/robot_model`, and `fr3/robot_state` through ros2_control. [Scene assembly](../../src/fr3_hmfc/fr3_hmfc/gazebo_exp020.py)
+Gazebo spawns the robot before the controller manager activates the selected controllers. Both backends provide seven joint effort commands and position, velocity, and effort states. The default launch activates `joint_state_broadcaster` and holds the starting pose. Read joint states from `/joint_states` and the two tool frames through TF. The Gazebo bridge publishes simulation time on `/clock`. The analytic backend also exposes `fr3/robot_time`, `fr3/robot_model`, and `fr3/robot_state` through ros2_control. [Scene assembly](../../src/fr3_hmfc/fr3_hmfc/gazebo_scene.py)
 
 ## Edit and build
 
@@ -42,10 +42,11 @@ Edit the HFS copies under `src/fr3_hmfc/config/gazebo-fr3-hfs/`:
 
 | File | What to edit |
 | --- | --- |
-| [Tool Xacro](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_iac1_tracking_exp020.urdf.xacro) | Sphere radius and offset, tool geometry, inertias, and software EE. |
-| [World SDF](../../src/fr3_hmfc/config/gazebo-fr3-hfs/iac1_tracking_exp020.world.sdf) | Table pose and visual and collision dimensions. The analytic backend takes the plane height from the table pose and collision box. Use a horizontal table with this backend. |
-| [Initial-state JSON](../../src/fr3_hmfc/config/gazebo-fr3-hfs/iac1_tracking_exp020_initial.json) | Seven `q_initial_rad` angles in joint order, in radians. |
-| [Controller YAML](../../src/fr3_hmfc/config/gazebo-fr3-hfs/iac1_tracking_exp020_controllers.yaml) | Update rate and controller types under `controller_manager.ros__parameters`. |
+| [Tool Xacro](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.urdf.xacro) | Sphere radius and offset, tool geometry, inertias, and software EE. |
+| [World SDF](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.world.sdf) | Table pose and visual and collision dimensions. The analytic backend takes the plane height from the table pose and collision box. Use a horizontal table with this backend. |
+| [Initial-state JSON](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_initial.json) | Seven `q_initial_rad` angles in joint order, in radians. |
+| [Controller YAML](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_controllers.yaml) | Update rate and controller types under `controller_manager.ros__parameters`. |
+| [Contact YAML](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_contact.yaml) | Normal stiffness, damping, and tangential stiffness for analytic contact. |
 
 Relaunch after editing the configuration. For a new installation, build the workspace using its ROS 2 Jazzy and Gazebo Harmonic setup. The project README lists the verified dependency versions. [Build instructions](../../README.md#quick-start)
 
@@ -61,8 +62,8 @@ Relaunch after editing the configuration. For a new installation, build the work
 
 Both backends published all seven joints in headless launch checks, and the analytic backend produced contact samples. A separate check changed the sphere radius, table height, and first joint angle in a temporary copy of the HFS configuration and confirmed those values in the generated model.
 
-For the default native scene, check the seven joints, the two tool-frame offsets, and the initial sphere-to-table clearance. The clearance is approximately **2.14 mm**. The check writes `model_validation.json` in the run directory and uses the original exp020 geometry and pose as its baseline. [Model check script](../../scripts/iac1_tracking_exp020_model_check.py)
+For the default native scene, check the seven joints, the two tool-frame offsets, and the initial sphere-to-table clearance. The clearance is approximately **2.14 mm**. The check writes `model_validation.json` in the run directory and uses the default HFS geometry and initial pose as its baseline. [Model check script](../../scripts/gazebo_fr3_hfs_model_check.py)
 
 ```bash
-python3 scripts/iac1_tracking_exp020_model_check.py results/gazebo-fr3-hfs
+python3 scripts/gazebo_fr3_hfs_model_check.py results/gazebo-fr3-hfs
 ```

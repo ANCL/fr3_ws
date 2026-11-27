@@ -66,12 +66,12 @@ def check(run):
     assert joints[0, 0] <= start + 0.025 and joints[-1, 0] >= stamp[-1] - 0.025
     assert contact['sim_time_s'][0] <= start and contact['sim_time_s'][-1] >= stamp[-1] - 0.002
     contact = contact[(contact['sim_time_s'] >= start) & (contact['sim_time_s'] <= stamp[-1])]
-    robot = ET.parse(run / 'fr3_iac1_tracking_exp020.urdf').getroot()
-    world = ET.parse(run / 'iac1_tracking_exp020.world.sdf').getroot()
+    robot = ET.parse(run / 'fr3_hfs.urdf').getroot()
+    world = ET.parse(run / 'fr3_hfs.world.sdf').getroot()
     model = robot.find('ros2_control')
     initial = np.array([float(model.findtext(f"joint[@name='{name}']/state_interface"
                                             "[@name='position']/param")) for name in JOINTS])
-    table = world.find(".//model[@name='tracking_exp020_table']")
+    table = world.find(".//model[@name='fr3_hfs_table']")
     plane_z = float(table.findtext('pose').split()[2]) + float(
         table.findtext('link/collision/geometry/box/size').split()[2]) / 2
 

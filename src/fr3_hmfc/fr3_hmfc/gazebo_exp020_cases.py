@@ -4,7 +4,8 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from fr3_hmfc.controller_config import load_config, write_controller_config
-from fr3_hmfc.gazebo_exp020 import CONTROLLER_FILE, create_scene
+from fr3_hmfc.gazebo_exp020 import EXP020
+from fr3_hmfc.gazebo_scene import create_scene
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -27,18 +28,20 @@ def setup(context, profile):
         step = str(profile['scene']['physics_step']) if regulation else '0.00005'
 
     controllers = ['joint_state_broadcaster']
-    controller_config = config / CONTROLLER_FILE
+    controller_file = f'{EXP020.world}_controllers.yaml'
+    controller_config = config / controller_file
     if regulation:
         if any((output / name).exists() for name in ('regulation.csv', 'regulation_complete.txt')):
             raise ValueError(f'{output} already contains a regulation run; specify a fresh output_dir')
         output.mkdir(parents=True, exist_ok=True)
         name = 'iac1e2_regulation'
-        write_controller_config(output / CONTROLLER_FILE, name, 'fr3_hmfc/Iac1e2RegulationController',
+        write_controller_config(output / controller_file, name, 'fr3_hmfc/Iac1e2RegulationController',
                                 profile['controller'] | {'output_dir': str(output)}, base=controller_config)
-        controller_config = output / CONTROLLER_FILE
+        controller_config = output / controller_file
         controllers.append(name)
 
     actions, geometry = create_scene(
+        scene=EXP020, config=config,
         output=output, gui=gui, q_initial=params['q_initial_rad'],
         step=step,
         controller_config=controller_config, controllers=controllers,
@@ -53,7 +56,7 @@ def setup(context, profile):
 
 
 def launch_description(regulation_default):
-    profile = load_config('cartesian-iac1e2-exp020-regulation')
+    profile = load_config(EXP020.contact_config)
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value=str(profile['launch']['gui']).lower(), choices=['true', 'false']),
         DeclareLaunchArgument('regulation', default_value=str(regulation_default).lower(), choices=['true', 'false']),

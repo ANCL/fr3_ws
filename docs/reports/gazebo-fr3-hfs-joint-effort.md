@@ -2,7 +2,7 @@
 
 [English](gazebo-fr3-hfs-joint-effort.md) | [简体中文](zh-cn/gazebo-fr3-hfs-joint-effort.md)
 
-The headless run activated `JointEffortController` on the spherical-tool FR3 and recorded 8.04 s of simulated motion. Joint 2 reached 1.23° of the 2° reference excursion. The sphere touched the table during the sweep and the normal reaction peaked at 10.3 N.
+The headless run activated `JointEffortController` on the spherical-tool FR3 and recorded 8.62 s of simulated motion. Joint 2 reached 1.23° of the 2° reference excursion. The sphere touched the table during the sweep and the normal reaction peaked at 10.3 N.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=true contact_backend:=analyti
 
 ## Model and contact
 
-The case uses ROS 2 Jazzy, Gazebo Harmonic 8.15.0, and Pinocchio 4.1.0. It uses the HFS model with seven revolute joints, a fixed spherical tip of radius 7.5 mm, and a horizontal table at $z=165$ mm in the world frame. The sphere starts 2.14 mm above the table with zero preload. The run uses the scene's analytic contact option with zero friction coefficient and zero tangential disturbance. [HFS model and initial pose](../../src/fr3_hmfc/config/gazebo-fr3-hfs/) · [Contact parameters](../../src/fr3_hmfc/config/cartesian-iac1e2-exp020-regulation.yaml)
+The case uses ROS 2 Jazzy, Gazebo Harmonic 8.15.0, and Pinocchio 4.1.0. It uses the HFS model with seven revolute joints, a fixed spherical tip of radius 7.5 mm, and a horizontal table at $z=165$ mm in the world frame. The sphere starts 2.14 mm above the table with zero preload. The run uses the scene's analytic contact option with zero friction coefficient and zero tangential disturbance. [HFS model and initial pose](../../src/fr3_hmfc/config/gazebo-fr3-hfs/) · [Contact parameters](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_contact.yaml)
 
 The contact system computes penetration from the sphere's lowest point. During penetration it applies the upward force $F_n=\max(0,k\delta-cv_z)$, where $\delta$ is the penetration depth and $v_z$ is the sphere-center velocity along world $+Z$. The underlying Gazebo hardware interface computes gravity compensation from the loaded URDF, including the fixed tool assembly, and adds it to the joint-effort commands. [Contact system](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp) · [Gazebo gravity compensation](../../src/franka_ros2/franka_gazebo/franka_gazebo_hardware/src/franka_gazebo_hardware_interface.cpp)
 
@@ -48,12 +48,16 @@ ros2 bag record -s sqlite3 -o "$out/bag" \
   --topics /joint_states /joint_effort_controller/joint2_tracking /clock
 ```
 
-While the simulation is running, save the active controller and interface state. After at least 8 s of simulated controller telemetry, stop recording and close the launch to flush the contact log. Run the report script in the sourced environment.
+For a recording run, set `controllers:=joint_state_broadcaster` in the launch command. Configure the joint-effort controller, then wait for the recorder to subscribe to `/joint_effort_controller/joint2_tracking` before activating it.
 
 ```bash
+ros2 run controller_manager spawner joint_effort_controller --inactive
+ros2 control set_controller_state joint_effort_controller active
 ros2 control list_controllers > "$out/list_controllers.txt"
 ros2 control list_hardware_interfaces > "$out/list_hardware_interfaces.txt"
 ```
+
+After recording at least 8 s of simulation telemetry, stop the recorder and close Gazebo to flush the contact log. Run the report script with the workspace sourced.
 
 ```bash
 python3 scripts/gazebo_fr3_hfs_joint_effort_report.py "$out"
@@ -63,16 +67,16 @@ python3 scripts/gazebo_fr3_hfs_joint_effort_report.py "$out"
 
 ## Validation and results
 
-The manager reported the controller as `active` and all seven effort interfaces as claimed. The recorded reference reached its 2° peak at 3 s and returned to its starting position after 6 s. The logs contained 402 controller telemetry messages, 8,040 joint-state records, and 8,040 contact records in the analyzed interval. The sampled joint-2 controller command stayed within its 2 N·m limit.
+The manager reported the controller as `active` and all seven effort interfaces as claimed. The recorded reference reached its 2° peak at 3 s and returned to its starting position after 6 s. The logs contained 431 controller telemetry messages, 8,621 joint-state records, and 8,620 contact records in the analyzed interval. The sampled joint-2 controller command stayed within its 2 N·m limit.
 
 | Measurement | Result |
 | --- | ---: |
 | Joint-2 actual peak excursion | 1.23° |
 | Joint-2 position RMSE over the 6 s maneuver | 0.375° |
 | Joint-2 peak absolute position error | 0.770° |
-| Joint-2 velocity RMSE over the 6 s maneuver | 0.378°/s |
-| Joint-2 position RMSE after 7 s | 0.0121° |
-| Peak absolute joint-2 controller command $u_2$ | 0.223 N·m |
+| Joint-2 velocity RMSE over the 6 s maneuver | 0.379°/s |
+| Joint-2 position RMSE after 7 s | 0.0114° |
+| Peak absolute joint-2 controller command $u_2$ | 0.222 N·m |
 | Peak absolute joint-2 Gazebo effort state $\tau_2$ | 31.2 N·m |
 | Peak joint-4 excursion from the scene start pose | 1.15° |
 | First and last intervals with a nonzero normal reaction | 1.29 s and 4.79 s |

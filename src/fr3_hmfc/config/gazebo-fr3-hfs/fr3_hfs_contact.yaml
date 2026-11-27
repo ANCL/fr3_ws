@@ -1,0 +1,4 @@
+scene:
+  stiffness: 1000000.0
+  damping: 1000.0
+  tangent_stiffness: 2000.0

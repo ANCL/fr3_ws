@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
-  <world name="iac1_tracking_exp020">
-    <physics name="iac1_tracking_exp020_physics" type="ignored">
+  <world name="fr3_hfs">
+    <physics name="fr3_hfs_physics" type="ignored">
       <max_step_size>0.00005</max_step_size>
       <real_time_factor>1</real_time_factor>
     </physics>
@@ -13,7 +13,7 @@
       <pose>0 0 3 0 0 0</pose>
       <diffuse>0.9 0.9 0.9 1</diffuse><direction>-0.3 -0.4 -1</direction>
     </light>
-    <model name="tracking_exp020_table">
+    <model name="fr3_hfs_table">
       <static>true</static>
       <!-- Center at 145 mm plus half the 40 mm thickness gives a 165 mm top. -->
       <pose>0.65 0 0.145 0 0 0</pose>
