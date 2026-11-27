@@ -55,7 +55,7 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | exp020 scene preview and template | `fr3_exp020_template.launch.py` | [Model and template reuse](docs/reports/iac1-tracking-exp020-model.md) |
 | gazebo-fr3-hfs scene template | `gazebo-fr3-hfs.launch.py` | [Official Franka Hand, 25 mm sphere, and dedicated HFS hardware](docs/models/gazebo-fr3-hfs.md) |
 | gazebo-fr3-hfs joint effort | `gazebo-fr3-hfs.launch.py` | [Joint-2 tracking and sphere contact with the original 15 mm sphere](docs/reports/gazebo-fr3-hfs-joint-effort.md) |
-| gazebo-fr3-hfs Cartesian force | `cartesian-force-hfs.launch.py` | [Base-Z force feedback, first impact, and contact-loss termination](docs/reports/gazebo-fr3-hfs-cartesian-force.md) |
+| gazebo-fr3-hfs Cartesian force | `cartesian-force-hfs.launch.py` | [5 kHz taring and contact-stiffness comparison](docs/reports/gazebo-fr3-hfs-cartesian-force.md) |
 
 ## Simulation results
 

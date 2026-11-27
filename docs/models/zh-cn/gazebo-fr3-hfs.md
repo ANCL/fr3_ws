@@ -28,7 +28,7 @@ ros2 launch fr3_hmfc gazebo-fr3-hfs.launch.py gui:=false contact_backend:=analyt
 | 工具 | 工具轴连接到沿法兰 +Z **66 mm** 处的壳体外安装面。从安装面到直径 **25 mm** 的固定球头最远端为 **125 mm**。工具轴半径为 **8 mm**。沿用原工具轴和球头的标称密度，夹爪与工具总成的模型质量为 **0.759 kg**。 |
 | 台面 | 水平上表面位于世界坐标系 Z **217 mm**，建模范围为 **0.50 m × 0.45 m**。 |
 | 工具坐标系 | `fr3_hfs_tool_mount` 位于壳体外安装面。`fr3_hfs_software_ee` 和 `fr3_hfs_sphere_center` 分别位于法兰 +Z 方向约 **103 mm** 和 **179 mm** 处。 |
-| 时间设置 | Gazebo 物理步长 **50 µs**，控制器管理器更新周期 **1 ms**。 |
+| 时间设置 | Gazebo 物理步长 **50 µs**，默认控制器管理器配置为 **5 kHz**（周期 **0.2 ms**）。 |
 
 默认的 `native` 后端使用 Gazebo 碰撞，台面 SDF 的摩擦字段设为零。`analytic` 后端由 `Fic1Contact` 计算球面接触力，替代球头的碰撞接触，并保留其余碰撞几何。解析场景加载独立的 `fr3_hmfc/HfsHardware` 插件，使用固定总成的质量、质心和完整惯量张量。启动时生成接触插件所需的裸臂模型 `fr3_hfs_bare_model.urdf`，并将仿真时间、球心运动和法向接触力写入 `contact.csv`。默认姿态下球头与台面有间隙，法向力记录从零开始。[接触插件](../../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp)
 
