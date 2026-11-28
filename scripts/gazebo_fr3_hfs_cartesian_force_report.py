@@ -25,9 +25,9 @@ PHASES = ['taring', 'seeking_contact', 'regulating', 'complete', 'invalid_state'
           'tare_timeout']
 
 
-def read_bag(path, tracking_topic=TRACKING, tracking_columns=(16, 18)):
+def read_bag(path, tracking_topic=TRACKING, tracking_columns=(16, 18), *, storage_id='sqlite3'):
     reader = SequentialReader()
-    reader.open(StorageOptions(uri=str(path), storage_id='sqlite3'), ConverterOptions('', ''))
+    reader.open(StorageOptions(uri=str(path), storage_id=storage_id), ConverterOptions('', ''))
     tracking, joints = [], []
     while reader.has_next():
         topic, data, stamp = reader.read_next()

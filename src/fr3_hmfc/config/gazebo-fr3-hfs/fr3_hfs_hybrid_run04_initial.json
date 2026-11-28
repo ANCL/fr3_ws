@@ -1,0 +1,18 @@
+{
+  "source_sha256": "4d22c686e9f0e472403daccccee36e12d067ba3aff94c6920446a46d8c556acc",
+  "sample_window_before_reference_s": 0.2,
+  "sample_count": 6,
+  "source_reference_start_s": 0.48124120400000026,
+  "source_contact_threshold_N": 0.5,
+  "source_contact_threshold_s": 0.7025623155886933,
+  "q_initial_rad": [
+    0.022121201269328594,
+    -0.14826641231775284,
+    0.006096620112657547,
+    -2.4001983404159546,
+    -0.033427461981773376,
+    2.2254369258880615,
+    0.8063380718231201
+  ],
+  "table_height_m": 0.17633466473981851
+}
