@@ -91,22 +91,20 @@ def add_contact(trace, path, mu):
     trace['friction_x'] = fx
 
 
-def summaries(traces):
+def summaries(traces, names):
     hardware = traces[0]
     last = min(trace['t'][-1] for trace in traces)
     result = {
         'common_tracking_window_s': [0.0, float(last)],
         'sliding_window_s': [5.0, 35.0],
-        'hardware': {}, 'mu000': {}, 'mu024': {},
     }
-    for name, trace in zip(('hardware', 'mu000', 'mu024'), traces):
+    for name, trace in zip(names, traces):
         t = trace['t']
         impact = (t >= 0) & (t <= 1)
         slide = (t >= 5) & (t <= 35)
         first = np.flatnonzero(impact & (trace['fz'] >= 0.5))[0]
         crossed = np.interp(0.5, trace['fz'][first - 1:first + 1], t[first - 1:first + 1])
-        trial = result[name]
-        trial.update({
+        trial = result[name] = {
             'initial_x_mm': trace['x0'] * 1000,
             'initial_z_mm': trace['z0'] * 1000,
             'fz_first_0p5_s': float(crossed),
@@ -117,7 +115,7 @@ def summaries(traces):
             'fz_mean_5_to_35_s_N': float(np.mean(trace['fz'][slide])),
             'ux_median_5_to_35_s_N': float(np.median(trace['ux'][slide])),
             'complete_s': trace['terminal_s'],
-        })
+        }
         if name == 'hardware':
             continue
         trial['contact_start_s'] = trace['contact_start_s']
@@ -127,17 +125,21 @@ def summaries(traces):
         trial['analytic_fz_mean_5_to_35_s_N'] = float(np.mean(trace['normal'][sliding_contact]))
         for window, bounds in (('full', (0.0, last)), ('sliding', (5, 35))):
             select = (hardware['t'] >= bounds[0]) & (hardware['t'] <= bounds[1])
+            errors = {key: np.interp(hardware['t'][select], t, trace[key]) - hardware[key][select]
+                      for key in KEYS}
             trial[f'{window}_rmse_to_hardware'] = {
-                key: float(np.sqrt(np.mean((
-                    np.interp(hardware['t'][select], t, trace[key]) - hardware[key][select])**2)))
-                for key in KEYS
+                key: float(np.sqrt(np.mean(error**2))) for key, error in errors.items()
             }
+            trial[f'{window}_fz_mean_error_N'] = float(np.mean(errors['fz']))
     return result
 
 
 def plots(output, traces):
-    styles = ('k-', 'b--', 'r-')
-    labels = (r'$\mathrm{FR3}$', r'$\mu=0$', r'$\mu=0.24$')
+    styles = ('k-', 'b--', 'r-', 'm-.')
+    labels = (r'$\mathrm{FR3}$', r'$\mu=0$', r'$\mu=0.24$', r'$\mu=0.46$')
+
+    def draw(name, panels):
+        chart(output, name, panels, legend_columns=3 if len(traces) == 4 else 4)
 
     def curves(key, *, window=(-0.03, DURATION), legend=False, time='t'):
         return [(trace[time][select], trace[key][select], style, label if legend else None)
@@ -151,20 +153,20 @@ def plots(output, traces):
     def command(key):
         return [(hardware['t'][reference], hardware[key][reference], 'k:', r'$\mathrm{ref.}$')]
 
-    chart(output, 'run04-motion', [
+    draw('run04-motion', [
         (r'$\Delta x\;[\mathrm{mm}]$', curves('dx', legend=True) + command('ref_x')),
         (r'$\Delta x-\Delta x_d\;[\mathrm{mm}]$', curves('x_error')),
         (r'$\Delta z\;[\mathrm{mm}]$', curves('dz')),
         (r'$v_x\;[\mathrm{mm/s}]$', curves('vx') + command('ref_vx')),
         (r'$v_z\;[\mathrm{mm/s}]$', curves('vz')),
     ])
-    chart(output, 'run04-force', [
+    draw('run04-force', [
         (r'$\hat F_z\;[\mathrm{N}]$', curves('fz', legend=True) + command('ref_fz')),
         (r'$u_x\;[\mathrm{N}]$', curves('ux')),
         (r'$u_z\;[\mathrm{N}]$', curves('uz')),
         (r'$F_{t,x}\;[\mathrm{N}]$', curves('friction_x', time='contact_t')),
     ])
-    chart(output, 'run04-impact', [
+    draw('run04-impact', [
         (r'$\hat F_z\;[\mathrm{N}]$', curves('fz', window=(-0.03, 1.0), legend=True)),
         (r'$v_x\;[\mathrm{mm/s}]$', curves('vx', window=(-0.03, 1.0))),
         (r'$v_z\;[\mathrm{mm/s}]$', curves('vz', window=(-0.03, 1.0))),
@@ -174,7 +176,7 @@ def plots(output, traces):
             (0, 'joint-position', 'q', r'\mathrm{deg}', 180 / np.pi),
             (7, 'joint-speed', r'\dot q', r'\mathrm{rad/s}', 1.0),
             (14, 'joint-effort', r'\tau', r'\mathrm{N\,m}', 1.0)):
-        chart(output, f'run04-{name}', [
+        draw(f'run04-{name}', [
             (rf'${symbol}_{joint + 1}\;[{unit}]$',
              [(grid, scale * np.interp(grid, trace['joint_t'], trace['joints'][:, start + joint]),
                style, label if joint == 0 else None)
@@ -186,7 +188,8 @@ def plots(output, traces):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path, help='Directory containing mu000 and mu024 runs')
-    parser.add_argument('--figures', type=Path, help='Plot directory (defaults to results/figures)')
+    parser.add_argument('--figures', type=Path, help='Override the comparison plot directory')
+    parser.add_argument('--include-mu046', action='store_true', help='Also compare the completed mu046 run')
     args = parser.parse_args()
 
     initial = json.loads(INITIAL.read_text())
@@ -199,18 +202,23 @@ def main():
     np.testing.assert_allclose(np.median(hardware['joints'][before_reference, :7], axis=0),
                                initial['q_initial_rad'], rtol=0, atol=1e-8)
     traces = [hardware]
-    for name, mu in (('mu000', 0.0), ('mu024', 0.24)):
+    cases = [('mu000', 0.0), ('mu024', 0.24)]
+    if args.include_mu046:
+        cases.append(('mu046', 0.46))
+    for name, mu in cases:
         run = args.results / name
         trace = read_trace(run / 'bag')
         add_contact(trace, run, mu)
         traces.append(trace)
-    assert traces[1]['model'] == traces[2]['model']
-    for name in ('fr3_hfs.world.sdf', 'fr3_hfs_controllers.yaml'):
-        assert (args.results / 'mu000' / name).read_bytes() == (args.results / 'mu024' / name).read_bytes()
+    assert all(trace['model'] == traces[1]['model'] for trace in traces[2:])
+    for filename in ('fr3_hfs.world.sdf', 'fr3_hfs_controllers.yaml'):
+        baseline = (args.results / 'mu000' / filename).read_bytes()
+        assert all((args.results / name / filename).read_bytes() == baseline for name, _ in cases[1:])
 
-    result = json.dumps(summaries(traces), indent=2)
-    (args.results / 'comparison.json').write_text(result + '\n')
-    figures = args.figures or args.results / 'figures'
+    result = json.dumps(summaries(traces, ['hardware', *(name for name, _ in cases)]), indent=2)
+    suffix = '-with-mu046' if args.include_mu046 else ''
+    (args.results / f'comparison{suffix}.json').write_text(result + '\n')
+    figures = args.figures or args.results / f'figures{suffix}'
     figures.mkdir(parents=True, exist_ok=True)
     plots(figures, traces)
     print(result)

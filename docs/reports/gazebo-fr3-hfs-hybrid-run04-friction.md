@@ -103,3 +103,39 @@ For each run, the two Jacobians were recomputed from the seven logged joint posi
 [Joint position](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-position.pdf) · [Joint velocity](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-speed.pdf) · [Joint torque](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-effort.pdf)
 
 [Comparison metrics](../../results/hfs-hybrid-run04-friction/comparison.json) · [Analysis script](../../scripts/gazebo_fr3_hfs_hybrid_run04_comparison.py) · [Zero-friction MCAP](../../results/hfs-hybrid-run04-friction/mu000/bag/bag_0.mcap) · [Friction MCAP](../../results/hfs-hybrid-run04-friction/mu024/bag/bag_0.mcap) · [Zero-friction contact CSV](../../results/hfs-hybrid-run04-friction/mu000/contact.csv) · [Friction contact CSV](../../results/hfs-hybrid-run04-friction/mu024/contact.csv)
+
+## Higher friction coefficient of 0.46
+
+The additional run uses the same `case:=run04` pose, table, 100 mm trajectory, 3 N force reference and controller settings. Set `friction_mu:=0.46` and record it in a `mu046` directory alongside `mu000` and `mu024`, following the recording procedure above. The original Run 04 MCAP serves as the hardware reference for all three simulations.
+
+```bash
+python3 scripts/gazebo_fr3_hfs_hybrid_run04_comparison.py \
+  results/hfs-hybrid-run04-friction --include-mu046
+```
+
+This command writes `comparison-with-mu046.json` and the four-trace figures in `figures-with-mu046/` under the selected results directory.
+
+The 0.46 run reached `complete` at 41.1 s and its commanded joint torques returned to zero. All three generated models, worlds and controller settings match after accounting for the friction coefficient and output paths. The comparison uses the same force-ramp time origin and Run 04 sampling times. Two earlier attempts ended in `invalid_state` near gaps in the joint-state timestamps. The completed run moved the controller status queries to after recording.
+
+| RMSE against Run 04 | $\mu=0$ | $\mu=0.24$ | $\mu=0.46$ |
+| --- | ---: | ---: | ---: |
+| X displacement, full run (mm) | 1.54 | 1.32 | 1.10 |
+| X displacement, 5–35 s (mm) | 1.59 | 1.36 | 1.13 |
+| X velocity, full run (mm/s) | 1.43 | 1.29 | 1.34 |
+| X velocity, 5–35 s (mm/s) | 1.22 | 1.22 | 1.22 |
+| Z force estimate, full run (N) | 0.844 | 0.888 | 0.949 |
+| Z force estimate, 5–35 s (N) | 0.466 | 0.550 | 0.647 |
+
+Raising the coefficient from 0.24 to 0.46 reduced X displacement RMSE by 0.219 mm (16.6%) over the full run and by 0.230 mm over 5–35 s. The new 40 s travel was 99.5 mm, compared with 98.2 mm on the FR3. Full-run X velocity RMSE increased by 0.0489 mm/s relative to 0.24 and remained 0.0945 mm/s below the zero-friction value. The sliding-window velocity errors were nearly identical across all three simulations.
+
+From 0.24 to 0.46, Z force RMSE increased by 0.0607 N over the full run and 0.0970 N over 5–35 s. Relative to zero friction, the increases were 0.105 N and 0.181 N. The simulated mean force estimate during 5–35 s rose from 3.00 N to 3.13 N and 3.25 N, while the Run 04 mean was 2.73 N. In the same window, the mean signed force error at the Run 04 sample times rose from +0.279 N to +0.404 N and +0.527 N.
+
+![X and Z motion for the three friction coefficients and Run 04](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.png)
+
+![Z force estimates and control inputs for the three friction coefficients and Run 04](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.png)
+
+[Motion PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.pdf) · [Force and command PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.pdf) · [First-second detail](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-impact.pdf)
+
+[Joint position](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-position.pdf) · [Joint velocity](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-speed.pdf) · [Joint torque](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-effort.pdf)
+
+[Four-run metrics](../../results/hfs-hybrid-run04-friction/comparison-with-mu046.json) · [0.46 MCAP](../../results/hfs-hybrid-run04-friction/mu046/bag/bag_0.mcap) · [0.46 contact log](../../results/hfs-hybrid-run04-friction/mu046/contact.csv)

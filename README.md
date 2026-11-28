@@ -57,7 +57,7 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | gazebo-fr3-hfs joint effort | `gazebo-fr3-hfs.launch.py` | [Joint-2 tracking and sphere contact with the original 15 mm sphere](docs/reports/gazebo-fr3-hfs-joint-effort.md) |
 | gazebo-fr3-hfs Cartesian force | `cartesian-force-hfs.launch.py` | [Run 12 starting pose, 2 N baseline and 10 N comparison](docs/reports/gazebo-fr3-hfs-cartesian-force.md) |
 | FR3 HFS vertical Cartesian force | `cartesian-force-hfs.launch.py wrist:=vertical` | [Matched 2 N and 10 N wrist comparisons](docs/reports/gazebo-fr3-hfs-vertical.md) |
-| FR3 HFS Cartesian hybrid | `cartesian-hybrid-hfs.launch.py` | [X trajectory and Z force tracking](docs/reports/gazebo-fr3-hfs-cartesian-hybrid.md) · [Run 04 friction comparison](docs/reports/gazebo-fr3-hfs-hybrid-run04-friction.md) |
+| FR3 HFS Cartesian hybrid | `cartesian-hybrid-hfs.launch.py` | [X trajectory and Z force tracking](docs/reports/gazebo-fr3-hfs-cartesian-hybrid.md) · [Run 04 comparison at three friction coefficients](docs/reports/gazebo-fr3-hfs-hybrid-run04-friction.md) |
 | FR3 HFS IAC1E2 | `cartesian-hybrid-iac1-hfs.launch.py` | [Sphere-center tracking, direct force feedback, and adaptation gain comparison](docs/reports/gazebo-fr3-hfs-iac1e2.md) |
 
 ## Simulation results

@@ -103,3 +103,39 @@ $$
 [七轴关节位置](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-position.pdf) · [七轴关节速度](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-speed.pdf) · [七轴关节力矩](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-effort.pdf)
 
 [对照指标](../../../results/hfs-hybrid-run04-friction/comparison.json) · [分析脚本](../../../scripts/gazebo_fr3_hfs_hybrid_run04_comparison.py) · [无摩擦 MCAP](../../../results/hfs-hybrid-run04-friction/mu000/bag/bag_0.mcap) · [有摩擦 MCAP](../../../results/hfs-hybrid-run04-friction/mu024/bag/bag_0.mcap) · [无摩擦接触日志](../../../results/hfs-hybrid-run04-friction/mu000/contact.csv) · [有摩擦接触日志](../../../results/hfs-hybrid-run04-friction/mu024/contact.csv)
+
+## 摩擦系数 0.46 扩展工况
+
+追加仿真沿用 `case:=run04` 的初态、台面、100 mm 轨迹、3 N 力参考和控制器配置。设为 `friction_mu:=0.46`，按前述步骤录包，输出目录命名为与 `mu000`、`mu024` 同级的 `mu046`。三组仿真共用原 Run 04 实机录包作为对照。
+
+```bash
+python3 scripts/gazebo_fr3_hfs_hybrid_run04_comparison.py \
+  results/hfs-hybrid-run04-friction --include-mu046
+```
+
+该命令额外生成 `comparison-with-mu046.json`，四组曲线保存在所选结果目录的 `figures-with-mu046/` 下。
+
+0.46 工况在 41.1 s 到达 `complete`，关节力矩指令归零。核对生成的模型、世界文件和控制器配置，三组的差异限于摩擦系数和输出路径。按同一个力斜坡时间原点和 Run 04 的采样时刻计算误差。较早的两次运行在关节状态时间戳出现间隙时进入 `invalid_state`。完整运行将状态查询移到了录包结束后。
+
+| 相对 Run 04 的 RMSE | $\mu=0$ | $\mu=0.24$ | $\mu=0.46$ |
+| --- | ---: | ---: | ---: |
+| X 向位移，全过程（mm） | 1.54 | 1.32 | 1.10 |
+| X 向位移，5–35 s（mm） | 1.59 | 1.36 | 1.13 |
+| X 向速度，全过程（mm/s） | 1.43 | 1.29 | 1.34 |
+| X 向速度，5–35 s（mm/s） | 1.22 | 1.22 | 1.22 |
+| Z 向力估计，全过程（N） | 0.844 | 0.888 | 0.949 |
+| Z 向力估计，5–35 s（N） | 0.466 | 0.550 | 0.647 |
+
+摩擦系数从 0.24 增至 0.46 后，X 向位移 RMSE 全过程下降 0.219 mm（16.6%），在 5–35 s 下降 0.230 mm。0.46 工况在 40 s 时移动了 99.5 mm，实机移动了 98.2 mm。全过程 X 向速度 RMSE 比 0.24 工况增加 0.0489 mm/s，比无摩擦工况低 0.0945 mm/s。三组在滑动段的速度误差基本相同。
+
+相对 0.24 工况，0.46 工况的 Z 向力 RMSE 全过程增加 0.0607 N，滑动段增加 0.0970 N。相对无摩擦工况，增量分别为 0.105 N 和 0.181 N。5–35 s 内，三组仿真的力估计均值依次为 3.00 N、3.13 N 和 3.25 N，实机均值为 2.73 N。按 Run 04 采样时刻计算的平均有符号力误差依次为 +0.279 N、+0.404 N 和 +0.527 N。
+
+![三档摩擦系数与实机 Run 04 的 X/Z 运动对照](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.png)
+
+![三档摩擦系数与实机 Run 04 的 Z 向力估计和控制输入](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.png)
+
+[运动曲线 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.pdf) · [力与控制输入 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.pdf) · [第一秒局部曲线](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-impact.pdf)
+
+[七轴关节位置](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-position.pdf) · [七轴关节速度](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-speed.pdf) · [七轴关节力矩](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-effort.pdf)
+
+[四组对照指标](../../../results/hfs-hybrid-run04-friction/comparison-with-mu046.json) · [0.46 录包](../../../results/hfs-hybrid-run04-friction/mu046/bag/bag_0.mcap) · [0.46 接触日志](../../../results/hfs-hybrid-run04-friction/mu046/contact.csv)
