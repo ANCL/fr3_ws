@@ -57,6 +57,7 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 | gazebo-fr3-hfs 关节力矩控制 | `gazebo-fr3-hfs.launch.py` | [原 15 mm 球头的第 2 关节跟踪与接触结果](../reports/zh-cn/gazebo-fr3-hfs-joint-effort.md) |
 | gazebo-fr3-hfs 笛卡尔力控制 | `cartesian-force-hfs.launch.py` | [Run 12 起始姿态、2 N 基线和 10 N 实机对照](../reports/zh-cn/gazebo-fr3-hfs-cartesian-force.md) |
 | FR3 HFS 竖直工具轴力控 | `cartesian-force-hfs.launch.py wrist:=vertical` | [2 N 和 10 N 的腕部跟踪对照](../reports/zh-cn/gazebo-fr3-hfs-vertical.md) |
+| FR3 HFS 笛卡尔混合控制 | `cartesian-hybrid-hfs.launch.py` | [X 向轨迹跟踪与 Z 向力](../reports/zh-cn/gazebo-fr3-hfs-cartesian-hybrid.md) |
 
 ## 仿真结果
 

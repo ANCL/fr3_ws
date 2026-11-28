@@ -25,13 +25,13 @@ PHASES = ['taring', 'seeking_contact', 'regulating', 'complete', 'invalid_state'
           'tare_timeout']
 
 
-def read_bag(path):
+def read_bag(path, tracking_topic=TRACKING, tracking_columns=(16, 18)):
     reader = SequentialReader()
     reader.open(StorageOptions(uri=str(path), storage_id='sqlite3'), ConverterOptions('', ''))
     tracking, joints = [], []
     while reader.has_next():
         topic, data, stamp = reader.read_next()
-        if topic == TRACKING:
+        if topic == tracking_topic:
             tracking.append([stamp * 1e-9, *deserialize_message(data, Float64MultiArray).data])
         elif topic == '/joint_states':
             msg = deserialize_message(data, JointState)
@@ -40,7 +40,7 @@ def read_bag(path):
             joints.append([t] + [values[i] for values in (msg.position, msg.velocity, msg.effort)
                                  for i in order])
     tracking, joints = np.array(tracking), np.array(joints)
-    assert tracking.ndim == 2 and tracking.shape[1] in (16, 18), 'Invalid controller telemetry'
+    assert tracking.ndim == 2 and tracking.shape[1] in tracking_columns, 'Invalid controller telemetry'
     assert joints.ndim == 2 and joints.shape[1] == 22, 'Missing seven-axis joint states'
     assert np.isfinite(tracking).all() and np.isfinite(joints).all()
     assert np.all(np.diff(tracking[:, 0]) >= 0) and np.all(np.diff(joints[:, 0]) >= 0)
