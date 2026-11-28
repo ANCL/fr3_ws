@@ -91,7 +91,7 @@ For Run 12, add `case:=run12` to the launch command and use the same `out` in al
 
 ```bash
 python3 scripts/gazebo_fr3_hfs_run12_comparison.py "$out" \
-  /home/zichen24/Downloads/force_tracking_run_12_0.mcap
+  data/force_tracking_run_12_0/force_tracking_run_12_0.mcap
 ```
 
 ## Validation and results
