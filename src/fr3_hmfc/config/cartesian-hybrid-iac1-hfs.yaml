@@ -1,0 +1,6 @@
+controller:
+  # The HFS normal force acts through the sphere center.
+  flange_to_tool: [0.0, 0.0, 0.1785, 0.0, 0.0, 0.0, 1.0]
+  tool_to_stiffness: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+  x_offset_m: 0.08
+  initial_effective_angle_rad: 0.08726646259971647

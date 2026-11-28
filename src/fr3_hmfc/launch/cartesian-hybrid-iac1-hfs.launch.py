@@ -1,0 +1,56 @@
+"""Run the FR3 adaptive Cartesian hybrid controller in the HFS scene."""
+
+from pathlib import Path
+
+from ament_index_python.packages import get_package_share_directory
+from fr3_hmfc.controller_config import load_config, write_controller_config
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+import yaml
+
+CONTROLLER = 'cartesian_hybrid_iac1_controller'
+
+
+def _setup(context):
+    share = Path(get_package_share_directory('fr3_hmfc'))
+    upstream = Path(get_package_share_directory('fr3_contact_controller'))
+    upstream_yaml = upstream / f'{CONTROLLER}.yaml'
+    parameters = yaml.safe_load(upstream_yaml.read_text())[CONTROLLER]['ros__parameters']
+    plugin = parameters.pop('type')
+    parameters.update(load_config('cartesian-hybrid-iac1-hfs')['controller'])
+    gamma = LaunchConfiguration('adaptation_gamma').perform(context)
+    if gamma:
+        parameters['adaptation_gamma'] = float(gamma)
+
+    output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    config = output / 'fr3_hfs_controllers.yaml'
+    write_controller_config(config, CONTROLLER, plugin, parameters,
+                            base=share / 'config/gazebo-fr3-hfs/fr3_hfs_controllers.yaml')
+    controllers = 'joint_state_broadcaster'
+    if LaunchConfiguration('auto_activate').perform(context) == 'true':
+        controllers += f' {CONTROLLER}'
+    return [IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(str(share / 'launch/gazebo-fr3-hfs.launch.py')),
+        launch_arguments={
+            'gui': LaunchConfiguration('gui'),
+            'output_dir': str(output),
+            'contact_backend': 'analytic',
+            'controller_config': str(config),
+            'controllers': controllers,
+        }.items())]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('output_dir', default_value=str(
+            Path.cwd() / 'results/gazebo-fr3-hfs-cartesian-hybrid-iac1')),
+        DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
+                              description='Activate with the broadcaster; disable for bag setup'),
+        DeclareLaunchArgument('adaptation_gamma', default_value='',
+                              description='Override the controller adaptation gain'),
+        OpaqueFunction(function=_setup),
+    ])

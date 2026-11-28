@@ -58,6 +58,7 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | gazebo-fr3-hfs Cartesian force | `cartesian-force-hfs.launch.py` | [Run 12 starting pose, 2 N baseline and 10 N comparison](docs/reports/gazebo-fr3-hfs-cartesian-force.md) |
 | FR3 HFS vertical Cartesian force | `cartesian-force-hfs.launch.py wrist:=vertical` | [Matched 2 N and 10 N wrist comparisons](docs/reports/gazebo-fr3-hfs-vertical.md) |
 | FR3 HFS Cartesian hybrid | `cartesian-hybrid-hfs.launch.py` | [X trajectory and Z force tracking](docs/reports/gazebo-fr3-hfs-cartesian-hybrid.md) |
+| FR3 HFS IAC1E2 | `cartesian-hybrid-iac1-hfs.launch.py` | [Sphere-center tracking, direct force feedback, and adaptation gain comparison](docs/reports/gazebo-fr3-hfs-iac1e2.md) |
 
 ## Simulation results
 
