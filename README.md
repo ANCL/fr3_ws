@@ -56,6 +56,7 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | gazebo-fr3-hfs scene template | `gazebo-fr3-hfs.launch.py` | [Official Franka Hand, 25 mm sphere, and dedicated HFS hardware](docs/models/gazebo-fr3-hfs.md) |
 | gazebo-fr3-hfs joint effort | `gazebo-fr3-hfs.launch.py` | [Joint-2 tracking and sphere contact with the original 15 mm sphere](docs/reports/gazebo-fr3-hfs-joint-effort.md) |
 | gazebo-fr3-hfs Cartesian force | `cartesian-force-hfs.launch.py` | [Run 12 starting pose, 2 N baseline and 10 N comparison](docs/reports/gazebo-fr3-hfs-cartesian-force.md) |
+| FR3 HFS vertical Cartesian force | `cartesian-force-hfs.launch.py wrist:=vertical` | [Matched 2 N and 10 N wrist comparisons](docs/reports/gazebo-fr3-hfs-vertical.md) |
 
 ## Simulation results
 

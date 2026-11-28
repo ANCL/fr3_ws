@@ -196,9 +196,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path, help='HFS output directory after running the force report script')
     parser.add_argument('mcap', type=Path, help='Original Run 12 MCAP')
+    parser.add_argument('--simulation-initial', type=Path, default=INITIAL_STATE,
+                        help='Initial-state JSON used for the simulated run')
     args = parser.parse_args()
     initial = json.loads(INITIAL_STATE.read_text())
     real = read_run12(args.mcap, initial)
+    sim_initial = json.loads(args.simulation_initial.read_text())
     csv = np.genfromtxt(args.run / 'force_tracking.csv', delimiter=',', names=True)
     fields = {'elapsed': 'controller_elapsed_s', 'target': 'target_N', 'reference': 'reference_N',
               'measured': 'measured_N', 'command': 'command_N', 'speed': 'ee_vz_mps',
@@ -216,7 +219,7 @@ def main():
         result[name]['steady'] = steady_metrics(t, trace['measured'][running], steady_window, max_gap=0.025)
     result['steady_window_after_force_start_s'] = steady_window
     result['analytic_contact'], contact = contact_metrics(
-        args.run, sim, result['simulation'], initial, steady_window)
+        args.run, sim, result['simulation'], sim_initial, steady_window)
     plot_comparison(args.run, real, sim, result, contact)
     output = json.dumps(result, indent=2) + '\n'
     (args.run / 'run12_comparison.json').write_text(output)

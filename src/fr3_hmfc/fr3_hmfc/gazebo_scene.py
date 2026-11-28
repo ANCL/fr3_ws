@@ -156,7 +156,7 @@ def _configure_analytic_contact(scene, robot, gazebo, hardware, world, output,
 
 def create_scene(*, scene, config, output, gui, q_initial, step, controller_config, controllers,
                  analytic_contact=False, preload=0.0, friction_mu=0.0, tangent_disturbance=0.0,
-                 contact_parameters=None):
+                 contact_parameters=None, table_height_m=None):
     """Return launch actions and model values derived from the shared scene."""
     if not 0 < float(step) <= 0.001:
         raise ValueError('physics_step must be in (0, 0.001] s')
@@ -198,6 +198,15 @@ def create_scene(*, scene, config, output, gui, q_initial, step, controller_conf
     world_path = output / f'{scene.world}.world.sdf'
     world = ET.parse(config / world_path.name)
     world.find('world/physics/max_step_size').text = step
+    if table_height_m is not None:
+        if not isinstance(table_height_m, (int, float)) or not math.isfinite(table_height_m):
+            raise ValueError('table_height_m must be finite')
+        table = world.find(f".//model[@name='{scene.table}']")
+        pose = table.find('pose')
+        thickness = float(table.findtext('link/collision/geometry/box/size').split()[2])
+        xyz_rpy = pose.text.split()
+        xyz_rpy[2] = str(table_height_m - thickness / 2)
+        pose.text = ' '.join(xyz_rpy)
     world.write(world_path, encoding='unicode')
     contact = {}
     if analytic_contact:
@@ -251,12 +260,14 @@ def _setup_template(context, scene, config):
         return LaunchConfiguration(name).perform(context)
 
     initial_state = Path(arg('initial_state_file') or config / f'{scene.world}_initial.json')
+    initial = json.loads(initial_state.read_text())
     actions, _ = create_scene(
         scene=scene,
         config=config,
         output=Path(arg('output_dir')).resolve(),
         gui=arg('gui') == 'true',
-        q_initial=json.loads(initial_state.read_text())['q_initial_rad'],
+        q_initial=initial['q_initial_rad'],
+        table_height_m=initial.get('table_height_m'),
         step=arg('physics_step'),
         controller_config=Path(arg('controller_config') or config / f'{scene.world}_controllers.yaml'),
         controllers=arg('controllers').split(),

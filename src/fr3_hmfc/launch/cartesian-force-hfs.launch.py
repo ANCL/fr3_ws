@@ -15,21 +15,26 @@ def _setup(context):
     share = Path(get_package_share_directory('fr3_hmfc'))
     hfs = share / 'config' / 'gazebo-fr3-hfs'
     case = LaunchConfiguration('case').perform(context)
+    wrist = LaunchConfiguration('wrist').perform(context)
     output_dir = LaunchConfiguration('output_dir').perform(context)
     output_name = 'gazebo-fr3-hfs-cartesian-force'
     if case == 'run12':
         output_name += '-run12'
+    if wrist != 'hold':
+        output_name += f'-{wrist}'
     output = Path(output_dir or Path.cwd() / 'results' / output_name).resolve()
     output.mkdir(parents=True, exist_ok=True)
-    initial_state = hfs / 'fr3_hfs_initial.json'
+    initial_state = hfs / ('fr3_hfs_initial.json' if wrist == 'hold'
+                           else 'fr3_hfs_vertical_initial.json')
     parameters = load_config('cartesian-force-hfs')['controller']
     if case == 'run12':
         parameters.update(load_config('cartesian-force-hfs-run12')['controller'])
     initial = json.loads(initial_state.read_text())
     parameters['contact_pose'] = initial['q_initial_rad']
     config = output / 'fr3_hfs_controllers.yaml'
+    plugin = 'CartesianForceVerticalController' if wrist == 'vertical' else 'CartesianForceController'
     write_controller_config(
-        config, 'cartesian_force_controller', 'fr3_contact_controller/CartesianForceController',
+        config, 'cartesian_force_controller', f'fr3_contact_controller/{plugin}',
         parameters, base=hfs / 'fr3_hfs_controllers.yaml')
     controllers = 'joint_state_broadcaster'
     if LaunchConfiguration('auto_activate').perform(context) == 'true':
@@ -50,6 +55,9 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('case', default_value='default', choices=['default', 'run12']),
+        DeclareLaunchArgument('wrist', default_value='hold',
+                              choices=['hold', 'aligned-hold', 'vertical'],
+                              description='Use the original wrist, aligned wrist hold, or vertical tracking'),
         DeclareLaunchArgument('output_dir', default_value='',
                               description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
