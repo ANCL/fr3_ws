@@ -12,6 +12,8 @@
 #include <cstring>
 #include <cmath>
 #include <algorithm>
+#include <fstream>
+#include <vector>
 
 namespace fr3_hmfc {
 // The pinned controller_manager passes asynchronous /clock time into update().
@@ -38,6 +40,23 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
     if (p.count("tool_ixy")) tool_.ixy=std::stod(p.at("tool_ixy"));
     if (p.count("tool_ixz")) tool_.ixz=std::stod(p.at("tool_ixz"));
     if (p.count("tool_iyz")) tool_.iyz=std::stod(p.at("tool_iyz"));
+    if (const auto path = p.find("force_error_profile"); path != p.end()) {
+      std::ifstream input(path->second);
+      double time, error;
+      bool valid = input.is_open();
+      while (valid && (input >> std::ws) && !input.eof()) {
+        if (!(input >> time >> error) || !std::isfinite(time) || !std::isfinite(error) ||
+            (force_error_.empty() ? time != 0.0 : time <= force_error_.back()[0])) {
+          valid = false;
+          break;
+        }
+        force_error_.push_back({time, error});
+      }
+      if (!valid || !input.eof() || force_error_.empty()) {
+        RCLCPP_ERROR(node->get_logger(), "Invalid HFS force error profile: %s", path->second.c_str());
+        return false;
+      }
+    }
     ecm_ = &ecm;
     link_ = ecm.EntityByComponents(gz::sim::components::Name("fr3_link0"), gz::sim::components::Link());
     if (link_ == gz::sim::kNullEntity) return false;
@@ -95,7 +114,10 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
     const auto result=wrapped_->perform_command_mode_switch(start, stop);
     if (result==hardware_interface::return_type::OK) {
       if (std::find(stop.begin(),stop.end(),"fr3_joint1/effort")!=stop.end()) effort_active_=false;
-      if (std::find(start.begin(),start.end(),"fr3_joint1/effort")!=start.end()) effort_active_=true;
+      if (std::find(start.begin(),start.end(),"fr3_joint1/effort")!=start.end()) {
+        effort_active_=true;
+        effort_start_time_=physics_time_;
+      }
     }
     return result;
   }
@@ -108,6 +130,21 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
     // The residual estimates environment-on-robot wrench. Match Franka's TCP
     // interfaces, which report robot-on-environment wrench in stiffness axes.
     for (size_t i=0;i<6;++i) tcp_[i]=-state.K_F_ext_hat_K[i];
+    if (!force_error_.empty()) {
+      const double t = effort_active_ ? physics_time_ - effort_start_time_ : 0.0;
+      const auto next = std::upper_bound(force_error_.begin(), force_error_.end(), t,
+          [](double time, const auto& point) { return time < point[0]; });
+      double error = force_error_.front()[1];
+      if (next == force_error_.end()) {
+        error = force_error_.back()[1];
+      } else if (next != force_error_.begin()) {
+        const auto& previous = *(next - 1);
+        const double fraction = (t - previous[0]) / ((*next)[0] - previous[0]);
+        error = (1.0 - fraction) * previous[1] + fraction * (*next)[1];
+      }
+      // Project base +Z into stiffness axes and apply the robot-on-environment sign.
+      for (size_t i = 0; i < 3; ++i) tcp_[i] -= state.O_T_EE[2 + 4*i] * error;
+    }
     if (!effort_active_) {
       // Equivalent torque of the pre-contact position hold, excluding backend gravity.
       const auto c=model_->coriolis(state);
@@ -176,6 +213,8 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
   std::array<double,7> last_command_{};
   double initial_force_=0;
   bool effort_active_=false;
+  std::vector<std::array<double, 2>> force_error_;
+  double effort_start_time_=0;
   double physics_time_ = 0;
   sim::EntityComponentManager* ecm_ = nullptr;
   sim::Entity link_ = gz::sim::kNullEntity;

@@ -46,6 +46,8 @@ def _setup(context):
             'output_dir': str(output),
             'initial_state_file': str(initial_state),
             'contact_backend': 'analytic',
+            'force_error_profile': LaunchConfiguration('force_error_profile'),
+            'physics_step': LaunchConfiguration('physics_step'),
             'controller_config': str(config),
             'controllers': controllers,
         }.items())]
@@ -62,5 +64,9 @@ def generate_launch_description():
                               description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
                               description='Activate with the broadcaster; disable for bag setup'),
+        DeclareLaunchArgument('force_error_profile', default_value='',
+                              description='HFS controller force error profile'),
+        DeclareLaunchArgument('physics_step', default_value='0.00005',
+                              description='Gazebo physics step in seconds'),
         OpaqueFunction(function=_setup),
     ])

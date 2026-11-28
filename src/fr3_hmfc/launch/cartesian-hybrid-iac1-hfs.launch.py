@@ -38,6 +38,8 @@ def _setup(context):
             'gui': LaunchConfiguration('gui'),
             'output_dir': str(output),
             'contact_backend': 'analytic',
+            'force_error_profile': LaunchConfiguration('force_error_profile'),
+            'physics_step': LaunchConfiguration('physics_step'),
             'controller_config': str(config),
             'controllers': controllers,
         }.items())]
@@ -52,5 +54,9 @@ def generate_launch_description():
                               description='Activate with the broadcaster; disable for bag setup'),
         DeclareLaunchArgument('adaptation_gamma', default_value='',
                               description='Override the controller adaptation gain'),
+        DeclareLaunchArgument('force_error_profile', default_value='',
+                              description='HFS controller force error profile'),
+        DeclareLaunchArgument('physics_step', default_value='0.00005',
+                              description='Gazebo physics step in seconds'),
         OpaqueFunction(function=_setup),
     ])

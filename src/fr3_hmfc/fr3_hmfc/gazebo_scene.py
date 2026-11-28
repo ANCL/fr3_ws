@@ -156,7 +156,7 @@ def _configure_analytic_contact(scene, robot, gazebo, hardware, world, output,
 
 def create_scene(*, scene, config, output, gui, q_initial, step, controller_config, controllers,
                  analytic_contact=False, preload=0.0, friction_mu=0.0, tangent_disturbance=0.0,
-                 contact_parameters=None, table_height_m=None):
+                 contact_parameters=None, table_height_m=None, force_error_profile=''):
     """Return launch actions and model values derived from the shared scene."""
     if not 0 < float(step) <= 0.001:
         raise ValueError('physics_step must be in (0, 0.001] s')
@@ -167,6 +167,12 @@ def create_scene(*, scene, config, output, gui, q_initial, step, controller_conf
         raise ValueError('controllers must name at least one controller to spawn')
     if not 0 <= preload <= 10:
         raise ValueError('preload must be in [0, 10] N')
+    if force_error_profile:
+        if not analytic_contact or scene.analytic_hardware_plugin != 'fr3_hmfc/HfsHardware':
+            raise ValueError('force_error_profile requires the HFS analytic scene')
+        force_error_profile = Path(force_error_profile).resolve(strict=True)
+        if not force_error_profile.is_file():
+            raise ValueError('force_error_profile must be a file')
     for name, value in [('preload', preload), ('friction_mu', friction_mu),
                         ('tangent_disturbance', tangent_disturbance)]:
         if not math.isfinite(value) or value < 0 or (value > 0 and not analytic_contact):
@@ -215,6 +221,8 @@ def create_scene(*, scene, config, output, gui, q_initial, step, controller_conf
             contact_parameters = {key: parameters[key] for key in ('stiffness', 'damping', 'tangent_stiffness')}
         contact = _configure_analytic_contact(scene, robot, gazebo_config, hardware, world, output,
                                               preload, friction_mu, tangent_disturbance, contact_parameters)
+        if force_error_profile:
+            ET.SubElement(hardware, 'param', name='force_error_profile').text = str(force_error_profile)
     if controller_yaml.resolve() != controller_config.resolve():
         shutil.copyfile(controller_config, controller_yaml)
     ET.SubElement(plugin, 'parameters').text = str(controller_yaml)
@@ -275,6 +283,7 @@ def _setup_template(context, scene, config):
         preload=float(arg('preload')),
         friction_mu=float(arg('friction_mu')),
         tangent_disturbance=float(arg('tangent_disturbance')),
+        force_error_profile=context.launch_configurations.get('force_error_profile', ''),
     )
     return actions
 
@@ -299,5 +308,8 @@ def template_launch_description(scene, output_name, config_subdir=''):
         DeclareLaunchArgument('friction_mu', default_value='0'),
         DeclareLaunchArgument('tangent_disturbance', default_value='0',
                               description='Analytic contact-test disturbance amplitude in N'),
+        *([DeclareLaunchArgument('force_error_profile', default_value='',
+                                 description='HFS controller force error, time in seconds and error in N')]
+          if scene.analytic_hardware_plugin == 'fr3_hmfc/HfsHardware' else []),
         OpaqueFunction(function=_setup_template, kwargs={'scene': scene, 'config': config}),
     ])

@@ -59,6 +59,7 @@ ros2 launch fr3_hmfc cartesian-fic1-sphere.launch.py gui:=true output_dir:="$PWD
 | FR3 HFS 竖直工具轴力控 | `cartesian-force-hfs.launch.py wrist:=vertical` | [2 N 和 10 N 的腕部跟踪对照](../reports/zh-cn/gazebo-fr3-hfs-vertical.md) |
 | FR3 HFS 笛卡尔混合控制 | `cartesian-hybrid-hfs.launch.py` | [X 向轨迹跟踪与 Z 向力](../reports/zh-cn/gazebo-fr3-hfs-cartesian-hybrid.md) · [Run 04 三档摩擦对照](../reports/zh-cn/gazebo-fr3-hfs-hybrid-run04-friction.md) |
 | FR3 HFS IAC1E2 | `cartesian-hybrid-iac1-hfs.launch.py` | [球心轨迹跟踪、直接力反馈与自适应增益对照](../reports/zh-cn/gazebo-fr3-hfs-iac1e2.md) |
+| FR3 HFS 力估计误差敏感性 | `gazebo_fr3_hfs_force_error_run.py` | [基于 Run 04 的偏置、漂移与波动试验](../reports/zh-cn/gazebo-fr3-hfs-force-estimate-sensitivity.md) |
 
 ## 仿真结果
 
