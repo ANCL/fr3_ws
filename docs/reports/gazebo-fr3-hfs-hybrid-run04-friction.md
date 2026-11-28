@@ -94,11 +94,22 @@ For each run, the two Jacobians were recomputed from the seven logged joint posi
 | Quasi-static prediction | 3.01 | 3.13 | 0.124 |
 | Analytic contact log | 3.01 | 3.13 | 0.124 |
 
-![Software end-effector motion and X tracking error](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.png)
+![Software end-effector motion and X tracking error](./zh-cn/assets/run04/mu000-mu024-motion.png)
 
-![Z force estimates, control input and simulated tangential force](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.png)
+![Z force estimate, X/Z force commands, and simulated tangential contact force](./zh-cn/assets/run04/mu000-mu024-force.png)
 
-[Motion PDF](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.pdf) · [Force and command PDF](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.pdf) · [First-second detail](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-impact.pdf)
+### Force plot panels
+
+| Top to bottom | Signal | Meaning |
+| --- | --- | --- |
+| First | $\hat F_z$ | Tared external force estimate along base-frame Z, positive for upward force on the sphere. The dotted black line is the positive compression reference $F_d(t)$. |
+| Second | $u_x$ | Controller force command along base-frame X at the software end effector, used for X trajectory tracking. |
+| Third | $u_z$ | Controller force command along base-frame Z at the software end effector, negative during downward compression. |
+| Fourth | $F_{t,x}$ | X component of the table's friction force at the sphere contact point, from the analytic simulation contact log. This panel contains simulation curves only. |
+
+The first-second detail also shows $\hat F_z$ in its top panel, followed by the software end-effector velocities along X and Z. The analytic normal reaction $F_n$ is recorded in the `force_N` column of the contact CSV.
+
+Motion [PNG](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.png) · [PDF](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.pdf) ｜ Forces and commands [PNG](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.png) · [PDF](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.pdf) ｜ [First-second detail PDF](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-impact.pdf)
 
 [Joint position](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-position.pdf) · [Joint velocity](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-speed.pdf) · [Joint torque](../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-effort.pdf)
 
@@ -130,11 +141,13 @@ Raising the coefficient from 0.24 to 0.46 reduced X displacement RMSE by 0.219 m
 
 From 0.24 to 0.46, Z force RMSE increased by 0.0607 N over the full run and 0.0970 N over 5–35 s. Relative to zero friction, the increases were 0.105 N and 0.181 N. The simulated mean force estimate during 5–35 s rose from 3.00 N to 3.13 N and 3.25 N, while the Run 04 mean was 2.73 N. In the same window, the mean signed force error at the Run 04 sample times rose from +0.279 N to +0.404 N and +0.527 N.
 
-![X and Z motion for the three friction coefficients and Run 04](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.png)
+![X and Z motion for the three friction coefficients and Run 04](./zh-cn/assets/run04/mu000-mu024-mu046-motion.png)
 
-![Z force estimates and control inputs for the three friction coefficients and Run 04](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.png)
+![Z force estimate, X/Z force commands, and simulated tangential contact force for the three friction coefficients and Run 04](./zh-cn/assets/run04/mu000-mu024-mu046-force.png)
 
-[Motion PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.pdf) · [Force and command PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.pdf) · [First-second detail](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-impact.pdf)
+From top to bottom, the force figure shows the Z external force estimate $\hat F_z$, the X force command $u_x$, the Z force command $u_z$, and the simulated X friction force $F_{t,x}$. The first-second detail shows $\hat F_z$, $v_x$, and $v_z$, in that order.
+
+Motion [PNG](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.png) · [PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.pdf) ｜ Forces and commands [PNG](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.png) · [PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.pdf) ｜ [First-second detail PDF](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-impact.pdf)
 
 [Joint position](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-position.pdf) · [Joint velocity](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-speed.pdf) · [Joint torque](../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-effort.pdf)
 

@@ -94,11 +94,22 @@ $$
 | 准静态预测 | 3.01 | 3.13 | 0.124 |
 | 解析接触日志 | 3.01 | 3.13 | 0.124 |
 
-![软件末端位移、速度与 X 向跟踪误差](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.png)
+![软件末端位移、速度与 X 向跟踪误差](./assets/run04/mu000-mu024-motion.png)
 
-![Z 向力估计、控制输入及仿真切向力](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.png)
+![Z 向力估计、X/Z 控制力指令及仿真切向接触力](./assets/run04/mu000-mu024-force.png)
 
-[运动曲线 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.pdf) · [力与控制输入 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.pdf) · [第一秒局部曲线](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-impact.pdf)
+### 力图的子图说明
+
+| 从上到下 | 信号 | 含义 |
+| --- | --- | --- |
+| 第 1 行 | $\hat F_z$ | 去皮后的基座 Z 向外力估计，正值对应球头受到的向上外力。黑色点线为正值压紧力参考 $F_d(t)$。 |
+| 第 2 行 | $u_x$ | 以软件末端为参考点、用于跟踪 X 向轨迹的控制力指令，沿基座 X 轴。 |
+| 第 3 行 | $u_z$ | 以软件末端为参考点的 Z 向控制力指令，向下压紧时为负。 |
+| 第 4 行 | $F_{t,x}$ | 台面对球头接触点的 X 向摩擦力，取自仿真的解析接触日志。本行只有仿真曲线。 |
+
+第一秒局部图的第 1 行同样是 $\hat F_z$，第 2、3 行依次为软件末端的 X、Z 向速度。解析法向反力 $F_n$ 保存在接触日志的 `force_N` 列。
+
+运动曲线 [PNG](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.png) · [PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-motion.pdf) ｜ 力与控制输入 [PNG](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.png) · [PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-force.pdf) ｜ [第一秒局部曲线 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-impact.pdf)
 
 [七轴关节位置](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-position.pdf) · [七轴关节速度](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-speed.pdf) · [七轴关节力矩](../../figures/gazebo-fr3-hfs-hybrid-run04-friction/run04-joint-effort.pdf)
 
@@ -130,11 +141,13 @@ python3 scripts/gazebo_fr3_hfs_hybrid_run04_comparison.py \
 
 相对 0.24 工况，0.46 工况的 Z 向力 RMSE 全过程增加 0.0607 N，滑动段增加 0.0970 N。相对无摩擦工况，增量分别为 0.105 N 和 0.181 N。5–35 s 内，三组仿真的力估计均值依次为 3.00 N、3.13 N 和 3.25 N，实机均值为 2.73 N。按 Run 04 采样时刻计算的平均有符号力误差依次为 +0.279 N、+0.404 N 和 +0.527 N。
 
-![三档摩擦系数与实机 Run 04 的 X/Z 运动对照](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.png)
+![三档摩擦系数与实机 Run 04 的 X/Z 运动对照](./assets/run04/mu000-mu024-mu046-motion.png)
 
-![三档摩擦系数与实机 Run 04 的 Z 向力估计和控制输入](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.png)
+![三档摩擦系数与实机 Run 04 的 Z 向力估计、X/Z 控制力指令及仿真切向接触力](./assets/run04/mu000-mu024-mu046-force.png)
 
-[运动曲线 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.pdf) · [力与控制输入 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.pdf) · [第一秒局部曲线](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-impact.pdf)
+力图从上到下依次为 Z 向外力估计 $\hat F_z$、X 向控制力指令 $u_x$、Z 向控制力指令 $u_z$ 和仿真 X 向摩擦力 $F_{t,x}$。第一秒局部图从上到下为 $\hat F_z$、$v_x$ 和 $v_z$。
+
+运动曲线 [PNG](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.png) · [PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-motion.pdf) ｜ 力与控制输入 [PNG](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.png) · [PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-force.pdf) ｜ [第一秒局部曲线 PDF](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-impact.pdf)
 
 [七轴关节位置](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-position.pdf) · [七轴关节速度](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-speed.pdf) · [七轴关节力矩](../../figures/gazebo-fr3-hfs-hybrid-run04-mu046/run04-joint-effort.pdf)
 
