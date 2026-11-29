@@ -26,14 +26,17 @@ def _setup(context):
         parameters['adaptation_gamma'] = float(gamma)
 
     friction = LaunchConfiguration('case').perform(context) == 'friction'
-    vertical = LaunchConfiguration('wrist').perform(context) == 'vertical'
+    wrist = LaunchConfiguration('wrist').perform(context)
     name = 'gazebo-fr3-hfs-cartesian-hybrid-iac1'
     if friction:
         name += '-friction'
     scene = {}
-    if vertical:
-        name += '-vertical'
-        parameters.update(profile['vertical_controller'])
+    if wrist != 'hold':
+        name += f'-{wrist}'
+        parameters.update(profile['aligned_wrist_controller'])
+        parameters['vertical_wrist'] = wrist == 'vertical'
+        if wrist == 'aligned-hold':
+            parameters['align_wrist_until_contact'] = True
         scene['initial_state_file'] = str(
             share / 'config/gazebo-fr3-hfs/fr3_hfs_vertical_initial.json')
     feedback = LaunchConfiguration('force_feedback').perform(context)
@@ -42,9 +45,8 @@ def _setup(context):
         parameters['force_feedback_base_z'] = True
     compensation = LaunchConfiguration('friction_compensation').perform(context)
     if compensation != 'false':
-        if not (friction and vertical and feedback == 'magnitude'):
-            raise ValueError('Friction compensation requires case:=friction wrist:=vertical '
-                             'and X/Z magnitude feedback')
+        if not (friction and feedback == 'magnitude'):
+            raise ValueError('Friction compensation requires case:=friction and X/Z magnitude feedback')
         name += '-compensated'
         if compensation == 'estimated':
             name += '-estimated'
@@ -82,8 +84,9 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('case', default_value='default', choices=['default', 'friction'],
                               description='Select the frictionless or sliding-friction contact case'),
-        DeclareLaunchArgument('wrist', default_value='hold', choices=['hold', 'vertical'],
-                              description='Hold the initial wrist or track the base -Z tool direction'),
+        DeclareLaunchArgument('wrist', default_value='hold',
+                              choices=['hold', 'aligned-hold', 'vertical'],
+                              description='Hold the original wrist, align until contact, or track base -Z'),
         DeclareLaunchArgument('force_feedback', default_value='magnitude',
                               choices=['magnitude', 'base-z'],
                               description='Use the tared X/Z force magnitude or signed base Z component'),

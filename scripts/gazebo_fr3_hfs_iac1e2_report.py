@@ -31,6 +31,7 @@ def analyze(run, figures):
     vertical = params.get('vertical_wrist', False)
     compensated = params.get('friction_compensation_mu', 0.0) > 0.0
     estimated_geometry = params.get('friction_compensation_estimated_geometry', False)
+    wrist_telemetry = vertical or compensated
     columns = 34 if estimated_geometry else (33 if compensated else (30 if vertical else 29))
     tracking, joints = read_bag(run / 'bag', f'/{CONTROLLER}/force_tracking', (columns,))
     stamp, elapsed, target, f_ref, measured, compression, x, z, phase = tracking[:, :9].T
@@ -144,7 +145,7 @@ def analyze(run, figures):
             result['friction_compensation']['geometry'] = 'previous_effective_angle'
             result['friction_compensation']['peak_compensation_z_N'] = float(
                 np.max(np.abs((np.sin(compensation_angle) * compensation_tangent)[active])))
-    if vertical:
+    if wrist_telemetry:
         from gazebo_fr3_hfs_vertical_report import shaft_tilt
 
         wrist_time = joint_time[joint_window]
@@ -161,8 +162,10 @@ def analyze(run, figures):
         assert np.any(posture_window)
         q6_reference = tracking[active, 29]
         q6_measured = np.interp(t[active], wrist_time, wrist_positions[:, 5])
-        result['vertical_wrist'] = {
-            'target_shaft_base': [0, 0, -1],
+        wrist_mode = 'vertical_wrist' if vertical else 'held_wrist'
+        direction_key = 'target_shaft_base' if vertical else 'tilt_reference_direction_base'
+        result[wrist_mode] = {
+            direction_key: [0, 0, -1],
             'max_tracking_tilt_deg': float(np.max(tilt[wrist_active])),
             'max_tilt_deg': float(np.max(tilt[posture_window])),
             'rms_tilt_deg': rms(tilt[posture_window]),
@@ -180,7 +183,7 @@ def analyze(run, figures):
                    'vxd_mps', 'vx_mps', 'Fx_N', 'zd_m', 'vzd_mps', 'Fz_N',
                    'effective_angle_rad', 'internal_estimate_rad', 'estimate_rate_rad_s',
                    'nominal_angle_rad',
-                   *(['q6_reference_rad'] if vertical else []),
+                   *(['q6_reference_rad'] if wrist_telemetry else []),
                    *(['analytic_Fx_N', 'analytic_Fz_N'] if compensated else []),
                    *(['friction_compensation_tangent_N', 'friction_geometry_angle_rad']
                      if estimated_geometry else (['friction_compensation_x_N'] if compensated else [])),
@@ -244,11 +247,12 @@ def analyze(run, figures):
             (r'$F_{t,x}-\widehat F_{t,x}\;[\mathrm{N}]$', [
                 (a, (analytic_x + compensation_x)[active], '-', None)]),
         ])
-    if vertical:
-        chart(figures, 'vertical-wrist', [
-            (r'$\alpha\;[\mathrm{deg}]$', [
-                (wrist_time[wrist_active], tilt[wrist_active], '-', r'$\alpha$'),
-                (a, np.zeros_like(a), '--', r'$\alpha_d$')]),
+    if wrist_telemetry:
+        tilt_curves = [(wrist_time[wrist_active], tilt[wrist_active], '-', r'$\alpha$')]
+        if vertical:
+            tilt_curves.append((a, np.zeros_like(a), '--', r'$\alpha_d$'))
+        chart(figures, 'vertical-wrist' if vertical else 'held-wrist', [
+            (r'$\alpha\;[\mathrm{deg}]$', tilt_curves),
             (r'$q_6\;[\mathrm{deg}]$', [
                 (t[active], np.rad2deg(q6_measured), '-', r'$q_6$'),
                 (t[active], np.rad2deg(q6_reference), '--', r'$q_{6,d}$')]),
