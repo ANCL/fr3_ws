@@ -36,6 +36,10 @@ def _setup(context):
         parameters.update(profile['vertical_controller'])
         scene['initial_state_file'] = str(
             share / 'config/gazebo-fr3-hfs/fr3_hfs_vertical_initial.json')
+    feedback = LaunchConfiguration('force_feedback').perform(context)
+    if feedback == 'base-z':
+        name += '-base-z'
+        parameters['force_feedback_base_z'] = True
     output = Path(LaunchConfiguration('output_dir').perform(context)
                   or Path.cwd() / 'results' / name).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -67,6 +71,9 @@ def generate_launch_description():
                               description='Select the frictionless or sliding-friction contact case'),
         DeclareLaunchArgument('wrist', default_value='hold', choices=['hold', 'vertical'],
                               description='Hold the initial wrist or track the base -Z tool direction'),
+        DeclareLaunchArgument('force_feedback', default_value='magnitude',
+                              choices=['magnitude', 'base-z'],
+                              description='Use the tared X/Z force magnitude or signed base Z component'),
         DeclareLaunchArgument('output_dir', default_value='',
                               description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
