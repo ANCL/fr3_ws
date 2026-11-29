@@ -318,6 +318,48 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 两组使用第 5.1.2 节 $\gamma=0.4$ 滑动摩擦基线的七关节初态和台高，初始球面间隙为 0.100 mm。从控制器激活起，第 5、6 关节保持初始关节角。台面为水平面，沿用 $\mu=0.4$、80 mm / 40 s 轨迹、3 N 力参考及 0.30 rad 主动关节行程限制。两组均用解析 X/Z 合力幅值 $f_m=\sqrt{F_x^2+F_z^2}$，12 N 保护检查这个反馈值。真实几何组使用水平台面的法向和切向，估计几何组使用上一控制周期的 IAC1E2 有效角度 $\bar\theta$。
 
+两组采用同一离散补偿律。令 $k$ 为控制周期下标，$\vartheta_k$ 为本周期采用的补偿几何角，$T_k$ 和 $n_k$ 分别为基座 X/Z 平面内的单位切向和法向。
+
+$$
+\vartheta_k=
+\begin{cases}
+0, & \text{真实几何},\\
+\bar\theta_{k-1}, & \text{估计几何},
+\end{cases}
+\qquad
+T_k=\begin{bmatrix}\cos\vartheta_k\\\sin\vartheta_k\end{bmatrix},
+\qquad
+n_k=\begin{bmatrix}-\sin\vartheta_k\\\cos\vartheta_k\end{bmatrix}.
+$$
+
+令 $r=12.5\,\mathrm{mm}$ 为球头半径，即从球心到球面接触点的距离。补偿使用的接触点在 X/Z 平面内为 $p-rn_k$。令 $J$ 为球心的 X/Z 平移雅可比，$J_{\omega_y}$ 为基座 Y 向角速度雅可比行，使得 $\omega_y=J_{\omega_y}\dot q$。接触点的切向速度和用于库仑限幅的法向力为
+
+$$
+J_{C,t,k}=T_k^T J-rJ_{\omega_y},\qquad
+v_{C,t,k}=J_{C,t,k}\dot q=T_k^T\dot p-r\omega_y,\qquad
+\widehat f_{n,k}=\max\!\left(0,n_k^T[F_x\;F_z]^T\right).
+$$
+
+令 $\widehat F_{t,k}$ 为沿 $T_k$ 的有符号摩擦力预测，$k_t$ 为切向刚度，$\Delta t$ 为控制周期。控制器激活时将预测值置零。每次更新先把上一周期的预测投影到本周期切向，再积分切向弹性力并按库仑上限限幅。
+
+$$
+\widehat F_{t,k}=\operatorname{clip}\!\left(
+  \widehat F_{t,k-1}T_k^T T_{k-1}-k_t\Delta t\,v_{C,t,k},
+  -\mu\widehat f_{n,k},\,\mu\widehat f_{n,k}
+\right).
+$$
+
+下标 $a$ 选取第 2、4 关节。将补偿项 $F_{\mathrm{comp},k}$ 加到第 2.1 节的任务空间指令 $F$，对应关节附加力矩 $\tau_{\mathrm{comp},a,k}$。
+
+$$
+F_{\mathrm{comp},k}=-J_a^{-T} J_{C,t,a,k}^T\widehat F_{t,k},
+\qquad
+\tau_{\mathrm{comp},a,k}=J_a^T F_{\mathrm{comp},k}
+=-J_{C,t,a,k}^T\widehat F_{t,k}.
+$$
+
+真实几何组满足 $v_{C,t,k}=\dot p_1-r\omega_y$、$\widehat f_{n,k}=F_z$ 和 $T_k^T T_{k-1}=1$。估计几何组用 $\bar\theta_{k-1}$ 计算切向、法向和接触点。两组的压紧指令和参数更新均使用真实合力幅值 $f_m=f=\sqrt{F_x^2+F_z^2}$。 [IAC1E2 控制器](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp)
+
 以下命令启动真实几何组，按第 3 节录包和分析。估计几何组使用 `friction_compensation:=estimated` 和新的输出目录。
 
 ```bash

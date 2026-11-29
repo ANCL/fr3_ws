@@ -318,6 +318,48 @@ With base-frame Z feedback, the physical normal-force RMSE fell by 15.3%. The fe
 
 Both runs use the same seven-joint initial configuration and table height as the $\gamma=0.4$ sliding-friction baseline in Section 5.1.2. The initial gap below the sphere is 0.100 mm. Joints 5 and 6 hold their initial angles from controller activation. Both runs retain the horizontal table, $\mu=0.4$, the 80 mm / 40 s trajectory, the 3 N force reference, and the 0.30 rad active-joint excursion limit. The controller uses the analytic X/Z resultant $f_m=\sqrt{F_x^2+F_z^2}$ and applies the 12 N guard to that signal. The true-geometry run uses the horizontal table normal and tangent. The estimated-geometry run uses the previous control step's IAC1E2 effective angle $\bar\theta$.
 
+Both runs use the same discrete compensation law. Let $k$ index the control cycle and let $\vartheta_k$ be the angle used for compensation. The unit tangent $T_k$ and normal $n_k$ are expressed in the base-frame X/Z plane.
+
+$$
+\vartheta_k=
+\begin{cases}
+0, & \text{true geometry},\\
+\bar\theta_{k-1}, & \text{estimated geometry},
+\end{cases}
+\qquad
+T_k=\begin{bmatrix}\cos\vartheta_k\\\sin\vartheta_k\end{bmatrix},
+\qquad
+n_k=\begin{bmatrix}-\sin\vartheta_k\\\cos\vartheta_k\end{bmatrix}.
+$$
+
+The sphere radius $r=12.5\,\mathrm{mm}$ is the distance from the sphere center to the contact point. The compensation uses the point $p-rn_k$ in the X/Z plane. Let $J$ be the sphere-center X/Z translational Jacobian and let $J_{\omega_y}$ be the base-frame Y angular-velocity Jacobian row, so that $\omega_y=J_{\omega_y}\dot q$. The tangential contact-point velocity and the normal force used for Coulomb clipping are
+
+$$
+J_{C,t,k}=T_k^T J-rJ_{\omega_y},\qquad
+v_{C,t,k}=J_{C,t,k}\dot q=T_k^T\dot p-r\omega_y,\qquad
+\widehat f_{n,k}=\max\!\left(0,n_k^T[F_x\;F_z]^T\right).
+$$
+
+Let $\widehat F_{t,k}$ be the signed friction prediction along $T_k$, $k_t$ the tangential stiffness, and $\Delta t$ the control period. The controller initializes the prediction to zero at activation. Each update projects the previous prediction onto the current tangent, integrates the elastic tangential force, and clips it to the Coulomb bound.
+
+$$
+\widehat F_{t,k}=\operatorname{clip}\!\left(
+  \widehat F_{t,k-1}T_k^T T_{k-1}-k_t\Delta t\,v_{C,t,k},
+  -\mu\widehat f_{n,k},\,\mu\widehat f_{n,k}
+\right).
+$$
+
+The subscript $a$ selects joints 2 and 4. Adding $F_{\mathrm{comp},k}$ to the task-space command $F$ in Section 2.1 yields the additional joint torque $\tau_{\mathrm{comp},a,k}$.
+
+$$
+F_{\mathrm{comp},k}=-J_a^{-T} J_{C,t,a,k}^T\widehat F_{t,k},
+\qquad
+\tau_{\mathrm{comp},a,k}=J_a^T F_{\mathrm{comp},k}
+=-J_{C,t,a,k}^T\widehat F_{t,k}.
+$$
+
+For true geometry, $v_{C,t,k}=\dot p_1-r\omega_y$, $\widehat f_{n,k}=F_z$, and $T_k^T T_{k-1}=1$. The estimated-geometry run uses $\bar\theta_{k-1}$ to compute the tangent, normal, and contact point. Both runs use the true resultant magnitude $f_m=f=\sqrt{F_x^2+F_z^2}$ for the compression command and the parameter update. [IAC1E2 controller](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp)
+
 Launch the true-geometry run with the following command and follow Section 3 to record and analyze the run. For estimated geometry, use `friction_compensation:=estimated` and a fresh output directory.
 
 ```bash
