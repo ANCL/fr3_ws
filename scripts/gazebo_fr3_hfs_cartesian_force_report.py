@@ -47,17 +47,19 @@ def read_bag(path, tracking_topic=TRACKING, tracking_columns=(16, 18), *, storag
     return tracking, joints
 
 
-def chart(output, name, panels, *, legend_columns=4):
-    fig, axes = plt.subplots(len(panels), 1, sharex=True,
-                             figsize=(3.5, max(1.6, 1.22 * len(panels))), layout='constrained')
-    axes = np.atleast_1d(axes)
-    for ax, (ylabel, curves) in zip(axes, panels):
+def chart(output, name, panels, *, legend_columns=4, columns=1):
+    rows = len(panels) // columns
+    fig, axes = plt.subplots(rows, columns, sharex=True, squeeze=False,
+                             figsize=(3.5 * columns, max(1.6, 1.22 * rows)),
+                             layout='constrained')
+    for ax, (ylabel, curves) in zip(axes.flat, panels):
         for time, values, style, label in curves:
             ax.plot(time, values, style, linewidth=0.85, label=label)
         ax.set_ylabel(ylabel)
         if any(label for _, _, _, label in curves):
             ax.legend(loc='best', ncol=legend_columns, frameon=False, fontsize=7)
-    axes[-1].set_xlabel(r'$t\;[\mathrm{s}]$')
+    for ax in axes[-1]:
+        ax.set_xlabel(r'$t\;[\mathrm{s}]$')
     fig.savefig(output / f'{name}.pdf')
     fig.savefig(output / f'{name}.png', dpi=300)
     plt.close(fig)

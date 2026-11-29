@@ -25,12 +25,16 @@ def analyze(run, figures):
     assert all(f'{joint}/effort [available] [claimed]' in interfaces for joint in JOINTS)
     robot = ET.parse(run / 'fr3_hfs.urdf')
     assert robot.findtext('ros2_control/hardware/plugin') == 'fr3_hmfc/HfsHardware'
+    mu = float(robot.findtext("gazebo/plugin[@name='fr3_hmfc::Fic1Contact']/friction_mu"))
     settings = yaml.safe_load((run / 'fr3_hfs_controllers.yaml').read_text())
     params = settings[CONTROLLER]['ros__parameters']
-    tracking, joints = read_bag(run / 'bag', f'/{CONTROLLER}/force_tracking', (29,))
+    vertical = params.get('vertical_wrist', False)
+    compensated = params.get('friction_compensation_mu', 0.0) > 0.0
+    columns = 33 if compensated else (30 if vertical else 29)
+    tracking, joints = read_bag(run / 'bag', f'/{CONTROLLER}/force_tracking', (columns,))
     stamp, elapsed, target, f_ref, measured, compression, x, z, phase = tracking[:, :9].T
     command = tracking[:, 9:16]
-    vz, _, xd, vxd, vx, fx, zd, vzd, fz, angle, estimate, rate, nominal = tracking[:, 16:].T
+    vz, _, xd, vxd, vx, fx, zd, vzd, fz, angle, estimate, rate, nominal = tracking[:, 16:29].T
 
     phases = phase[np.r_[True, phase[1:] != phase[:-1]]].astype(int)
     assert phases.tolist() == [0, 1, 2, 3], f'Unexpected phase sequence {phases.tolist()}'
@@ -59,7 +63,8 @@ def analyze(run, figures):
     assert np.all(contact['stem_clearance_min_m'][shown_contact] > 0.0)
     np.testing.assert_allclose(
         [x[0], z[0]], [np.interp(t[0], ct, contact[k]) for k in ('px_m', 'pz_m')], atol=1e-5)
-    assert abs(angle[last] - nominal[last]) < abs(angle[first] - nominal[first])
+    if mu == 0.0:
+        assert abs(angle[last] - nominal[last]) < abs(angle[first] - nominal[first])
     joint_time = joints[:, 0] - origin
     joint_window = (joint_time >= 0) & (joint_time <= stop + 0.3)
     jt = joint_time[joint_window][::10]
@@ -98,6 +103,65 @@ def analyze(run, figures):
         'force_feedback_unsaturated': bool(np.all(raw_compression <= 10)),
         'final_effort_zero': True,
     }
+    friction_x = contact['friction_x_N'] if mu > 0.0 else np.zeros_like(force)
+    friction_y = contact['friction_y_N'] if mu > 0.0 else np.zeros_like(force)
+    tangent = np.hypot(friction_x, friction_y)
+    limit = mu * force
+    if mu > 0.0:
+        sliding = confirmed & (contact['slip_time_s'] > 0)
+        max_fraction = np.max(contact['friction_ratio_max'][confirmed])
+        assert np.any(sliding), 'No sliding during confirmed contact'
+        assert np.isclose(max_fraction, 1.0), 'Unexpected Coulomb limit utilization'
+        assert np.all(tangent <= limit * (1 + 1e-6) + 1e-9), 'Exceeded Coulomb limit'
+        result.update({
+            'friction_mu': mu,
+            'slip_time_confirmed_s': float(np.sum(contact['slip_time_s'][sliding])),
+            'median_sliding_friction_x_N': float(np.median(contact['friction_x_N'][sliding])),
+            'peak_tangent_force_N': float(np.max(tangent[shown_contact])),
+            'max_coulomb_limit_fraction': float(max_fraction),
+        })
+    if compensated:
+        assert params['friction_compensation_mu'] == mu
+        contact_plugin = robot.find("gazebo/plugin[@name='fr3_hmfc::Fic1Contact']")
+        assert params['friction_compensation_radius_m'] == float(contact_plugin.findtext('sphere_radius'))
+        assert params['friction_compensation_stiffness'] == float(
+            contact_plugin.findtext('tangent_stiffness'))
+        analytic_x, analytic_z, compensation_x = tracking[:, 30:33].T
+        np.testing.assert_allclose(measured[active], np.hypot(analytic_x[active], analytic_z[active]),
+                                   atol=1e-12)
+        assert np.all(np.abs(compensation_x[active]) <= mu * analytic_z[active] + 1e-12)
+        result['friction_compensation'] = {
+            'feedback': 'analytic_xz_magnitude',
+            'peak_compensation_force_N': float(np.max(np.abs(compensation_x[active]))),
+            'tangential_force_residual_rmse_N': rms((analytic_x + compensation_x)[active]),
+        }
+    if vertical:
+        from gazebo_fr3_hfs_vertical_report import shaft_tilt
+
+        wrist_time = joint_time[joint_window]
+        wrist_positions = joints[joint_window, 1:8]
+        tilt = shaft_tilt(run / 'fr3_hfs.urdf', wrist_positions)
+        wrist_active = (wrist_time >= t[first]) & (wrist_time <= t[last])
+        assert np.any(wrist_active)
+        posture_window = wrist_active
+        if mu > 0.0:
+            # Each contact row records whether sliding occurred in its preceding interval.
+            contact_rows = np.searchsorted(ct, wrist_time[wrist_active])
+            posture_window = wrist_active.copy()
+            posture_window[wrist_active] = sliding[contact_rows]
+        assert np.any(posture_window)
+        q6_reference = tracking[active, 29]
+        q6_measured = np.interp(t[active], wrist_time, wrist_positions[:, 5])
+        result['vertical_wrist'] = {
+            'target_shaft_base': [0, 0, -1],
+            'max_tracking_tilt_deg': float(np.max(tilt[wrist_active])),
+            'max_tilt_deg': float(np.max(tilt[posture_window])),
+            'rms_tilt_deg': rms(tilt[posture_window]),
+            'tilt_samples': int(np.count_nonzero(posture_window)),
+            'tilt_window': 'sliding' if mu > 0.0 else 'tracking',
+            'q6_reference_range_deg': np.rad2deg([np.min(q6_reference), np.max(q6_reference)]).tolist(),
+            'q6_tracking_rmse_deg': float(np.rad2deg(rms(q6_reference - q6_measured))),
+        }
     (run / 'validation.json').write_text(json.dumps(result, indent=2) + '\n')
     np.savetxt(run / 'iac1e2_tracking.csv', np.column_stack([t, tracking]), delimiter=',',
                fmt='%.12g', comments='', header=','.join([
@@ -107,6 +171,9 @@ def analyze(run, figures):
                    'vxd_mps', 'vx_mps', 'Fx_N', 'zd_m', 'vzd_mps', 'Fz_N',
                    'effective_angle_rad', 'internal_estimate_rad', 'estimate_rate_rad_s',
                    'nominal_angle_rad',
+                   *(['q6_reference_rad'] if vertical else []),
+                   *(['analytic_Fx_N', 'analytic_Fz_N', 'friction_compensation_x_N']
+                     if compensated else []),
                ]))
 
     figures.mkdir(parents=True, exist_ok=True)
@@ -114,28 +181,70 @@ def analyze(run, figures):
                          'mathtext.fontset': 'stix', 'axes.grid': True, 'grid.alpha': 0.25})
     a = elapsed[active]
     shown = t <= stop + 0.3
-    chart(figures, 'tracking', [
-        (r'$\Delta x\;[\mathrm{mm}]$', [(a, 1e3*(x[active]-xd[first]), '-', r'$x$'),
-                                        (a, 1e3*(xd[active]-xd[first]), '--', r'$x_d$')]),
-        (r'$\Delta z\;[\mathrm{\mu m}]$', [(a, 1e6*(z[active]-zd[first]), '-', r'$z$'),
-                                          (a, 1e6*(zd[active]-zd[first]), '--', r'$z_d$')]),
-        (r'$\dot{x}\;[\mathrm{mm/s}]$', [(a, 1e3*vx[active], '-', r'$\dot{x}$'),
-                                        (a, 1e3*vxd[active], '--', r'$\dot{x}_d$')]),
-        (r'$\dot{z}\;[\mathrm{mm/s}]$', [(a, 1e3*vz[active], '-', r'$\dot{z}$'),
-                                        (a, 1e3*vzd[active], '--', r'$\dot{z}_d$')]),
+    normal_label = 'F_z' if compensated else 'f'
+    position_panels = [
+        (r'$\Delta p_1\;[\mathrm{mm}]$', [(a, 1e3*(x[active]-xd[first]), '-', r'$\Delta p_1$'),
+                                        (a, 1e3*(xd[active]-xd[first]), '--', r'$\Delta p_{d,1}$')]),
+        (r'$\Delta p_2\;[\mathrm{\mu m}]$', [(a, 1e6*(z[active]-zd[first]), '-', r'$\Delta p_2$'),
+                                          (a, 1e6*(zd[active]-zd[first]), '--', r'$\Delta p_{d,2}$')]),
+    ]
+    chart(figures, 'tracking', position_panels + [
+        (r'$\dot p_1\;[\mathrm{mm/s}]$', [(a, 1e3*vx[active], '-', r'$\dot p_1$'),
+                                        (a, 1e3*vxd[active], '--', r'$\dot p_{d,1}$')]),
+        (r'$\dot p_2\;[\mathrm{mm/s}]$', [(a, 1e3*vz[active], '-', r'$\dot p_2$'),
+                                        (a, 1e3*vzd[active], '--', r'$\dot p_{d,2}$')]),
     ])
     chart(figures, 'force-and-wrench', [
-        (r'$f\;[\mathrm{N}]$', [(ct[shown_contact], force[shown_contact], '-', r'$f_n$'),
+        (r'$f\;[\mathrm{N}]$', [(ct[shown_contact], force[shown_contact], '-', rf'${normal_label}$'),
                                 (t[shown], measured[shown], '-.', r'$f_m$'),
                                 (t[shown], f_ref[shown], '--', r'$f_d$')]),
         (r'$u_f,\,F\;[\mathrm{N}]$', [(t[shown], compression[shown], '-', r'$u_f$'),
-                                      (t[shown], fx[shown], '-.', r'$F_x$'),
-                                      (t[shown], fz[shown], '--', r'$F_z$')]),
+                                      (t[shown], fx[shown], '-.', r'$F_1$'),
+                                      (t[shown], fz[shown], '--', r'$F_2$')]),
     ])
+    angle_panel = (r'$\theta\;[\mathrm{deg}]$', [
+        (a, np.rad2deg(angle[active]), '-', r'$\bar{\theta}$'),
+        (a, np.rad2deg(estimate[active]), '-.', r'$\hat{\theta}$'),
+        (a, np.rad2deg(nominal[active]), '--', r'$\theta$'),
+    ])
+    ct_active = ct[confirmed]
+    friction_panels = [
+        (r'$F_t\;[\mathrm{N}]$', [
+            (ct_active, friction_x[confirmed], '-', r'$F_{t,x}$'),
+            (ct_active, friction_y[confirmed], '--', r'$F_{t,y}$')]),
+        (r'$\|F_t\|\;[\mathrm{N}]$', [
+            (ct_active, tangent[confirmed], '-', r'$\|F_t\|$'),
+            (ct_active, limit[confirmed], '--', rf'$\mu {normal_label}$')]),
+    ]
+    chart(figures, 'tracking-summary', position_panels + [
+        (r'$e_{p,1}\;[\mathrm{mm}]$', [(a, 1e3*(xd[active]-x[active]), '-', None)]),
+        (r'$e_{p,2}\;[\mathrm{\mu m}]$', [(a, 1e6*(zd[active]-z[active]), '-', None)]),
+        (rf'${normal_label},\,f_m,\,f_d\;[\mathrm{{N}}]$', [(a, measured[active], '-', r'$f_m$'),
+                                           (a, f_ref[active], '--', r'$f_d$'),
+                                           (ct_active, force[confirmed], '-.', rf'${normal_label}$')]),
+        angle_panel,
+    ] + friction_panels, columns=2)
+    if mu > 0.0:
+        chart(figures, 'friction', friction_panels)
+    if compensated:
+        chart(figures, 'friction-compensation', [
+            (r'$F_x\;[\mathrm{N}]$', [
+                (a, -analytic_x[active], '-', r'$-F_{t,x}$'),
+                (a, compensation_x[active], '--', r'$-\widehat F_{t,x}$')]),
+            (r'$F_{t,x}-\widehat F_{t,x}\;[\mathrm{N}]$', [
+                (a, (analytic_x + compensation_x)[active], '-', None)]),
+        ])
+    if vertical:
+        chart(figures, 'vertical-wrist', [
+            (r'$\alpha\;[\mathrm{deg}]$', [
+                (wrist_time[wrist_active], tilt[wrist_active], '-', r'$\alpha$'),
+                (a, np.zeros_like(a), '--', r'$\alpha_d$')]),
+            (r'$q_6\;[\mathrm{deg}]$', [
+                (t[active], np.rad2deg(q6_measured), '-', r'$q_6$'),
+                (t[active], np.rad2deg(q6_reference), '--', r'$q_{6,d}$')]),
+        ])
     chart(figures, 'adaptation', [
-        (r'$\theta\;[\mathrm{deg}]$', [(a, np.rad2deg(angle[active]), '-', r'$\bar{\theta}$'),
-                                       (a, np.rad2deg(estimate[active]), '-.', r'$\hat{\theta}$'),
-                                       (a, np.rad2deg(nominal[active]), '--', r'$\theta$')]),
+        angle_panel,
         (r'$\dot{\hat{\theta}}\;[\mathrm{deg/s}]$', [(a, np.rad2deg(rate[active]), '-', None)]),
     ])
     chart(figures, 'joints', [
@@ -144,12 +253,18 @@ def analyze(run, figures):
                                         (r'$\dot{q}\;[\mathrm{rad/s}]$', r'\dot{q}', dq)]
     ])
     chart(figures, 'effort', [
-        (r'$\tau_c\;[\mathrm{N\,m}]$',
-         [(t[shown], command[shown, i], '-', rf'$\tau_{{c,{i+1}}}$') for i in range(7)]),
         (r'$\tau\;[\mathrm{N\,m}]$',
-         [(jt, effort[:, i], '-', rf'$\tau_{i+1}$') for i in range(7)]),
+         [(t[shown], command[shown, i], '-', rf'$\tau_{i+1}$') for i in range(7)]),
+        (r'$\tau_m\;[\mathrm{N\,m}]$',
+         [(jt, effort[:, i], '-', rf'$\tau_{{m,{i+1}}}$') for i in range(7)]),
     ])
     print(json.dumps(result, indent=2))
+
+
+def check_matching_models(runs):
+    for model in ('fr3_hfs.urdf', 'fr3_hfs_bare_model.urdf', 'fr3_hfs.world.sdf'):
+        descriptions = [(run / model).read_text().replace(str(run), '<run_dir>') for run in runs]
+        assert descriptions[0] == descriptions[1], f'Mismatched model {model}'
 
 
 def compare_gains(baseline, tuned, figures):
@@ -157,9 +272,7 @@ def compare_gains(baseline, tuned, figures):
     settings = [yaml.safe_load((run / 'fr3_hfs_controllers.yaml').read_text()) for run in runs]
     gains = [config[CONTROLLER]['ros__parameters'].pop('adaptation_gamma') for config in settings]
     assert 0 < gains[0] < gains[1] and settings[0] == settings[1], 'Expected only a gain increase'
-    for model in ('fr3_hfs.urdf', 'fr3_hfs_bare_model.urdf', 'fr3_hfs.world.sdf'):
-        descriptions = [(run / model).read_text().replace(str(run), '<run_dir>') for run in runs]
-        assert descriptions[0] == descriptions[1], f'Mismatched model {model}'
+    check_matching_models(runs)
 
     threshold_deg = 0.1
     angles, normal_forces, x_errors, z_errors = [], [], [], []
@@ -178,8 +291,8 @@ def compare_gains(baseline, tuned, figures):
         label = rf'$\gamma={gain:g}$'
         angles.append((t, angle, style, label))
         normal_forces.append((ct[steady], normal[steady], style, label))
-        x_errors.append((t, 1e3 * (active['x_m'] - active['xd_m']), style, label))
-        z_errors.append((t, 1e6 * (active['z_m'] - active['zd_m']), style, label))
+        x_errors.append((t, 1e3 * (active['xd_m'] - active['x_m']), style, label))
+        z_errors.append((t, 1e6 * (active['zd_m'] - active['z_m']), style, label))
 
         metrics = json.loads((run / 'validation.json').read_text())
         assert metrics['phase_sequence'][-1] == 'complete' and metrics['final_effort_zero']
@@ -204,21 +317,72 @@ def compare_gains(baseline, tuned, figures):
     normal_forces.append(([0.5, t[-1]], [active['target_N'][-1]] * 2, ':', r'$f_d$'))
     chart(figures, 'gain-comparison', [
         (r'$|\bar{\theta}-\theta|\;[\mathrm{deg}]$', angles),
-        (r'$f_n\;[\mathrm{N}]$', normal_forces),
-        (r'$x-x_d\;[\mathrm{mm}]$', x_errors),
-        (r'$z-z_d\;[\mathrm{\mu m}]$', z_errors),
+        (r'$f\;[\mathrm{N}]$', normal_forces),
+        (r'$e_{p,1}\;[\mathrm{mm}]$', x_errors),
+        (r'$e_{p,2}\;[\mathrm{\mu m}]$', z_errors),
     ])
     (tuned / 'gain_comparison.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
+
+
+def compare_force_feedback(baseline, variant, figures):
+    runs = [baseline.resolve(), variant.resolve()]
+    settings = [yaml.safe_load((run / 'fr3_hfs_controllers.yaml').read_text()) for run in runs]
+    parameters = [config[CONTROLLER]['ros__parameters'] for config in settings]
+    modes = [params.pop('force_feedback_base_z', False) for params in parameters]
+    assert modes == [False, True] and settings[0] == settings[1], 'Expected only a feedback change'
+    assert parameters[0]['vertical_wrist'] and parameters[0]['adaptation_gamma'] == 0.4
+    check_matching_models(runs)
+
+    normal_curves, feedback_curves, angle_curves = [], [], []
+    result = {}
+    for key, style, label, run in zip(
+            ('magnitude', 'base_z'), ('-', '--'),
+            (r'$\mathrm{Magnitude}$', r'$\mathrm{Base\ Z}$'), runs):
+        metrics = json.loads((run / 'validation.json').read_text())
+        assert metrics['friction_mu'] == 0.4 and metrics['final_effort_zero']
+        tracking = np.genfromtxt(run / 'iac1e2_tracking.csv', delimiter=',', names=True)
+        active = tracking[tracking['phase'] == 2]
+        start = active['bag_time_s'][0]
+        t = active['bag_time_s'] - start
+        contact = np.genfromtxt(run / 'contact.csv', delimiter=',', names=True)
+        ct = contact['sim_time_s'] - start
+        confirmed = (ct >= 0.0) & (ct <= t[-1])
+        angle = np.rad2deg(active['effective_angle_rad'])
+        nominal = np.rad2deg(active['nominal_angle_rad'])
+        normal_curves.append((ct[confirmed], contact['force_N'][confirmed], style, label))
+        feedback_curves.append((t, active['measured_N'], style, label))
+        angle_curves.append((t, angle, style, label))
+        result[key] = {name: metrics[name] for name in (
+            'settled_normal_mean_N', 'settled_normal_rmse_N', 'force_feedback_mean_N',
+            'force_feedback_rmse_N', 'final_estimate_deg', 'actual_x_travel_mm',
+        )}
+        last_second = confirmed & (ct >= t[-1] - 1.0)
+        result[key]['last_second_normal_mean_N'] = float(np.mean(contact['force_N'][last_second]))
+        result[key]['effective_angle_error_rmse_deg'] = rms(angle - nominal)
+
+    reference = (t, active['reference_N'], ':', r'$f_d$')
+    angle_curves.append((t, nominal, ':', r'$\theta$'))
+    chart(figures, 'force-feedback-comparison', [
+        (r'$f\;[\mathrm{N}]$', normal_curves + [reference]),
+        (r'$f_m\;[\mathrm{N}]$', feedback_curves + [reference]),
+        (r'$\bar\theta\;[\mathrm{deg}]$', angle_curves),
+    ], legend_columns=3)
+    (variant / 'force_feedback_comparison.json').write_text(json.dumps(result, indent=2) + '\n')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)
     parser.add_argument('--figures', type=Path)
-    parser.add_argument('--baseline', type=Path, help='Processed run at the original gain')
+    comparisons = parser.add_mutually_exclusive_group()
+    comparisons.add_argument('--baseline', type=Path, help='Processed run at the original gain')
+    comparisons.add_argument('--feedback-baseline', type=Path,
+                             help='Processed vertical-wrist run using magnitude feedback')
     args = parser.parse_args()
     figures = args.figures or args.run / 'figures'
     analyze(args.run, figures)
     if args.baseline:
         compare_gains(args.baseline, args.run, figures)
+    if args.feedback_baseline:
+        compare_force_feedback(args.feedback_baseline, args.run, figures)
