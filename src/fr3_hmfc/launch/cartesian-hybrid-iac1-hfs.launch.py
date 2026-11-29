@@ -26,9 +26,16 @@ def _setup(context):
         parameters['adaptation_gamma'] = float(gamma)
 
     friction = LaunchConfiguration('case').perform(context) == 'friction'
+    vertical = LaunchConfiguration('wrist').perform(context) == 'vertical'
     name = 'gazebo-fr3-hfs-cartesian-hybrid-iac1'
     if friction:
         name += '-friction'
+    scene = {}
+    if vertical:
+        name += '-vertical'
+        parameters.update(profile['vertical_controller'])
+        scene['initial_state_file'] = str(
+            share / 'config/gazebo-fr3-hfs/fr3_hfs_vertical_initial.json')
     output = Path(LaunchConfiguration('output_dir').perform(context)
                   or Path.cwd() / 'results' / name).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -49,6 +56,7 @@ def _setup(context):
             'physics_step': LaunchConfiguration('physics_step'),
             'controller_config': str(config),
             'controllers': controllers,
+            **scene,
         }.items())]
 
 
@@ -57,6 +65,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('case', default_value='default', choices=['default', 'friction'],
                               description='Select the frictionless or sliding-friction contact case'),
+        DeclareLaunchArgument('wrist', default_value='hold', choices=['hold', 'vertical'],
+                              description='Hold the initial wrist or track the base -Z tool direction'),
         DeclareLaunchArgument('output_dir', default_value='',
                               description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
