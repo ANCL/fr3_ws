@@ -58,7 +58,7 @@ Run an entry with `ros2 launch fr3_hmfc <launch-file>` after sourcing the worksp
 | gazebo-fr3-hfs Cartesian force | `cartesian-force-hfs.launch.py` | [Run 12 starting pose, 2 N baseline and 10 N comparison](docs/reports/gazebo-fr3-hfs-cartesian-force.md) |
 | FR3 HFS vertical Cartesian force | `cartesian-force-hfs.launch.py wrist:=vertical` | [Matched 2 N and 10 N wrist comparisons](docs/reports/gazebo-fr3-hfs-vertical.md) |
 | FR3 HFS Cartesian hybrid | `cartesian-hybrid-hfs.launch.py` | [X trajectory and Z force tracking](docs/reports/gazebo-fr3-hfs-cartesian-hybrid.md) · [Run 04 comparison at three friction coefficients](docs/reports/gazebo-fr3-hfs-hybrid-run04-friction.md) |
-| FR3 HFS IAC1E2 | `cartesian-hybrid-iac1-hfs.launch.py` | [Sphere-center tracking, vertical tool-axis force feedback, and tangential friction compensation](docs/reports/gazebo-fr3-hfs-iac1e2.md) |
+| FR3 HFS IAC1E2 | `cartesian-hybrid-iac1-hfs.launch.py` | [Sphere-center tracking, vertical tool-axis force feedback, and friction compensation with fixed or estimated geometry](docs/reports/gazebo-fr3-hfs-iac1e2.md) |
 | FR3 HFS force-estimate sensitivity | `gazebo_fr3_hfs_force_error_run.py` | [Run 04-derived bias, drift, and fluctuation in force control and IAC1E2](docs/reports/gazebo-fr3-hfs-force-estimate-sensitivity.md) |
 
 ## Simulation results

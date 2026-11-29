@@ -30,7 +30,8 @@ def analyze(run, figures):
     params = settings[CONTROLLER]['ros__parameters']
     vertical = params.get('vertical_wrist', False)
     compensated = params.get('friction_compensation_mu', 0.0) > 0.0
-    columns = 33 if compensated else (30 if vertical else 29)
+    estimated_geometry = params.get('friction_compensation_estimated_geometry', False)
+    columns = 34 if estimated_geometry else (33 if compensated else (30 if vertical else 29))
     tracking, joints = read_bag(run / 'bag', f'/{CONTROLLER}/force_tracking', (columns,))
     stamp, elapsed, target, f_ref, measured, compression, x, z, phase = tracking[:, :9].T
     command = tracking[:, 9:16]
@@ -126,15 +127,23 @@ def analyze(run, figures):
         assert params['friction_compensation_radius_m'] == float(contact_plugin.findtext('sphere_radius'))
         assert params['friction_compensation_stiffness'] == float(
             contact_plugin.findtext('tangent_stiffness'))
-        analytic_x, analytic_z, compensation_x = tracking[:, 30:33].T
+        analytic_x, analytic_z, compensation_tangent = tracking[:, 30:33].T
+        compensation_angle = tracking[:, 33] if estimated_geometry else np.zeros_like(analytic_z)
+        normal_projection = np.maximum(
+            0.0, -np.sin(compensation_angle) * analytic_x + np.cos(compensation_angle) * analytic_z)
+        compensation_x = np.cos(compensation_angle) * compensation_tangent
         np.testing.assert_allclose(measured[active], np.hypot(analytic_x[active], analytic_z[active]),
                                    atol=1e-12)
-        assert np.all(np.abs(compensation_x[active]) <= mu * analytic_z[active] + 1e-12)
+        assert np.all(np.abs(compensation_tangent[active]) <= mu * normal_projection[active] + 1e-12)
         result['friction_compensation'] = {
             'feedback': 'analytic_xz_magnitude',
             'peak_compensation_force_N': float(np.max(np.abs(compensation_x[active]))),
             'tangential_force_residual_rmse_N': rms((analytic_x + compensation_x)[active]),
         }
+        if estimated_geometry:
+            result['friction_compensation']['geometry'] = 'previous_effective_angle'
+            result['friction_compensation']['peak_compensation_z_N'] = float(
+                np.max(np.abs((np.sin(compensation_angle) * compensation_tangent)[active])))
     if vertical:
         from gazebo_fr3_hfs_vertical_report import shaft_tilt
 
@@ -172,8 +181,9 @@ def analyze(run, figures):
                    'effective_angle_rad', 'internal_estimate_rad', 'estimate_rate_rad_s',
                    'nominal_angle_rad',
                    *(['q6_reference_rad'] if vertical else []),
-                   *(['analytic_Fx_N', 'analytic_Fz_N', 'friction_compensation_x_N']
-                     if compensated else []),
+                   *(['analytic_Fx_N', 'analytic_Fz_N'] if compensated else []),
+                   *(['friction_compensation_tangent_N', 'friction_geometry_angle_rad']
+                     if estimated_geometry else (['friction_compensation_x_N'] if compensated else [])),
                ]))
 
     figures.mkdir(parents=True, exist_ok=True)
