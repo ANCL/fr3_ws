@@ -93,9 +93,49 @@ ros2 control list_hardware_interfaces > "$out/list_hardware_interfaces.txt"
 python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out"
 ```
 
-## 4 理想基线
+## 4 全信息实机基线
 
-### 4.1 自适应增益 0.001
+FR3 Run 04 在水平台面上运行笛卡尔混合控制器。沿用 FIC 1 的记号，已知单位切向 $T=[1\;0]^T$ 和单位法向 $n=[0\;1]^T$ 分别沿基座 X 和 Z。任务点 $p=[p_1\;p_2]^T$ 为软件末端，切向参考 $p_{d,1}$ 在 40 s 内按五次轨迹移动 100 mm，随后保持 1 s。后续 IAC1E2 仿真的任务点为球心，参考行程为 80 mm。[FIC 1 记号](../../../../hmfc/docs/zh-cn/TCST26-1104.md#fic-1) · [Run 04 工况](gazebo-fr3-hfs-hybrid-run04-friction.md)
+
+法向力参考 $f_d$ 的平台值为 3 N，加压与卸载斜坡各为 0.100 s。标量力读数 $f_m$ 为去皮后的基座 Z 向外力估计。图中 $F_1$ 和 $F_2$ 为任务空间指令 $F$ 的两个分量。遥测显示 $u_f=f_d$，因此 $F_2=-u_f$。
+
+| 指标 | 实机结果 |
+| --- | ---: |
+| 切向参考与实测行程 | 100 mm 与 98.2 mm |
+| $e_{p,1}$ 的 RMSE 与 40 s 终值 | 1.54 mm 与 +1.75 mm |
+| $\dot e_{p,1}$ 的 RMSE | 1.41 mm/s |
+| 滑动段 $f_m$ 的均值与标准差 | 2.73 N 与 0.372 N |
+| 滑动段 $e_f$ 的 RMSE | 0.462 N |
+| 滑动段反算切向力 $\widehat F_{t,x}$、$\widehat F_{t,y}$ 与 $\|\widehat F_t\|$ 的均值 | −1.23 N、−0.285 N、1.28 N |
+| 第一秒 $f_m$ 的峰值 | 9.76 N，出现在 0.260 s |
+| 第 2、4 关节最大行程 | 0.265 rad 与 0.303 rad |
+
+图中时间以力参考开始爬升为零点。切向位移 $\Delta p_1$ 与 $\Delta p_{d,1}$ 同以 $p_{d,1}(0)$ 为原点，法向位移 $\Delta p_2$ 以 $p_2(0)$ 为原点。误差定义为 $e_{p,1}=p_{d,1}-p_1$ 与 $e_f=f_d-f_m$。运动跟踪指标采用 0–40 s，力统计采用 5–35 s 的滑动窗口。控制器在 41.1 s 进入 `complete`，随后七轴力矩指令 $\tau$ 归零。
+
+### 4.1 跟踪结果
+
+总图沿用仿真的 4×2 面板顺序。第 (2,2) 格取法向位移参考 $\Delta p_{d,2}=0$，即以力参考开始爬升时的位置为参考，得到 $e_{p,2}=-\Delta p_2$。第 (3,2) 格显示已知台面角 $\theta=0^\circ$。第 (4,1) 格绘制反算切向力的基座 X、Y 分量，第 (4,2) 格绘制幅值 $\|\widehat F_t\|$。
+
+反算使用带 Franka Hand 和固定球头的 HFS 动力学模型，以及录包中七轴的 $q,\dot q,\tau_m$。将关节状态重采样至约 30 Hz，对 $\dot q$ 做 3 Hz 低通后求 $\ddot q$。从逆动力学力矩残差 $M(q)\ddot q+C(q,\dot q)\dot q+G(q)-\tau_m$ 中减去接触前 −0.390 至 −0.020 s 的逐轴中位数，再做 3 Hz 低通。以球底为接触点 $C$，用 $J_C^T\widehat F_e$ 对七轴残差做最小二乘拟合。水平台面上的两个切向分量取 $\widehat F_e$ 的基座 X、Y 分量。该估计的幅值取决于带载模型和力矩偏置标定。[带工具模型](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.urdf.xacro)
+
+![Run 04 全信息实机基线跟踪结果](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/tracking-summary.png)
+
+![Run 04 任务空间力指令](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/task-force.png)
+
+[跟踪结果 PDF](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/tracking-summary.pdf) · [位置与速度 PDF](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/tracking.pdf) · [法向力反馈与参考 PDF](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/force.pdf) · [任务空间力指令 PDF](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/task-force.pdf) · [关节运动 PDF](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/joints.pdf) · [关节力矩指令与测量 PDF](../../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/effort.pdf)
+
+从工作区根目录读取原始录包并生成图表。
+
+```bash
+source scripts/simulation_env.sh
+python3 scripts/gazebo_fr3_hfs_run04_report.py results/hfs-run04-hardware-baseline
+```
+
+[实机录包](../../../data/hybrid_run_04_0/hybrid_run_04_0.mcap) · [反算切向力 CSV](../../../results/hfs-run04-hardware-baseline/tangential_force_estimate.csv) · [验证指标](../../../results/hfs-run04-hardware-baseline/validation.json) · [分析脚本](../../../scripts/gazebo_fr3_hfs_run04_report.py)
+
+## 5 仿真基线
+
+### 5.1 自适应增益 0.001
 
 将编译后的控制器用于五组 HFS 构型和不同方向的主动关节速度，与独立公式计算对照。关节力矩的最大差为 $6.04\times10^{-14}$ N·m，估计器更新率的最大差为 $9.61\times10^{-16}$ rad/s。[公式核对记录](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/formula_check.txt)
 
@@ -114,7 +154,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out"
 
 力峰出现在 IAC1E2 开始跟踪前的接触建立阶段。稳定段力统计从确认接触 0.5 s 后开始。使用时间戳偏移的中位数对齐控制器和 Gazebo，完成前的最大剩余对齐偏差为 0.300 ms。
 
-#### 4.1.1 跟踪结果
+#### 5.1.1 跟踪结果
 
 ![跟踪结果](../../figures/gazebo-fr3-hfs-iac1e2/mu0-gamma001/tracking-summary.png)
 
@@ -122,7 +162,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out"
 
 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/validation.json) · [ROS bag](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/bag/metadata.yaml) · [控制器遥测](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/iac1e2_tracking.csv) · [接触日志](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/contact.csv) · [分析脚本](../../../scripts/gazebo_fr3_hfs_iac1e2_report.py)
 
-### 4.2 自适应增益 0.04 对照
+### 5.2 自适应增益 0.04 对照
 
 对照沿用 80 mm 参考、40 s 接触运行时间、5° 有效角初值和 3 N 力目标。按基线约 2.91 N 的反力和理想小角度方程 $\dot z\simeq-\gamma fz$（$z=\bar\theta-\theta$）估算，40 s 内达到 0.1° 所需增益约为 0.0337。本次取 $\gamma=0.04$。
 
@@ -149,17 +189,17 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 以下跟踪图对应 $\gamma=0.04$ 的运行。
 
-#### 4.2.1 跟踪结果
+#### 5.2.1 跟踪结果
 
 ![跟踪结果](../../figures/gazebo-fr3-hfs-iac1e2/mu0-gamma004/tracking-summary.png)
 
 [对照曲线](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/figures/gain-comparison.pdf) · [对照指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/gain_comparison.json) · [高增益验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/validation.json) · [ROS bag](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/bag/metadata.yaml)
 
-## 5 滑动摩擦力仿真
+## 6 滑动摩擦力仿真
 
-### 5.1 滑动摩擦基线
+### 6.1 滑动摩擦基线
 
-#### 5.1.1 自适应增益 0.001
+#### 6.1.1 自适应增益 0.001
 
 滑动摩擦基线采用 $\mu=0.4$ 和 $\gamma=0.001$。无界面运行在激活后 40.4 s 进入 `complete`，七轴力矩指令随后归零。确认接触期间最小法向反力为 2.99 N，累计滑动 31.7 s，切向力采样值均在库仑摩擦上限以内。建立接触时法向反力峰值为 11.0 N。
 
@@ -175,7 +215,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 运动和力反馈统计使用确认接触时段。法向反力均值与 RMSE 从确认接触后 0.5 s 开始计算。图中时间以控制器激活为零点，正 X 为参考运动方向。
 
-##### 5.1.1.1 跟踪结果
+##### 6.1.1.1 跟踪结果
 
 终点 $e_{p,1}=+5.82\,\mathrm{mm}$，表示切向行程还差 5.82 mm。
 
@@ -189,7 +229,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/bag/metadata.yaml)
 
-#### 5.1.2 自适应增益 0.4
+#### 6.1.2 自适应增益 0.4
 
 本次运行将基线增益 $\gamma=0.001$ 改为 $\gamma=0.4$。两次运行均使用 $\mu=0.4$、同一 HFS 模型和初始姿态、40 s 内移动 80 mm 的参考轨迹，以及 $f_d=3\,\mathrm{N}$。核对解析后的控制器配置，差异仅为自适应增益。[配置核对](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/configuration_check.json)
 
@@ -208,7 +248,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 与基线相比，切向位置 RMSE 降低 92.7%，力反馈 RMSE 降低 88.4%。终点的有效估计比基线更偏离水平台面角度 $\theta=0^\circ$。
 
-##### 5.1.2.1 跟踪结果
+##### 6.1.2.1 跟踪结果
 
 ![跟踪结果](../../figures/gazebo-fr3-hfs-iac1-friction-gamma04/tracking-summary.png)
 
@@ -218,7 +258,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/bag/metadata.yaml)
 
-### 5.2 竖直工具轴
+### 6.2 竖直工具轴
 
 两组均采用 $\mu=0.4$、$\gamma=0.4$ 和同一对准初态。力反馈分别采用幅值 $f_m=\sqrt{\hat F_x^2+\hat F_z^2}$ 和有符号的法向分量 $f_m=\hat F_z$，其中 $\hat F$ 表示去零后的基座力估计。所选标量同时用于压紧指令 $u_f$ 和 IAC1E2 估计器。取台面对球头的向上反力为正。
 
@@ -230,7 +270,7 @@ $$
 
 两关节沿用原腕部 PD 增益和角速度前馈。IAC1E2 继续使用两关节约化模型，通过第 2、4 关节控制球心。工况沿用已有的 HFS 对准初态及对应台高，初始球底间隙约为 0.100 mm。[腕部控制实现](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp) · [对准初态](../../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_vertical_initial.json)
 
-#### 5.2.1 X/Z 幅值反馈
+#### 6.2.1 X/Z 幅值反馈
 
 以下命令运行幅值反馈工况，跟踪完成后 Gazebo 继续显示。录包时传入 `gui:=false auto_activate:=false`，并按前文步骤录制。
 
@@ -267,7 +307,7 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=v
 
 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/bag/metadata.yaml)
 
-#### 5.2.2 基座 Z 向反馈
+#### 6.2.2 基座 Z 向反馈
 
 设置 `force_feedback:=base-z` 后，控制器使用去零后的基座 Z 向力估计，同时用于 $u_f$ 和参数更新。复测时用以下命令启动，再按前文流程录包。
 
@@ -295,7 +335,7 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/bag/metadata.yaml)
 
-#### 5.2.3 法向力与参数估计对照
+#### 6.2.3 法向力与参数估计对照
 
 将输出路径归一化后，两组生成的机器人和场景模型一致，控制器配置仅力反馈模式不同。对照图以首个确认接触的样本为时间零点。稳定段法向力从该样本后 0.5 s 开始统计，力反馈与角度 RMSE 使用整个确认接触后的跟踪时段。
 
@@ -314,9 +354,9 @@ python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out" \
 
 [对照图 PDF](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/figures/force-feedback-comparison.pdf) · [对照指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/force_feedback_comparison.json)
 
-### 5.3 腕部保持摩擦补偿
+### 6.3 腕部保持摩擦补偿
 
-两组使用第 5.1.2 节 $\gamma=0.4$ 滑动摩擦基线的七关节初态和台高，初始球面间隙为 0.100 mm。从控制器激活起，第 5、6 关节保持初始关节角。台面为水平面，沿用 $\mu=0.4$、80 mm / 40 s 轨迹、3 N 力参考及 0.30 rad 主动关节行程限制。两组均用解析 X/Z 合力幅值 $f_m=\sqrt{F_x^2+F_z^2}$，12 N 保护检查这个反馈值。真实几何组使用水平台面的法向和切向，估计几何组使用上一控制周期的 IAC1E2 有效角度 $\bar\theta$。
+两组使用第 6.1.2 节 $\gamma=0.4$ 滑动摩擦基线的七关节初态和台高，初始球面间隙为 0.100 mm。从控制器激活起，第 5、6 关节保持初始关节角。台面为水平面，沿用 $\mu=0.4$、80 mm / 40 s 轨迹、3 N 力参考及 0.30 rad 主动关节行程限制。两组均用解析 X/Z 合力幅值 $f_m=\sqrt{F_x^2+F_z^2}$，12 N 保护检查这个反馈值。真实几何组使用水平台面的法向和切向，估计几何组使用上一控制周期的 IAC1E2 有效角度 $\bar\theta$。
 
 两组采用同一离散补偿律。令 $k$ 为控制周期下标，$\vartheta_k$ 为本周期采用的补偿几何角，$T_k$ 和 $n_k$ 分别为基座 X/Z 平面内的单位切向和法向。
 
@@ -387,9 +427,9 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=h
 | 有效角度终值 | 0.00313° | 0.00272° |
 | 有效角度进入并保持在真实角度 0.1° 以内的时间 | 3.37 s | 3.84 s |
 
-角度误差带时间从首个确认接触样本起算。X 向剩余力为实际 X 向接触力与补偿力在基座 X 方向投影之和。两组的第 4 关节最大行程均为 0.251 rad。估计几何组比真实几何组晚 0.465 s 进入角度误差带，X 向剩余力较大。两组有效角度终值的绝对误差均小于 0.01°。第 5.1.2 节的无补偿基线使用经滤波并去零的估计合力幅值，这里使用解析合力幅值。与该基线比较时，力反馈来源和摩擦补偿同时变化。
+角度误差带时间从首个确认接触样本起算。X 向剩余力为实际 X 向接触力与补偿力在基座 X 方向投影之和。两组的第 4 关节最大行程均为 0.251 rad。估计几何组比真实几何组晚 0.465 s 进入角度误差带，X 向剩余力较大。两组有效角度终值的绝对误差均小于 0.01°。第 6.1.2 节的无补偿基线使用经滤波并去零的估计合力幅值，这里使用解析合力幅值。与该基线比较时，力反馈来源和摩擦补偿同时变化。
 
-#### 5.3.1 真实几何
+#### 6.3.1 真实几何
 
 ![腕部保持和真实几何补偿下的 IAC1E2 跟踪结果](../../figures/gazebo-fr3-hfs-iac1e2/mu04-gamma04-hold-true-geometry/tracking-summary.png)
 
@@ -399,7 +439,7 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=h
 
 [曲线 PDF](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/figures/) · [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/bag/metadata.yaml)
 
-#### 5.3.2 估计几何
+#### 6.3.2 估计几何
 
 ![腕部保持和估计几何补偿下的 IAC1E2 跟踪结果](../../figures/gazebo-fr3-hfs-iac1e2/mu04-gamma04-hold-estimated-geometry/tracking-summary.png)
 
@@ -409,7 +449,7 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=h
 
 [曲线 PDF](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/figures/) · [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/bag/metadata.yaml)
 
-### 5.4 竖直腕部摩擦补偿
+### 6.4 竖直腕部摩擦补偿
 
 本工况沿用竖直腕部、水平台面、$\mu=0.4$、$\gamma=0.4$ 和 80 mm 轨迹。解析接触插件通过 HFS 硬件接口提供基座坐标系中的接触力分量 $F_x,F_z$。本节用 $F_z$ 表示真实法向反力，用 $f=\sqrt{F_x^2+F_z^2}$ 表示真实平面合力幅值。压紧指令和参数更新均使用 $f_m=f$，因此 $f_d=3\,\mathrm{N}$ 是平面合力幅值参考。
 
@@ -423,7 +463,7 @@ $$
 
 第 2、4 关节附加力矩 $-J_{C,x,a}^T\widehat F_{t,x}^{+}$，下标 $a$ 选取这两个主动关节。映射采用球面接触点，计入球心到台面的力臂。约化的参数更新式中，补偿指令与对应的预测外载项代数抵消，反馈标量仍为真实合力幅值。[接触插件](../../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp) · [IAC1E2 控制器](../../../src/fr3_joint_controller/src/cartesian_force_controller.cpp)
 
-#### 5.4.1 复现工况
+#### 6.4.1 复现工况
 
 使用以下命令与前文录包流程。设 `gui:=true` 可在跟踪完成后保留 Gazebo 窗口。
 
@@ -437,7 +477,7 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=v
 
 录包后执行 `python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out"` 校验反馈并生成曲线。
 
-#### 5.4.2 仿真结果
+#### 6.4.2 仿真结果
 
 仿真在 40.4 s 进入 `complete`，七轴力矩指令随后归零。跟踪期间持续接触，累计滑动 36.2 s，最小法向反力为 2.76 N。滑动期间工具轴的最大倾角为 0.0348°。逐样本核对确认，$f_m$ 等于真实 X/Z 合力幅值，补偿幅值始终在 $\mu F_z$ 以内。
 
@@ -463,7 +503,7 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=v
 
 [验证指标](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/validation.json) · [接触 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/contact.csv) · [控制器 CSV](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/iac1e2_tracking.csv) · [ROS 录包](../../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/bag/metadata.yaml)
 
-#### 5.4.3 使用有效角度估计的摩擦补偿
+#### 6.4.3 使用有效角度估计的摩擦补偿
 
 本工况沿用竖直腕部、Gazebo 水平台面、$\mu=0.4$、$\gamma=0.4$ 和解析 X/Z 合力幅值反馈。补偿器使用上一控制周期的有效角度 $\bar\theta$。在基座 X/Z 平面内构造 $\bar T=(\cos\bar\theta,\sin\bar\theta)^T$ 和 $\bar n=(-\sin\bar\theta,\cos\bar\theta)^T$，估计接触点为 $p-r\bar n$。库仑上限使用投影后的法向力估计 $\widehat f_n=\max(0,\bar n^T[F_x\;F_z]^T)$。
 

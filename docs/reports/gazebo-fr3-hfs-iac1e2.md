@@ -93,9 +93,49 @@ Record through completion and zero effort. Stop the recorder and Gazebo with Ctr
 python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out"
 ```
 
-## 4 Ideal baseline
+## 4 Full-information hardware baseline
 
-### 4.1 Adaptation gain 0.001
+FR3 Run 04 used the Cartesian hybrid controller on a horizontal table. In FIC 1 notation, the known unit tangent $T=[1\;0]^T$ and unit normal $n=[0\;1]^T$ lie along base X and Z, respectively. The task point $p=[p_1\;p_2]^T$ is the software end effector. The tangential reference $p_{d,1}$ specified a 100 mm quintic move over 40 s and a 1 s hold. The subsequent IAC1E2 simulations use the sphere center and an 80 mm reference. [FIC 1 notation](../../../hmfc/docs/TCST26-1104.md#fic-1-task-space-tracking) · [Run 04 configuration](gazebo-fr3-hfs-hybrid-run04-friction.md)
+
+The normal-force reference $f_d$ reached a 3 N plateau with 0.100 s ramps at loading and unloading. The scalar force reading $f_m$ is the tared base-Z external force estimate. The plots show the two components $F_1$ and $F_2$ of the task-space command $F$. The recorded compression command satisfies $u_f=f_d$, so $F_2=-u_f$.
+
+| Metric | Hardware result |
+| --- | ---: |
+| Reference and measured tangential travel | 100 mm and 98.2 mm |
+| $e_{p,1}$ RMSE and value at 40 s | 1.54 mm and +1.75 mm |
+| $\dot e_{p,1}$ RMSE | 1.41 mm/s |
+| Sliding $f_m$ mean and standard deviation | 2.73 N and 0.372 N |
+| Sliding $e_f$ RMSE | 0.462 N |
+| Sliding means of $\widehat F_{t,x}$, $\widehat F_{t,y}$, and $\|\widehat F_t\|$ | −1.23 N, −0.285 N, and 1.28 N |
+| Peak $f_m$ in the first second | 9.76 N at 0.260 s |
+| Maximum excursions of joints 2 and 4 | 0.265 rad and 0.303 rad |
+
+Time starts at the onset of the force reference ramp. The tangential displacements $\Delta p_1$ and $\Delta p_{d,1}$ share the origin $p_{d,1}(0)$. The normal displacement $\Delta p_2$ is relative to $p_2(0)$. The errors are $e_{p,1}=p_{d,1}-p_1$ and $e_f=f_d-f_m$. Motion metrics use 0–40 s, and force statistics use the 5–35 s sliding window. The controller reached `complete` at 41.1 s, after which all seven torque commands $\tau$ went to zero.
+
+### 4.1 Tracking summary
+
+The summary follows the 4×2 layout used in simulation. Panel (2,2) sets the normal displacement reference to $\Delta p_{d,2}=0$ relative to the position at the onset of the force-reference ramp, giving $e_{p,2}=-\Delta p_2$. Panel (3,2) shows the known table angle $\theta=0^\circ$. Panel (4,1) shows the estimated base X and Y components of tangential force, and panel (4,2) shows their magnitude $\|\widehat F_t\|$.
+
+The inverse-dynamics estimate uses the HFS model with the Franka Hand and fixed spherical tool, together with the seven recorded joint positions, velocities, and measured torques $q,\dot q,\tau_m$. The joint states are resampled at about 30 Hz, and $\dot q$ is low-pass filtered at 3 Hz before differentiation. The estimator subtracts the per-joint median over the pre-contact interval from −0.390 to −0.020 s from the inverse-dynamics residual $M(q)\ddot q+C(q,\dot q)\dot q+G(q)-\tau_m$, then low-pass filters the result at 3 Hz. With $C$ at the bottom of the sphere, it fits $J_C^T\widehat F_e$ to the seven residual torques by least squares. On the horizontal table, the base X and Y components of $\widehat F_e$ give the tangential force estimate. Its magnitude depends on the payload model and torque offset calibration. [Loaded-tool model](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs.urdf.xacro)
+
+![Run 04 full-information hardware tracking summary](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/tracking-summary.png)
+
+![Run 04 task-space force commands](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/task-force.png)
+
+[Tracking summary PDF](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/tracking-summary.pdf) · [Position and velocity PDF](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/tracking.pdf) · [Normal force feedback and reference PDF](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/force.pdf) · [Task-space force commands PDF](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/task-force.pdf) · [Joint motion PDF](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/joints.pdf) · [Commanded and measured joint torque PDF](../figures/gazebo-fr3-hfs-iac1e2/run04-hardware/effort.pdf)
+
+From the workspace root, regenerate the figures from the original hardware bag.
+
+```bash
+source scripts/simulation_env.sh
+python3 scripts/gazebo_fr3_hfs_run04_report.py results/hfs-run04-hardware-baseline
+```
+
+[Hardware bag](../../data/hybrid_run_04_0/hybrid_run_04_0.mcap) · [Estimated tangential force CSV](../../results/hfs-run04-hardware-baseline/tangential_force_estimate.csv) · [Validation metrics](../../results/hfs-run04-hardware-baseline/validation.json) · [Analysis script](../../scripts/gazebo_fr3_hfs_run04_report.py)
+
+## 5 Simulation baseline
+
+### 5.1 Adaptation gain 0.001
 
 The compiled controller matched an independent calculation at five HFS configurations with signed active-joint velocities. The maximum differences were $6.04\times10^{-14}$ N·m in joint effort and $9.61\times10^{-16}$ rad/s in the estimator update rate. [Formula check](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/formula_check.txt)
 
@@ -114,7 +154,7 @@ The headless Gazebo run entered confirmed contact at 0.364 s and reached `comple
 
 The initial force peak occurred during contact acquisition, before IAC1E2 started tracking. The settled force statistics start 0.5 s after contact confirmation. The controller and Gazebo timestamps are aligned using the median offset, with a maximum remaining offset of 0.300 ms before completion.
 
-#### 4.1.1 Tracking summary
+#### 5.1.1 Tracking summary
 
 ![Tracking summary](../figures/gazebo-fr3-hfs-iac1e2/mu0-gamma001/tracking-summary.png)
 
@@ -122,7 +162,7 @@ The initial force peak occurred during contact acquisition, before IAC1E2 starte
 
 [Validation metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/validation.json) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/bag/metadata.yaml) · [Controller telemetry](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/iac1e2_tracking.csv) · [Contact log](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1/contact.csv) · [Analysis script](../../scripts/gazebo_fr3_hfs_iac1e2_report.py)
 
-### 4.2 Comparison with adaptation gain 0.04
+### 5.2 Comparison with adaptation gain 0.04
 
 The gain comparison uses the same 80 mm reference, 40 s contact duration, 5° initial angle and 3 N force target. At the baseline reaction of about 2.91 N, the ideal small-angle equation $\dot z\simeq-\gamma fz$ for $z=\bar\theta-\theta$ gives a gain of approximately 0.0337 to reach 0.1° in 40 s. The repeat uses $\gamma=0.04$.
 
@@ -149,17 +189,17 @@ The higher gain reduced X position RMSE by 67.8% and normal-force RMSE by 67.2%.
 
 The following figure shows the $\gamma=0.04$ run.
 
-#### 4.2.1 Tracking summary
+#### 5.2.1 Tracking summary
 
 ![Tracking summary](../figures/gazebo-fr3-hfs-iac1e2/mu0-gamma004/tracking-summary.png)
 
 [Comparison curves](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/figures/gain-comparison.pdf) · [Comparison metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/gain_comparison.json) · [Higher-gain run validation](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/validation.json) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-gamma004/bag/metadata.yaml)
 
-## 5 Sliding friction simulation
+## 6 Sliding friction simulation
 
-### 5.1 Sliding-friction baseline
+### 6.1 Sliding-friction baseline
 
-#### 5.1.1 Adaptation gain 0.001
+#### 6.1.1 Adaptation gain 0.001
 
 The sliding-friction baseline uses $\mu=0.4$ and $\gamma=0.001$. The headless run reached `complete` at 40.4 s after activation and all seven effort commands subsequently reached zero. The minimum normal reaction during confirmed contact was 2.99 N. The contact plugin recorded 31.7 s of slip and every sampled tangential force remained within the Coulomb limit. The force peak of 11.0 N occurred during contact acquisition.
 
@@ -175,7 +215,7 @@ The sliding-friction baseline uses $\mu=0.4$ and $\gamma=0.001$. The headless ru
 
 Motion and force feedback metrics use the confirmed-contact interval. The normal reaction mean and RMSE start 0.5 s after contact confirmation. Plot times are relative to controller activation. Positive X is the commanded travel direction.
 
-##### 5.1.1.1 Tracking summary
+##### 6.1.1.1 Tracking summary
 
 The final value $e_{p,1}=+5.82\,\mathrm{mm}$ is the shortfall along the tangent.
 
@@ -189,7 +229,7 @@ The effective estimate $\bar\theta=\hat\theta+\beta$ combines the internal state
 
 [Run metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction/bag/metadata.yaml)
 
-#### 5.1.2 Adaptation gain 0.4
+#### 6.1.2 Adaptation gain 0.4
 
 The repeat uses $\gamma=0.4$ in place of the baseline $\gamma=0.001$. Both runs use $\mu=0.4$, the same HFS model and initial pose, an 80 mm reference over 40 s, and $f_d=3\,\mathrm{N}$. The resolved controller configurations differ only in the adaptation gain. [Configuration check](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/configuration_check.json)
 
@@ -208,7 +248,7 @@ The controller reached `complete` at 40.4 s after activation, and all seven effo
 
 Relative to the baseline, the tangential position RMSE decreased by 92.7% and the force feedback RMSE by 88.4%. The effective estimate ended farther from the horizontal table angle $\theta=0^\circ$.
 
-##### 5.1.2.1 Tracking summary
+##### 6.1.2.1 Tracking summary
 
 ![Tracking summary](../figures/gazebo-fr3-hfs-iac1-friction-gamma04/tracking-summary.png)
 
@@ -218,7 +258,7 @@ Relative to the baseline, the tangential position RMSE decreased by 92.7% and th
 
 [Run metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-gamma04/bag/metadata.yaml)
 
-### 5.2 Vertical tool axis
+### 6.2 Vertical tool axis
 
 Both runs use $\mu=0.4$, $\gamma=0.4$ and the same aligned initial pose. They compare the magnitude $f_m=\sqrt{\hat F_x^2+\hat F_z^2}$ with the signed normal component $f_m=\hat F_z$, where $\hat F$ is the tared force estimate in the base frame. The chosen scalar feeds both the compression command $u_f$ and the IAC1E2 estimator. Positive Z is the direction of the table reaction.
 
@@ -230,7 +270,7 @@ $$
 
 Both joints use the existing wrist PD gains and angular velocity feedforward. IAC1E2 continues to control the sphere-center task through joints 2 and 4 using its two-joint reduced model. The existing HFS aligned pose and its table height start the sphere about 0.100 mm above the surface. [Wrist control](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp) · [Aligned initial state](../../src/fr3_hmfc/config/gazebo-fr3-hfs/fr3_hfs_vertical_initial.json)
 
-#### 5.2.1 X/Z magnitude feedback
+#### 6.2.1 X/Z magnitude feedback
 
 Run the magnitude-feedback case with Gazebo left open after tracking. For recording, use `gui:=false auto_activate:=false` and follow the common recording procedure.
 
@@ -267,7 +307,7 @@ The geometric tilt $\alpha$ is the angle between the actual shaft and $a_d$. It 
 
 [Validation metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-full/bag/metadata.yaml)
 
-#### 5.2.2 Base-frame Z feedback
+#### 6.2.2 Base-frame Z feedback
 
 The controller uses the tared base-frame Z component for `force_feedback:=base-z`. The same Z feedback is used in $u_f$ and the parameter update. For a repeat, use this launch command with the common recording procedure.
 
@@ -295,7 +335,7 @@ The run reached `complete` at 40.4 s after activation. Contact persisted through
 
 [Validation metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/bag/metadata.yaml)
 
-#### 5.2.3 Comparison of normal force and parameter estimates
+#### 6.2.3 Comparison of normal force and parameter estimates
 
 The resolved robot and world descriptions match after normalizing output paths. The controller configurations differ only in feedback mode. Time zero in the comparison is the first confirmed-contact sample. The settled normal-force statistics start 0.5 s after that sample. Feedback and angle RMSE use the full confirmed-contact tracking interval.
 
@@ -314,9 +354,9 @@ With base-frame Z feedback, the physical normal-force RMSE fell by 15.3%. The fe
 
 [Comparison PDF](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/figures/force-feedback-comparison.pdf) · [Comparison metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-base-z/force_feedback_comparison.json)
 
-### 5.3 Friction compensation with a held wrist
+### 6.3 Friction compensation with a held wrist
 
-Both runs use the same seven-joint initial configuration and table height as the $\gamma=0.4$ sliding-friction baseline in Section 5.1.2. The initial gap below the sphere is 0.100 mm. Joints 5 and 6 hold their initial angles from controller activation. Both runs retain the horizontal table, $\mu=0.4$, the 80 mm / 40 s trajectory, the 3 N force reference, and the 0.30 rad active-joint excursion limit. The controller uses the analytic X/Z resultant $f_m=\sqrt{F_x^2+F_z^2}$ and applies the 12 N guard to that signal. The true-geometry run uses the horizontal table normal and tangent. The estimated-geometry run uses the previous control step's IAC1E2 effective angle $\bar\theta$.
+Both runs use the same seven-joint initial configuration and table height as the $\gamma=0.4$ sliding-friction baseline in Section 6.1.2. The initial gap below the sphere is 0.100 mm. Joints 5 and 6 hold their initial angles from controller activation. Both runs retain the horizontal table, $\mu=0.4$, the 80 mm / 40 s trajectory, the 3 N force reference, and the 0.30 rad active-joint excursion limit. The controller uses the analytic X/Z resultant $f_m=\sqrt{F_x^2+F_z^2}$ and applies the 12 N guard to that signal. The true-geometry run uses the horizontal table normal and tangent. The estimated-geometry run uses the previous control step's IAC1E2 effective angle $\bar\theta$.
 
 Both runs use the same discrete compensation law. Let $k$ index the control cycle and let $\vartheta_k$ be the angle used for compensation. The unit tangent $T_k$ and normal $n_k$ are expressed in the base-frame X/Z plane.
 
@@ -387,9 +427,9 @@ Both runs maintained contact through completion at 40.4 s and returned all seven
 | Final effective angle | 0.00313° | 0.00272° |
 | Time for the effective angle to enter and stay within 0.1° of the true angle | 3.37 s | 3.84 s |
 
-The angle-band times start at the first confirmed-contact sample. Residual X force is the sum of the actual X contact force and the base-frame X projection of the compensating force. Joint 4 reached a maximum excursion of 0.251 rad in both runs. The estimated-geometry run reached the angle band 0.465 s later and had a larger residual X force. Both terminal effective angles were within 0.01° of the true angle. The uncompensated baseline in Section 5.1.2 uses a filtered, tared resultant-force estimate, while both compensated runs use the analytic resultant. A comparison with that baseline therefore includes changes in both the feedback source and the compensation.
+The angle-band times start at the first confirmed-contact sample. Residual X force is the sum of the actual X contact force and the base-frame X projection of the compensating force. Joint 4 reached a maximum excursion of 0.251 rad in both runs. The estimated-geometry run reached the angle band 0.465 s later and had a larger residual X force. Both terminal effective angles were within 0.01° of the true angle. The uncompensated baseline in Section 6.1.2 uses a filtered, tared resultant-force estimate, while both compensated runs use the analytic resultant. A comparison with that baseline therefore includes changes in both the feedback source and the compensation.
 
-#### 5.3.1 True geometry
+#### 6.3.1 True geometry
 
 ![IAC1E2 tracking with a held wrist and true-geometry compensation](../figures/gazebo-fr3-hfs-iac1e2/mu04-gamma04-hold-true-geometry/tracking-summary.png)
 
@@ -399,7 +439,7 @@ The angle-band times start at the first confirmed-contact sample. Residual X for
 
 [Figure PDFs](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/figures/) · [Validation metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-full/bag/metadata.yaml)
 
-#### 5.3.2 Estimated geometry
+#### 6.3.2 Estimated geometry
 
 ![IAC1E2 tracking with a held wrist and estimated-geometry compensation](../figures/gazebo-fr3-hfs-iac1e2/mu04-gamma04-hold-estimated-geometry/tracking-summary.png)
 
@@ -409,7 +449,7 @@ The angle-band times start at the first confirmed-contact sample. Residual X for
 
 [Figure PDFs](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/figures/) · [Validation metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-hold-gamma04-compensated-estimated-full/bag/metadata.yaml)
 
-### 5.4 Friction compensation with a vertical tool axis
+### 6.4 Friction compensation with a vertical tool axis
 
 This case uses the same vertical wrist, horizontal table, $\mu=0.4$, $\gamma=0.4$ and 80 mm trajectory. The simulation contact plugin provides the base-frame force components $F_x,F_z$ through the HFS hardware. This case uses the analytic X/Z magnitude $f=\sqrt{F_x^2+F_z^2}$ as feedback $f_m$ in both the compression command and parameter update. In this section $F_z$ denotes the true normal reaction, while $f$ denotes the planar resultant. The reference $f_d=3\,\mathrm{N}$ applies to the resultant.
 
@@ -423,7 +463,7 @@ $$
 
 The active joints receive additive torque $-J_{C,x,a}^T\widehat F_{t,x}^{+}$, where $a$ selects joints 2 and 4. Mapping at the sphere contact point accounts for the lever arm between the sphere center and the table. In the reduced estimator equation, the compensation command and corresponding predicted external load cancel algebraically. The feedback scalar remains the analytic resultant. [Contact plugin](../../src/fr3_hmfc/src/cartesian-fic1-sphere-contact.cpp) · [IAC1E2 controller](../../src/fr3_joint_controller/src/cartesian_force_controller.cpp)
 
-#### 5.4.1 Reproduce the run
+#### 6.4.1 Reproduce the run
 
 Use the common bag procedure with this launch command. Set `gui:=true` to leave Gazebo open after tracking.
 
@@ -437,7 +477,7 @@ ros2 launch fr3_hmfc cartesian-hybrid-iac1-hfs.launch.py case:=friction wrist:=v
 
 After recording, run `python3 scripts/gazebo_fr3_hfs_iac1e2_report.py "$out"` to verify the feedback and generate the curves.
 
-#### 5.4.2 Results
+#### 6.4.2 Results
 
 The run reached `complete` at 40.4 s and all seven effort commands reached zero. Contact persisted throughout tracking, with 36.2 s of slip and a minimum normal reaction of 2.76 N. The maximum shaft tilt during slip was 0.0348°. The telemetry checks confirmed that $f_m$ equals the X/Z magnitude at every tracking sample and that the compensation stays within $\mu F_z$.
 
@@ -463,7 +503,7 @@ The uncompensated vertical-wrist run with estimated X/Z magnitude feedback ended
 
 [Validation metrics](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/validation.json) · [Contact CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/contact.csv) · [Controller CSV](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/iac1e2_tracking.csv) · [ROS bag](../../results/gazebo-fr3-hfs-cartesian-hybrid-iac1-friction-vertical-gamma04-compensated/bag/metadata.yaml)
 
-#### 5.4.3 Friction compensation using the effective angle
+#### 6.4.3 Friction compensation using the effective angle
 
 This run retains the vertical wrist, horizontal Gazebo table, $\mu=0.4$, $\gamma=0.4$, and analytic X/Z resultant feedback. The compensator uses the effective angle $\bar\theta$ from the previous control step for its geometry. In the base X/Z plane it sets $\bar T=(\cos\bar\theta,\sin\bar\theta)^T$ and $\bar n=(-\sin\bar\theta,\cos\bar\theta)^T$. The estimated sphere contact point is $p-r\bar n$. The Coulomb limit uses the projected normal load $\widehat f_n=\max(0,\bar n^T[F_x\;F_z]^T)$.
 

@@ -49,6 +49,7 @@ def read_trace(path):
         'x_error': (x[live] - x0 - ref_dx[live]) * 1000,
         'ref_vx': ref_vx[live] * 1000, 'ref_fz': ref[live], 'uz': -compression[live],
         'x0': x0, 'z0': z0, 'origin': origin, 'clock_origin': clock_origin,
+        'tracking': tracking,
         'joint_t': joints[:, 0] - clock_origin, 'joints': joints[:, 1:],
         'terminal_s': float(t[np.flatnonzero(phase == 3)[0]]),
         'dx': (x[live] - x0) * 1000, 'dz': (z[live] - z0) * 1000,
