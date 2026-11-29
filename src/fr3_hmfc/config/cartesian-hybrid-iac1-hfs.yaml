@@ -4,3 +4,5 @@ controller:
   tool_to_stiffness: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
   x_offset_m: 0.08
   initial_effective_angle_rad: 0.08726646259971647
+scene:
+  friction_mu: 0.4

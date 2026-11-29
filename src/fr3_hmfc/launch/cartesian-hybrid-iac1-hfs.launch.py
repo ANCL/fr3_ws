@@ -19,12 +19,18 @@ def _setup(context):
     upstream_yaml = upstream / f'{CONTROLLER}.yaml'
     parameters = yaml.safe_load(upstream_yaml.read_text())[CONTROLLER]['ros__parameters']
     plugin = parameters.pop('type')
-    parameters.update(load_config('cartesian-hybrid-iac1-hfs')['controller'])
+    profile = load_config('cartesian-hybrid-iac1-hfs')
+    parameters.update(profile['controller'])
     gamma = LaunchConfiguration('adaptation_gamma').perform(context)
     if gamma:
         parameters['adaptation_gamma'] = float(gamma)
 
-    output = Path(LaunchConfiguration('output_dir').perform(context)).resolve()
+    friction = LaunchConfiguration('case').perform(context) == 'friction'
+    name = 'gazebo-fr3-hfs-cartesian-hybrid-iac1'
+    if friction:
+        name += '-friction'
+    output = Path(LaunchConfiguration('output_dir').perform(context)
+                  or Path.cwd() / 'results' / name).resolve()
     output.mkdir(parents=True, exist_ok=True)
     config = output / 'fr3_hfs_controllers.yaml'
     write_controller_config(config, CONTROLLER, plugin, parameters,
@@ -38,6 +44,7 @@ def _setup(context):
             'gui': LaunchConfiguration('gui'),
             'output_dir': str(output),
             'contact_backend': 'analytic',
+            'friction_mu': str(profile['scene']['friction_mu']) if friction else '0',
             'force_error_profile': LaunchConfiguration('force_error_profile'),
             'physics_step': LaunchConfiguration('physics_step'),
             'controller_config': str(config),
@@ -48,8 +55,10 @@ def _setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
-        DeclareLaunchArgument('output_dir', default_value=str(
-            Path.cwd() / 'results/gazebo-fr3-hfs-cartesian-hybrid-iac1')),
+        DeclareLaunchArgument('case', default_value='default', choices=['default', 'friction'],
+                              description='Select the frictionless or sliding-friction contact case'),
+        DeclareLaunchArgument('output_dir', default_value='',
+                              description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],
                               description='Activate with the broadcaster; disable for bag setup'),
         DeclareLaunchArgument('adaptation_gamma', default_value='',
