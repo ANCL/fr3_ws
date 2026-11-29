@@ -4,6 +4,7 @@
 #include <gz/sim/components/Name.hh>
 #include <gz/sim/components/Link.hh>
 #include "fr3_hmfc/fic1_physics_time.hpp"
+#include "fr3_hmfc/analytic_contact_force.hpp"
 #include "fr3_hmfc/fic1_contact.hpp"
 #include "fr3_hmfc/sphere_tool.hpp"
 #include <franka/robot_state.h>
@@ -100,6 +101,8 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
       }
     }
     states.emplace_back("fr3", "robot_time", &physics_time_);
+    states.emplace_back("fr3", "analytic_normal_force", &analytic_normal_force_);
+    states.emplace_back("fr3", "analytic_tangential_force", &analytic_tangential_force_);
     return states;
   }
   std::vector<hardware_interface::CommandInterface> export_command_interfaces() override {
@@ -123,6 +126,12 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
   }
   hardware_interface::return_type read(const rclcpp::Time&, const rclcpp::Duration& dt) override {
     physics_time_ = ecm_->Component<Fic1PhysicsTime>(link_)->Data();
+    if (const auto* force=ecm_->Component<AnalyticNormalForce>(link_)) {
+      analytic_normal_force_=force->Data();
+    }
+    if (const auto* force=ecm_->Component<AnalyticTangentialForce>(link_)) {
+      analytic_tangential_force_=force->Data();
+    }
     const auto result=wrapped_->read(rclcpp::Time(static_cast<int64_t>(std::llround(physics_time_*1e9)), RCL_ROS_TIME), dt);
     if (result != hardware_interface::return_type::OK || (!wrapped_box_ || !model_)) return hardware_interface::return_type::ERROR;
     auto state=wrapped_box_->get();
@@ -212,6 +221,8 @@ class HfsHardware : public gz_ros2_control::GazeboSimSystemInterface {
   bool have_velocity_=false,seed_force_from_preload_=false;
   std::array<double,7> last_command_{};
   double initial_force_=0;
+  double analytic_normal_force_=0;
+  double analytic_tangential_force_=0;
   bool effort_active_=false;
   std::vector<std::array<double, 2>> force_error_;
   double effort_start_time_=0;

@@ -40,6 +40,15 @@ def _setup(context):
     if feedback == 'base-z':
         name += '-base-z'
         parameters['force_feedback_base_z'] = True
+    if LaunchConfiguration('friction_compensation').perform(context) == 'true':
+        if not (friction and vertical and feedback == 'magnitude'):
+            raise ValueError('Friction compensation requires case:=friction wrist:=vertical '
+                             'and X/Z magnitude feedback')
+        name += '-compensated'
+        parameters.update(profile['friction_compensation'])
+        parameters['friction_compensation_mu'] = profile['scene']['friction_mu']
+        parameters['friction_compensation_stiffness'] = load_config(
+            'gazebo-fr3-hfs/fr3_hfs_contact')['scene']['tangent_stiffness']
     output = Path(LaunchConfiguration('output_dir').perform(context)
                   or Path.cwd() / 'results' / name).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -74,6 +83,9 @@ def generate_launch_description():
         DeclareLaunchArgument('force_feedback', default_value='magnitude',
                               choices=['magnitude', 'base-z'],
                               description='Use the tared X/Z force magnitude or signed base Z component'),
+        DeclareLaunchArgument('friction_compensation', default_value='false',
+                              choices=['true', 'false'],
+                              description='Use analytic X/Z magnitude and horizontal friction compensation'),
         DeclareLaunchArgument('output_dir', default_value='',
                               description='Output directory, defaults to a case-specific results path'),
         DeclareLaunchArgument('auto_activate', default_value='true', choices=['true', 'false'],

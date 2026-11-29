@@ -3,6 +3,7 @@
 #include <franka/model.h>
 #include <franka/robot_state.h>
 #include "fr3_hmfc/fic1_physics_time.hpp"
+#include "fr3_hmfc/analytic_contact_force.hpp"
 #include <gz/plugin/Register.hh>
 #include <gz/sim/System.hh>
 #include <gz/sim/Model.hh>
@@ -20,6 +21,8 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
     const gz::sim::Model robot(entity);
     base_=robot.LinkByName(ecm,"fr3_link0"); link_=gz::sim::Link(robot.LinkByName(ecm,"fr3_link7"));
     if (!ecm.Component<Fic1PhysicsTime>(base_)) ecm.CreateComponent(base_,Fic1PhysicsTime(0));
+    ecm.CreateComponent(base_, AnalyticNormalForce(0));
+    ecm.CreateComponent(base_, AnalyticTangentialForce(0));
     for(int i=0;i<7;++i) joints_[i]=robot.JointByName(ecm,"fr3_joint"+std::to_string(i+1));
     model_=std::make_unique<franka::Model>(read_file(sdf->Get<std::string>("model_urdf")));
     enabled_=sdf->Get<bool>("contact_enabled");
@@ -73,6 +76,7 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
     const Eigen::Vector3d v=twist.head<3>();
     const double depth=plane_z_+radius_-p.z();
     const double f=enabled_ && depth>0 ? std::max(0.0,stiffness_*depth-damping_*v.z()) : 0;
+    ecm.Component<AnalyticNormalForce>(base_)->Data()=f;
     const Eigen::Vector3d offset(0,0,-radius_);
     const double dt=std::chrono::duration<double>(info.dt).count();
     Eigen::Vector2d friction=Eigen::Vector2d::Zero();
@@ -103,6 +107,7 @@ class Fic1Contact : public gz::sim::System, public gz::sim::ISystemConfigure,
     // Normal reaction and test disturbance act through the center. Friction acts at the surface.
     const Eigen::Vector3d moment=arm.cross(center_force)+(arm+offset).cross(tangent_force);
     const Eigen::Vector3d force=center_force+tangent_force;
+    ecm.Component<AnalyticTangentialForce>(base_)->Data()=force.x();
     link_.AddWorldWrench(ecm,{force.x(),force.y(),force.z()},{moment.x(),moment.y(),moment.z()});
     const auto flange=model_->pose(franka::Frame::kFlange,state);
     const double zaxis=flange[10];
