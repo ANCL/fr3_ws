@@ -317,7 +317,7 @@ With base-frame Z feedback, the physical normal-force RMSE fell by 15.3%. The fe
 
 This case uses the same vertical wrist, horizontal table, $\mu=0.4$, $\gamma=0.4$ and 80 mm trajectory. The simulation contact plugin provides the base-frame force components $F_x,F_z$ through the HFS hardware. This case uses the analytic X/Z magnitude $f=\sqrt{F_x^2+F_z^2}$ as feedback $f_m$ in both the compression command and parameter update. In this section $F_z$ denotes the true normal reaction, while $f$ denotes the planar resultant. The reference $f_d=3\,\mathrm{N}$ applies to the resultant.
 
-The compensator predicts only the X component of friction. Let $J_{C,x}$ be the X row of the Jacobian at the contact point, $R$ the sphere radius, and $v_{C,x}=\dot p_1-R\omega_y$. The predictor integrates the elastic sticking force at each controller step and clips it to the Coulomb interval based on the physical normal component,
+The compensator predicts only the X component of friction. Let $J_{C,x}$ be the X row of the contact-point Jacobian and $r=12.5\,\mathrm{mm}$ be the sphere radius, the distance from the sphere center to the contact point. The contact-point velocity along X is $v_{C,x}=\dot p_1-r\omega_y$. The predictor integrates the elastic sticking force at each controller step and clips it to the Coulomb interval based on the physical normal component,
 
 $$
 \widehat F_{t,x}^{+}=\operatorname{clip}\left(
