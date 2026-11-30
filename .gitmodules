@@ -1,18 +1,18 @@
 [submodule "src/franka_ros2"]
 	path = src/franka_ros2
-	url = https://github.com/frankarobotics/franka_ros2.git
+	url = https://github.com/zichen929/franka_ros2.git
 [submodule "src/franka_description"]
 	path = src/franka_description
-	url = https://github.com/frankarobotics/franka_description.git
+	url = https://github.com/zichen929/franka_description.git
 [submodule "src/libfranka"]
 	path = src/libfranka
-	url = https://github.com/frankarobotics/libfranka.git
+	url = https://github.com/zichen929/libfranka.git
 [submodule "src/gz_ros2_control"]
 	path = src/gz_ros2_control
-	url = https://github.com/ros-controls/gz_ros2_control.git
+	url = https://github.com/zichen929/gz_ros2_control.git
 [submodule "src/ros2_control"]
 	path = src/ros2_control
-	url = https://github.com/ros-controls/ros2_control.git
+	url = https://github.com/zichen929/ros2_control.git
 [submodule "src/fr3_joint_controller"]
 	path = src/fr3_joint_controller
 	url = https://github.com/zichen929/contact-control-franka-ros2.git
