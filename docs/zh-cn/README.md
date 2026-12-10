@@ -4,6 +4,8 @@
 
 ## 项目概述
 
+[MATLAB 刚性接触仿真](../../matlab/README.zh-CN.md)可复现 TCST26-IAC2E2-U1 第 IV-A 节的七组平面 FR3 工况。
+
 本工作空间使用 ROS 2 Jazzy、Gazebo Harmonic 和官方 Franka 模型，在装有球头工具的 FR3 上验证 [TCST26-1104 控制器](../../../hmfc/docs/zh-cn/TCST26-1104.md)。工况覆盖轨迹跟踪、法向估计、力反馈和静止力调节。
 
 ## 快速开始

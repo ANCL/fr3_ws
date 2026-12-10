@@ -4,6 +4,8 @@
 
 ## Project overview
 
+[MATLAB rigid-contact simulations](matlab/README.md) reproduce the seven planar FR3 cases in Section IV-A of TCST26-IAC2E2-U1.
+
 This workspace evaluates the [TCST26-1104 controllers](../hmfc/docs/TCST26-1104.md) on a spherical-tool FR3 using ROS 2 Jazzy, Gazebo Harmonic and the official Franka model. The experiments cover trajectory tracking, normal estimation, force feedback and stationary force regulation.
 
 ## Quick start
